@@ -287,6 +287,12 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
 #intro .idots { display: flex; justify-content: center; gap: 8px; margin-bottom: 14px; } #intro .idots i { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); } #intro .idots .on { background: var(--blue); }
 #intro .ifoot > div:last-child { display: grid; gap: 8px; } #intro .ifoot .btn { width: 100%; }
 @media (max-height: 480px) { #intro .logo { display: none; } #intro h1 { margin-bottom: 14px; font-size: 24px; } #intro .irow { margin-bottom: 12px; } #intro .ifoot > div:last-child { grid-auto-flow: column; grid-auto-columns: 1fr; } }
+
+/* ---- v7 ---- */
+#alerts .list { margin-bottom: 14px; } #alerts .row > span:nth-child(2) { flex: 1; max-width: none; }
+#padLevel { background: var(--card); border-radius: 12px; margin-bottom: 8px; } #padLevel input { flex: 1; min-width: 0; accent-color: var(--blue); appearance: auto; -webkit-appearance: auto; height: 30px; }
+#stepList .row { align-items: flex-start; padding: 12px 16px; } #stepList .row > span:first-child { color: var(--link); font-weight: 600; min-width: 22px; }
+.padacts { flex-wrap: wrap; gap: 0 16px; }
 </style>
 </head>
 <body>
@@ -302,6 +308,7 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
   </div></header>
   <main class="wrap">
     <nav class="steps"><button data-step="1" data-t="step1"></button><button data-step="2" data-t="step2"></button><button data-step="3" data-t="step3"></button></nav>
+    <div id="alerts"></div>
     <div class="head"><h1 id="title"></h1><button class="link" id="bSample" data-t="sample"></button></div>
 
     <section data-p="1" class="cols">
@@ -339,12 +346,14 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
         <div class="list">
           <label class="row"><span data-t="name"></span><input data-f="ownerName" maxlength="80" autocomplete="off" autocapitalize="words"></label>
           <label class="row"><span data-t="phone"></span><input data-f="ownerPhone" type="tel" maxlength="30" autocomplete="off"></label>
+          <label class="row"><span data-t="lblEmail"></span><input data-f="ownerEmail" type="email" maxlength="120" autocomplete="off"></label>
           <label class="row"><span data-t="idNo"></span><input data-f="ownerId" maxlength="30" autocomplete="off" autocapitalize="characters"></label>
         </div>
         <div class="cap"><i data-i="user"></i><h2 data-t="tenant"></h2></div>
         <div class="list">
           <label class="row"><span data-t="name"></span><input data-f="tenantName" maxlength="80" autocomplete="off" autocapitalize="words"></label>
           <label class="row"><span data-t="phone"></span><input data-f="tenantPhone" type="tel" maxlength="30" autocomplete="off"></label>
+          <label class="row"><span data-t="lblEmail"></span><input data-f="tenantEmail" type="email" maxlength="120" autocomplete="off"></label>
           <label class="row"><span data-t="idNo"></span><input data-f="tenantId" maxlength="30" autocomplete="off" autocapitalize="characters"></label>
           <label class="row"><span data-t="plate"></span><input data-f="plate" maxlength="20" autocomplete="off" autocapitalize="characters"></label>
           <label class="row"><span data-t="model"></span><input data-f="model" maxlength="40" autocomplete="off"></label>
@@ -418,7 +427,8 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
   <header><button data-close data-t="cancel"></button><strong id="padTitle"></strong><button id="padDone" data-t="done"></button></header>
   <div>
     <div class="padbox"><canvas id="padCanvas"></canvas></div>
-    <div class="padacts"><button class="link" id="padClear" data-t="clear"></button><button class="link" id="padPreset" data-t="applyPreset"></button></div>
+    <div class="padacts"><button class="link" id="padClear" data-t="clear"></button><button class="link" id="padPhoto" data-t="photoUp"></button><button class="link" id="padPreset" data-t="applyPreset"></button></div>
+    <label class="row" id="padLevel" hidden><span data-t="photoLevel"></span><input type="range" role="slider" id="padRange" min="0" max="100" value="60"></label>
     <div class="list" id="padLinks">
       <button class="row act nav" id="padSend"><span data-t="sendLink"></span><span class="val" id="padUntil"></span></button>
       <button class="row del" id="padRevoke"><span data-t="revoke"></span></button>
@@ -457,7 +467,16 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
     <div class="list">
       <label class="row"><span data-t="lblWebhook"></span><input data-s="webhook" type="url" autocomplete="off" placeholder="https://script.google.com/…"></label>
       <label class="row"><span data-t="linkDays"></span><select data-s="linkDays" id="linkDays"></select></label>
+      <label class="row"><span data-t="linkPhoto"></span><input type="checkbox" role="switch" data-b="linkPhoto"></label>
+    </div>
+    <div class="cap"><h2 data-t="gBackup"></h2><button class="tip" data-tip="tipVault"></button></div>
+    <div class="list">
+      <button class="row act nav" data-a="gSteps"><span data-t="gSteps"></span><span class="val"></span></button>
+      <button class="row nav" data-a="gPw"><span data-t="bkPw"></span><span class="val" id="gPwState"></span></button>
       <button class="row act" data-a="script"><span data-t="copyScript"></span></button>
+      <button class="row" data-a="gNow" id="gNow"><span data-t="autoBk"></span><span class="val" id="gState"></span></button>
+      <label class="row"><span data-t="mailRemind"></span><input type="checkbox" role="switch" data-b="mailRemind" id="mailRemind"></label>
+      <button class="row act" data-a="gRestore"><span data-t="fromGoogle"></span></button>
     </div>
     <div class="cap"><h2 data-t="setData"></h2><button class="tip" data-tip="tipData"></button></div>
     <div class="list">
@@ -479,6 +498,7 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
     <div class="list">
       <button class="row act" id="shNative"><span data-t="share"></span></button>
       <button class="row act" id="shWa"><span>WhatsApp</span></button>
+      <button class="row act" id="shMail"><span>Email</span></button>
       <button class="row act" id="shCopy"><span data-t="copy"></span></button>
     </div>
     <div class="note" id="shNote"></div>
@@ -492,7 +512,7 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
 
 <dialog class="sheet" id="preview">
   <header><button data-close data-t="cancel"></button><strong data-t="previewT"></strong><button id="pvGo" data-t="savePdf"></button></header>
-  <div><div class="list" id="pvOpts"></div><div class="note" id="pvNote"></div><div class="list gap" id="pvGuide"></div><div class="zoom"><button class="icon" id="zOut">−</button><button class="icon" id="zIn">+</button></div><div id="pvPages"></div></div>
+  <div><div class="list" id="pvShareBox"><button class="row act nav" id="pvShare"><span data-t="sharePdf"></span><span class="val" id="pvBusy"></span></button></div><div class="list gap" id="pvOpts"></div><div class="note" id="pvNote"></div><div class="list gap" id="pvGuide"></div><div class="zoom"><button class="icon" id="zOut">−</button><button class="icon" id="zIn">+</button></div><div id="pvPages"></div></div>
 </dialog>
 
 <dialog class="sheet" id="term">
@@ -517,6 +537,19 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
   </div></div>
 </dialog>
 
+<dialog class="sheet" id="pw">
+  <header><button data-close data-t="cancel"></button><strong id="pwTitle"></strong><button id="pwOk" data-t="done"></button></header>
+  <div><div class="list">
+    <label class="row"><span data-t="password"></span><input id="pw1" type="password" autocomplete="new-password" maxlength="100"></label>
+    <label class="row" id="pw2row"><span data-t="pinAgain"></span><input id="pw2" type="password" autocomplete="new-password" maxlength="100"></label>
+  </div><div class="note" id="pwNote"></div></div>
+</dialog>
+
+<dialog class="sheet" id="steps">
+  <header><span></span><strong data-t="gSteps"></strong><button data-close data-t="done"></button></header>
+  <div><div class="list" id="stepList"></div><div class="note" data-t="gNote"></div></div>
+</dialog>
+
 <dialog id="intro" aria-labelledby="introTitle">
   <div class="itop"><div class="seg langs" role="group"></div><button class="link" id="introSkip" data-t="skip"></button></div>
   <div class="ibody"><div class="ipage" id="introPage"></div></div>
@@ -524,6 +557,7 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
 </dialog>
 
 <dialog id="menu"><div id="menuItems"></div><button class="btn" data-close data-t="cancel"></button></dialog>
+<input type="file" id="photoFile" accept="image/*" hidden>
 <input type="file" id="stampFile" accept="image/png,image/jpeg,image/webp" hidden>
 <input type="file" id="restoreFile" accept=".json,application/json" hidden>
 
@@ -657,6 +691,13 @@ const CLAUSES = {
 };
 
 const MORE4 = {
+  photoUp: ["Upload photo", "上传照片", "Muat naik foto"], photoLevel: ["Darkness", "深浅", "Ketebalan"], tNoSig: ["No signature found in this photo", "照片里找不到签名", "Tiada tandatangan dalam foto"], sigType: ["Method", "方式", "Kaedah"], drawn: ["Drawn", "手写", "Ditulis"], photoSig: ["Photo", "照片", "Foto"], linkPhoto: ["Allow photo signature on links", "链接可用照片签名", "Benarkan foto pada pautan"], tPhotoNo: ["Photo signatures are not allowed for this link", "此链接不接受照片签名", "Tandatangan foto tidak dibenarkan"],
+  sharePdf: ["Share PDF file", "分享 PDF 文件", "Kongsi fail PDF"], preparing: ["Preparing…", "准备中…", "Menyediakan…"], tShareDown: ["Saved. Attach it in WhatsApp or email.", "已下载，请在 WhatsApp 或邮件里附上。", "Disimpan. Lampirkan di WhatsApp atau emel."], mailSign: [l => `Please sign: car park ${l}`, l => `请签署：${l} 车位合约`, l => `Sila tandatangan: petak ${l}`], mailReply: [l => `Signed: car park ${l}`, l => `已签署：${l} 车位合约`, l => `Ditandatangani: petak ${l}`],
+  alEnding: [n => `${n} ending within 30 days`, n => `${n} 份 30 天内到期`, n => `${n} tamat dalam 30 hari`], alOverdue: [n => `${n} with overdue rent`, n => `${n} 份租金逾期`, n => `${n} sewa tertunggak`], alUnsaved: [n => `${n} not backed up`, n => `${n} 份还没备份`, n => `${n} belum disandarkan`], alHide: ["Hide for today", "今天不再显示", "Sembunyikan hari ini"],
+  gBackup: ["Google Backup", "Google 备份", "Sandaran Google"], gSteps: ["How to set up", "怎么设置", "Cara menyediakan"], bkPw: ["Backup password", "备份密码", "Kata laluan sandaran"], password: ["Password", "密码", "Kata laluan"], pwSet: ["Set", "已设定", "Ditetapkan"], pwNot: ["Not set", "未设定", "Belum"], autoBk: ["Automatic backup", "自动备份", "Sandaran automatik"], mailRemind: ["Email before expiry", "到期前 Email 提醒", "Emel sebelum tamat"], fromGoogle: ["Restore from Google", "从 Google 恢复", "Pulihkan dari Google"], off: ["Off", "未开启", "Tutup"], waiting: [n => `${n} waiting`, n => `${n} 项待备份`, n => `${n} menunggu`], lastBk: [d => `Done ${d}`, d => `已备份 ${d}`, d => `Selesai ${d}`],
+  pwNote: ["At least 8 characters. It is never sent to Google. If you forget it, the Google backup cannot be opened.", "至少 8 位。密码不会传到 Google，忘了就无法打开 Google 备份。", "Sekurang-kurangnya 8 aksara. Tidak dihantar ke Google. Jika terlupa, sandaran tidak boleh dibuka."], pwRestoreNote: ["Enter the backup password used on the other device.", "输入另一部设备设定的备份密码。", "Masukkan kata laluan sandaran peranti lain."], tPw8: ["Use at least 8 characters", "至少 8 位", "Sekurang-kurangnya 8 aksara"], tPwSet: ["Password set. Copy the script again.", "密码已设定，请重新复制脚本。", "Kata laluan ditetapkan. Salin skrip semula."], tPwWrong: ["Wrong password", "密码不正确", "Kata laluan salah"], tNet: ["Could not reach the script", "连不上脚本", "Skrip tidak dapat dihubungi"], tAuth: ["Script and password do not match. Copy the script again.", "脚本与密码不符，请重新复制脚本。", "Skrip dan kata laluan tidak sepadan. Salin skrip semula."], tSecure: ["Open the https page to use this", "请用 https 网址打开", "Buka laman https untuk ini"], tNeedUrl: ["Enter the script URL first", "请先填脚本网址", "Isi URL skrip dahulu"], tNeedPw: ["Set a backup password first", "请先设定备份密码", "Tetapkan kata laluan sandaran dahulu"],
+  gNote: ["Deleting a contract here does not delete its Google backup.", "在这里删除合约，不会删除 Google 上的备份。", "Memadam kontrak di sini tidak memadam sandaran Google."],
+  gList: [["Set a backup password here.", "Tap Copy Apps Script.", "Make a new Google Sheet. Open Extensions, then Apps Script.", "Replace everything with the copied script and save.", "Deploy, New deployment, Web app. Execute as: Me. Access: Anyone.", "Copy the web app URL and paste it in Script URL here.", "For expiry emails: in Apps Script choose setup, press Run, allow it, then turn on Email before expiry here."], ["在这里设定备份密码。", "点「复制脚本代码」。", "新建 Google 表格，打开 扩展程序 → Apps Script。", "清空原有内容，贴上脚本，保存。", "部署 → 新建部署 → 网页应用；执行身份：我；访问权限：任何人。", "复制网页应用网址，贴到这里的「脚本网址」。", "要 Email 提醒：在 Apps Script 选 setup，点运行并允许，再回来打开「到期前 Email 提醒」。"], ["Tetapkan kata laluan sandaran di sini.", "Ketik Salin Apps Script.", "Buat Google Sheet baharu. Buka Extensions, kemudian Apps Script.", "Ganti semua dengan skrip yang disalin dan simpan.", "Deploy, New deployment, Web app. Execute as: Me. Access: Anyone.", "Salin URL web app dan tampal pada URL skrip di sini.", "Untuk emel: dalam Apps Script pilih setup, tekan Run, benarkan, kemudian hidupkan Emel sebelum tamat di sini."]],
   skip: ["Skip", "跳过", "Langkau"], contBtn: ["Continue", "继续", "Teruskan"], startBtn: ["Get started", "开始使用", "Mula guna"], tryBtn: ["Try with a sample", "用示例试一遍", "Cuba dengan contoh"], introAgain: ["How to use", "使用介绍", "Cara guna"],
   i1: ["Welcome", "欢迎使用", "Selamat datang"], i1a: ["Fill in the details", "填资料", "Isi butiran"], i1b: ["Car park, rent, owner and tenant.", "车位、租金、屋主和租客。", "Petak, sewa, pemilik dan penyewa."], i1c: ["Check the terms", "看条款", "Semak terma"], i1d: ["Switch clauses on or off, or edit them.", "条款可开关，也可修改。", "Hidupkan, matikan atau ubah klausa."], i1e: ["Sign and save", "签名与存 PDF", "Tandatangan dan simpan"], i1f: ["Everyone gets their own copy.", "每个人都有自己的一份。", "Setiap pihak mendapat salinan sendiri."],
   i2: ["Two Ways to Sign", "两种签名方式", "Dua Cara Tandatangan"], i2a: ["In person", "当面签", "Bersemuka"], i2b: ["Tap a name and sign with a finger.", "点名字，用手指签。", "Ketik nama dan tandatangan dengan jari."], i2c: ["By link", "发链接签", "Melalui pautan"], i2d: ["Send by WhatsApp. They read, sign and send a reply back.", "用 WhatsApp 发送，对方看完、签名、发回传给你。", "Hantar melalui WhatsApp. Mereka baca, tandatangan dan hantar balasan."], i2e: ["Open the reply here", "在这里打开回传", "Buka balasan di sini"], i2f: ["Use the same phone and browser that sent the link.", "要用发出链接的同一部手机和浏览器。", "Guna telefon dan pelayar yang sama."],
@@ -678,6 +719,8 @@ const MORE4 = {
 };
 Object.entries(MORE4).forEach(([k, v]) => ["en", "zh", "bm"].forEach((l, i) => I18N[l][k] = v[i]));
 const MORE4_TIPS = {
+  tipVault: ["Contracts are encrypted here before they go to your own Google Sheet. Email reminders are the exception: lot, names and end date are stored unencrypted so Google can check the date.", "合约先在这里加密，再存到你自己的 Google 表格。Email 提醒例外：车位、姓名和到期日不加密，Google 才能检查日期。", "Kontrak disulitkan di sini sebelum ke Google Sheet anda. Kecuali peringatan emel: petak, nama dan tarikh tamat tidak disulitkan supaya Google boleh menyemak tarikh."],
+  tipBackup: ["The script URL lets remote signatures return by themselves. Photo signatures are easier to misuse than drawn ones.", "填了脚本网址，远程签名会自动回传。照片签名比手写容易被冒用。", "URL skrip membolehkan tandatangan jauh kembali sendiri. Tandatangan foto lebih mudah disalah guna."],
   tipAccount: ["Printed on new contracts and on drafts nobody has signed. Stays on this device, except that signing links show it to the signer.", "会印在新合约和未签的草稿上。资料只存在此设备；签字链接会让签字人看到。", "Dicetak pada kontrak baharu dan draf yang belum ditandatangani. Disimpan pada peranti ini; penandatangan boleh melihatnya pada pautan."],
   tipInitial: ["Advance rental and rental deposit follow the monthly rent until you change them.", "预付租金和租金押金会跟着月租，直到你自己修改。", "Sewa pendahuluan dan deposit mengikut sewa bulanan sehingga anda mengubahnya."],
   tipParties: ["On signing links, IC numbers show only the last 4 characters and phone numbers are left out. Phones are printed only on the company copy.", "签字链接里，身份证号只显示末 4 位，也不含电话。电话只印在公司联。", "Pada pautan, nombor IC hanya menunjukkan 4 aksara akhir tanpa nombor telefon. Telefon hanya dicetak pada salinan syarikat."],
@@ -710,21 +753,24 @@ Object.assign(CLAUSES.bm, {
   p5: (c, m) => ["BAYARAN LEWAT", `Sewa bulanan perlu dibayar ${c.payDay ? `pada ${c.payDay} hari bulan setiap bulan` : "setiap bulan"}${+c.graceDays > 0 ? ` dengan tempoh tangguh ${c.graceDays} hari` : ""}.` + (+c.lateFix > 0 ? ` Denda tetap ${m(c.lateFix)} dikenakan bagi bayaran selepas ${+c.graceDays > 0 ? "tempoh tangguh" : "tarikh akhir"}.` : "")]
 });
 
-const APPS_SCRIPT = `// SignFlow: Extensions > Apps Script in a Google Sheet, paste, then
-// Deploy > New deployment > Web app > Execute as: Me, Access: Anyone.
+const APPS_SCRIPT = `// SignFlow: in a Google Sheet open Extensions > Apps Script, paste this, save, then
+// 1. Deploy > New deployment > Web app > Execute as: Me, Who has access: Anyone.
+// 2. For expiry emails, choose "setup" in the toolbar and press Run once.
+// After a change: Deploy > Manage deployments > edit > Version: New version.
+var SALT = "__SALT__", AUTH = "__AUTH__", DAYS = [30, 7];
 function doPost(e) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    var raw = e.postData.contents;
+    var raw = e.postData.contents, d = JSON.parse(raw);
+    if (d.kind === "vault" || d.kind === "remind") return reply(authed(d.auth) ? (d.kind === "vault" ? vault(d) : remind(d)) : { ok: false, auth: false });
     if (raw.length > 45000) return reply({ ok: false });
-    var d = JSON.parse(raw);
     if (d.kind === "sign" && /^[a-f0-9]{32}$/.test(d.rid)) {
       if (find(d.rid).revoked) return reply({ ok: false, revoked: true });
-      sheet("Signatures").appendRow([d.rid, safe(d.role), new Date(), raw]);
+      sheet("Signatures").appendRow(["'" + d.rid, safe(d.role), new Date(), raw]);
     } else if (d.kind === "revoke" && /^[a-f0-9]{32}$/.test(d.rid)) {
-      sheet("Signatures").appendRow([d.rid, "revoked", new Date(), ""]);
-    } else if (d.kind === "backup") {
+      sheet("Signatures").appendRow(["'" + d.rid, "revoked", new Date(), ""]);
+    } else if (d.kind === "backup" && (!AUTH || authed(d.auth))) {
       var keys = ["fileName", "lotNo", "cur", "monthlyRent", "deposit", "startDate", "endDate", "ownerName", "ownerPhone", "tenantName", "tenantPhone", "no", "place", "plate", "agentName", "email", "createdAt"];
       var s = sheet("Contracts");
       if (!s.getLastRow()) s.appendRow(keys);
@@ -736,17 +782,66 @@ function doPost(e) {
   } finally { lock.releaseLock(); }
 }
 function doGet(e) {
+  if (e.parameter.salt) return reply({ ok: true, salt: SALT });
   var rid = String(e.parameter.rid || "");
   if (!/^[a-f0-9]{32}$/.test(rid)) return reply({ ok: false });
   return reply(find(rid));
 }
 function find(rid) {
   var rows = sheet("Signatures").getDataRange().getValues(), found = null;
-  for (var i = 0; i < rows.length; i++) if (rows[i][0] === rid) {
+  for (var i = 0; i < rows.length; i++) if (String(rows[i][0]) === rid) {
     if (rows[i][1] === "revoked") return { ok: true, revoked: true, reply: null };
     found = rows[i][3];
   }
   return { ok: true, reply: found ? JSON.parse(found) : null };
+}
+function authed(a) {
+  if (!AUTH || typeof a !== "string") return false;
+  var b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, a), h = "";
+  for (var i = 0; i < b.length; i++) h += ("0" + ((b[i] + 256) % 256).toString(16)).slice(-2);
+  return h === AUTH;
+}
+// Encrypted backups. The password never reaches this script, so it cannot read them.
+function vault(d) {
+  var s = sheet("Vault"), rows = s.getDataRange().getValues(), i;
+  if (d.op === "list") return { ok: true, items: rows.filter(function (r) { return r[0]; }).map(function (r) { return { id: String(r[0]), at: Number(r[1]) }; }) };
+  if (!/^([a-f0-9]{32}|settings)$/.test(d.id)) return { ok: false };
+  if (d.op === "get") {
+    for (i = 0; i < rows.length; i++) if (String(rows[i][0]) === d.id) return { ok: true, data: rows[i].slice(2).join("") };
+    return { ok: true, data: "" };
+  }
+  if (d.op !== "put" || typeof d.data !== "string" || d.data.length > 800000) return { ok: false };
+  var row = ["'" + d.id, Date.now()];
+  for (i = 0; i < d.data.length; i += 45000) row.push("'" + d.data.slice(i, i + 45000));
+  s.appendRow(row);
+  for (i = rows.length - 1; i >= 0; i--) if (String(rows[i][0]) === d.id) s.deleteRow(i + 1);
+  return { ok: true };
+}
+function remind(d) {
+  if (!/^[a-f0-9]{32}$/.test(d.id)) return { ok: false };
+  var s = sheet("Reminders"), rows = s.getDataRange().getValues();
+  if (d.end) s.appendRow(["'" + d.id, "'" + d.end, safe(d.lot), safe(d.owner), safe(d.tenant), safe(d.lang), ""]);
+  for (var i = rows.length - 1; i >= 0; i--) if (String(rows[i][0]) === d.id) s.deleteRow(i + 1);
+  return { ok: true };
+}
+function setup() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "dailyCheck") ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger("dailyCheck").timeBased().everyDays(1).atHour(9).create();
+  dailyCheck();
+}
+function dailyCheck() {
+  var s = sheet("Reminders"), rows = s.getDataRange().getValues();
+  var today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd");
+  var text = { en: ["Car park lease ending", "ends on"], zh: ["车位租约快到期", "到期日"], bm: ["Sewa petak hampir tamat", "tamat pada"] };
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i], left = Math.round((Date.parse(r[1]) - Date.parse(today)) / 86400000);
+    if (!r[0] || isNaN(left) || left < 0) continue;
+    var stage = left <= DAYS[1] ? "7" : left <= DAYS[0] ? "30" : "";
+    if (!stage || String(r[6]) === stage || String(r[6]) === "7") continue;
+    var t = text[r[5]] || text.en;
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), t[0] + ": " + r[2], r[2] + " " + t[1] + " " + r[1] + " (" + left + ")" + String.fromCharCode(10) + r[3] + " / " + r[4]);
+    s.getRange(i + 1, 7).setValue(stage);
+  }
 }
 function sheet(name) {
   var ss = SpreadsheetApp.getActive();
@@ -763,8 +858,8 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const KEY = "signflow_v2", ROLES = ["owner", "tenant", "agent"];
 const CO = ["coName", "coShort", "coReg", "agentName", "coPhone", "ren", "payName", "bank", "acct", "remark"];
 const F3 = ["no", "place", "addr", "lotNo", "cur", "monthlyRent", "deposit", "startDate", "months", "endDate", "ownerName", "ownerPhone", "tenantName", "tenantPhone", "plate", "model", "bank", "acct", "payDay", "noticeDays", "refundDays", "lateFee", "cards", "cardFee", "extraTerms"];
-const FIELDS = [...F3, "level", "signDate", "rfidNo", "cardNo", "advance", "rfidDep", "cardDep", "graceDays", "lateFix", ...CO.filter(k => !F3.includes(k))];
-const FP_FIELDS = FIELDS.filter(f => !/Phone$/.test(f) || f === "coPhone"); // party phones are not part of the signed page
+const FIELDS = [...F3, "ownerEmail", "tenantEmail", "level", "signDate", "rfidNo", "cardNo", "advance", "rfidDep", "cardDep", "graceDays", "lateFix", ...CO.filter(k => !F3.includes(k))];
+const FP_FIELDS = FIELDS.filter(f => !/^(owner|tenant)(Phone|Email)$/.test(f)); // party phones and emails are not part of the signed page
 const IDS = ["ownerId", "tenantId"], LEGACY = ["c1", "c2", "c3", "c4"], STD = ["p1", "p2", "p3", "p4", "p5", "p6"], BUILTIN = [...LEGACY, ...STD], HEX = /^[a-f0-9]{32}$/;
 const T = () => I18N[S.lang];
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -860,14 +955,14 @@ function norm(x) {
   ROLES.forEach(r => {
     const g = x.sigs?.[r], ink = cleanInk(g?.ink), q = x.reqs?.[r];
     if (ink) c.sigs[r] = { ink, fp: old && g.fp === oldFp ? fp(c) : up(g.fp), at: +g.at || 0, name: str(g.name, 80), remote: !!g.remote };
-    if (!old && q && HEX.test(q.rid)) c.reqs[r] = { rid: q.rid, fp: up(q.fp), at: +q.at || 0, exp: +q.exp || 0 };
+    if (!old && q && HEX.test(q.rid)) c.reqs[r] = { rid: q.rid, fp: up(q.fp), at: +q.at || 0, exp: +q.exp || 0, ph: !!q.ph };
   });
   Object.entries(x.pays || {}).forEach(([k, p]) => { if (/^\d{1,3}$/.test(k) && p && isDate(str(p.date)) && +p.amt > 0) c.pays[k] = { date: str(p.date, 10), amt: String(+p.amt), how: str(p.how, 40) }; });
   // an empty draft has nothing to keep, so it takes the current defaults
   return isBlank(c) && !c.terms.some(t => t.id === "p6" || t.title || t.text) ? Object.assign(blank(), { id: c.id, no: c.no, at: c.at }, Object.fromEntries(CO.map(k => [k, c[k]]))) : c;
 }
 function load() {
-  const c = blank(), d = { lang: guessLang(), step: 1, id: c.id, contracts: { [c.id]: c }, ...Object.fromEntries(CO.map(k => [k, ""])), stamp: "", email: "", webhook: "", linkDays: "7", pin: null, preset: null, queue: [], fails: 0, until: 0 };
+  const c = blank(), d = { lang: guessLang(), step: 1, id: c.id, contracts: { [c.id]: c }, ...Object.fromEntries(CO.map(k => [k, ""])), stamp: "", vault: null, bk: {}, rm: {}, bkAt: 0, bkErr: "", linkPhoto: false, mailRemind: false, dis: "", email: "", webhook: "", linkDays: "7", pin: null, preset: null, queue: [], fails: 0, until: 0 };
   try {
     const x = JSON.parse(localStorage.getItem(KEY));
     if (x && !/^data:image\/png;base64,[\w+/=]+$/.test(x.stamp || "")) x.stamp = "";
@@ -880,12 +975,17 @@ function load() {
 }
 let S;
 const C = () => S.contracts[S.id];
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast(T().tFull); } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast(T().tFull); } scheduleBackup(); }
+const PNG = /^data:image\/png;base64,[\w+/=]+$/;
 const isBlank = c => !["place", "addr", "lotNo", "monthlyRent", "deposit", "ownerName", "ownerPhone", "ownerId", "tenantName", "tenantPhone", "tenantId", "plate", "model", "rfidNo", "cardNo", "extraTerms"].some(k => c[k]) && !Object.keys(c.sigs).length;
 
 /* ---------- vector ink ---------- */
 // ink = { h, s: [[x0, y0, dx, dy, ...]] } in a 1000-unit wide box
 function cleanInk(k) {
+  if (k && typeof k.r === "string") {
+    if (!Number.isInteger(k.w) || !Number.isInteger(k.h) || k.w < 8 || k.h < 8 || k.w > 480 || k.h > 360 || k.r.length > 9000 || !/^[A-Za-z0-9+/]+=*$/.test(k.r)) return null;
+    try { return unrle(k) ? { w: k.w, h: k.h, r: k.r } : null; } catch { return null; }
+  }
   if (!k || !Array.isArray(k.s) || !k.s.length || k.s.length > 200) return null;
   let n = 0;
   for (const s of k.s) { if (!Array.isArray(s) || s.length < 2 || s.length % 2) return null; n += s.length; if (!s.every(v => Number.isInteger(v) && Math.abs(v) < 5000)) return null; }
@@ -894,6 +994,7 @@ function cleanInk(k) {
 function points(s) { const out = [[s[0], s[1]]]; for (let i = 2; i < s.length; i += 2) { const q = out[out.length - 1]; out.push([q[0] + s[i], q[1] + s[i + 1]]); } return out; }
 function inkSvg(ink) {
   if (!ink) return "";
+  if (ink.r) return `<svg class="ink" viewBox="0 0 ${ink.w} ${ink.h}" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path d="${photoPath(ink)}" fill="currentColor"/></svg>`;
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, d = "";
   for (const s of ink.s) {
     const p = points(s);
@@ -906,16 +1007,18 @@ function inkSvg(ink) {
   const w = Math.max(x1 - x0, 60) + 24, h = Math.max(y1 - y0, 60) + 24;
   return `<svg class="ink" viewBox="${x0 - 12} ${y0 - 12} ${w} ${h}" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="${Math.max(4, Math.max(w, h * 2.5) / 70)}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
+let signMode = false;
 S = load();
 const Pad = (() => {
   const cv = $("#padCanvas"), cx = cv.getContext("2d");
-  let ink = null, cur = null, last, active = null;
+  let ink = null, photo = null, cur = null, last, active = null;
   const size = () => cv.getBoundingClientRect();
   function view() { const r = size(), k = Math.min(r.width / 1000, r.height / ink.h); return { k, x: (r.width - 1000 * k) / 2, y: (r.height - ink.h * k) / 2 }; }
   function draw() {
     const r = size(); if (!r.width) return;
     const dpr = Math.min(devicePixelRatio || 1, 3);
     cv.width = r.width * dpr; cv.height = r.height * dpr;
+    if (photo) { const k = Math.min(r.width * .9 / photo.w, r.height * .8 / photo.h); cx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (r.width - photo.w * k) / 2, dpr * (r.height - photo.h * k) / 2); cx.fillStyle = getComputedStyle(cv).color; return cx.fill(new Path2D(photoPath(photo))); }
     if (!ink) return;
     const v = view(); cx.setTransform(dpr * v.k, 0, 0, dpr * v.k, dpr * v.x, dpr * v.y);
     cx.lineCap = cx.lineJoin = "round"; cx.strokeStyle = getComputedStyle(cv).color; cx.lineWidth = 2.6 / v.k;
@@ -929,7 +1032,7 @@ const Pad = (() => {
   }
   function pt(e) { const r = size(), v = view(); return [Math.round((e.clientX - r.left - v.x) / v.k), Math.round((e.clientY - r.top - v.y) / v.k)]; }
   cv.addEventListener("pointerdown", e => {
-    if (active !== null || (e.pointerType === "mouse" && e.button)) return;
+    if (photo || active !== null || (e.pointerType === "mouse" && e.button)) return;
     e.preventDefault(); active = e.pointerId; try { cv.setPointerCapture(active); } catch {}
     const r = size(); if (!ink || !ink.s.length) ink = { h: Math.round(1000 * r.height / r.width), s: [] };
     last = pt(e); cur = [...last]; ink.s.push(cur); draw(); sync();
@@ -942,20 +1045,251 @@ const Pad = (() => {
   });
   const end = e => { if (e.pointerId === active) active = null; };
   ["pointerup", "pointercancel", "lostpointercapture"].forEach(n => cv.addEventListener(n, end));
-  const has = () => !!ink && ink.s.length > 0;
+  const has = () => !!photo || (!!ink && ink.s.length > 0);
   function sync() { $("#padDone").disabled = !has(); $("#padClear").disabled = !has(); }
   new ResizeObserver(draw).observe(cv);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
-  return { set(v) { ink = v ? structuredClone(v) : null; active = null; draw(); sync(); }, get: () => has() ? cleanInk(ink) : null, has };
+  return { set(v) { photo = v?.r ? v : null; ink = v && !v.r ? structuredClone(v) : null; active = null; draw(); sync(); }, get: () => has() ? cleanInk(photo || ink) : null, has };
 })();
-function openPad({ title, ink, preset, send, req, revoke, onDone, allowEmpty }) {
+function openPad({ title, ink, preset, send, req, revoke, onDone, allowEmpty, photo = true }) {
+  $("#padPhoto").hidden = !photo; $("#padLevel").hidden = true; Photo.drop();
+  $("#padPhoto").onclick = () => { $("#photoFile").value = ""; $("#photoFile").click(); };
+  $("#photoFile").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { await Photo.load(f); } catch { return toast(T().tNoSig); }
+    $("#padRange").value = 60; const k = Photo.make(60); if (!k) { Photo.drop(); return toast(T().tNoSig); }
+    Pad.set(k); $("#padLevel").hidden = false;
+  };
+  $("#padRange").oninput = e => { const k = Photo.make(+e.target.value); if (k) Pad.set(k); };
   const d = $("#pad"); $("#padTitle").textContent = title;
   $("#padPreset").hidden = !preset; $("#padPreset").onclick = () => Pad.set(S.preset);
   $("#padLinks").hidden = !send; $("#padSend").onclick = send || null;
   $("#padUntil").textContent = req ? (req.exp > Date.now() ? T().until(fmtDay(req.exp)) : T().stExpired) : ""; $("#padRevoke").hidden = !req; $("#padRevoke").onclick = revoke || null;
-  $("#padClear").onclick = () => { Pad.set(null); if (allowEmpty) $("#padDone").disabled = false; };
+  $("#padClear").onclick = () => { Pad.set(null); Photo.drop(); $("#padLevel").hidden = true; if (allowEmpty) $("#padDone").disabled = false; };
   $("#padDone").onclick = () => { const k = Pad.get(); if (Pad.has() && !k) return Pad.set(null); d.close(); onDone(k); };
   d.showModal(); Pad.set(ink);
+}
+
+/* ---------- signature photo: keep the pen, drop the paper ---------- */
+// photo ink = { w, h, r }: black/white pixels as run lengths (white first), varint, base64
+function unrle(k) {
+  const b = atob(k.r), out = []; let v = 0, s = 0, sum = 0;
+  for (let i = 0; i < b.length; i++) { const c = b.charCodeAt(i); v += (c & 127) * 2 ** s; s += 7; if (s > 28) return null; if (!(c & 128)) { out.push(v); sum += v; v = s = 0; } }
+  return sum === k.w * k.h && !s ? out : null;
+}
+function photoPath(k) {
+  const runs = unrle(k) || []; let pos = 0, d = "";
+  runs.forEach((n, i) => { if (i % 2) for (let a = pos, left = n; left > 0;) { const x = a % k.w, m = Math.min(left, k.w - x); d += `M${x} ${Math.floor(a / k.w)}h${m}v1.06h-${m}z`; a += m; left -= m; } pos += n; });
+  return d;
+}
+function rle(bits) {
+  const out = []; let cur = 0, n = 0;
+  const push = v => { do { out.push((v & 127) | (v > 127 ? 128 : 0)); v >>= 7; } while (v); };
+  for (const b of bits) { if (b === cur) n++; else { push(n); cur = b; n = 1; } }
+  push(n); let s = ""; out.forEach(c => s += String.fromCharCode(c)); return btoa(s);
+}
+const Photo = (() => {
+  let g = null, W = 0, H = 0, I = null;
+  async function load(file) {
+    const im = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => createImageBitmap(file));
+    const k = Math.min(1, 1000 / Math.max(im.width, im.height)); W = Math.max(1, Math.round(im.width * k)); H = Math.max(1, Math.round(im.height * k));
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d");
+    x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.drawImage(im, 0, 0, W, H);
+    const px = x.getImageData(0, 0, W, H).data; g = new Float32Array(W * H);
+    for (let i = 0; i < g.length; i++) g[i] = .299 * px[4 * i] + .587 * px[4 * i + 1] + .114 * px[4 * i + 2];
+    I = new Float64Array((W + 1) * (H + 1)); // running totals, for the local paper brightness
+    for (let y = 0; y < H; y++) { let row = 0; for (let q = 0; q < W; q++) { row += g[y * W + q]; I[(y + 1) * (W + 1) + q + 1] = I[y * (W + 1) + q + 1] + row; } }
+  }
+  function make(level) { // level 0..100: higher keeps fainter strokes
+    if (!g) return null;
+    const T0 = 62 - level * .52, R = Math.round(Math.max(W, H) / 14), m = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const x0 = Math.max(0, x - R), x1 = Math.min(W, x + R), y0 = Math.max(0, y - R), y1 = Math.min(H, y + R), n = (x1 - x0) * (y1 - y0);
+      const mean = (I[y1 * (W + 1) + x1] - I[y0 * (W + 1) + x1] - I[y1 * (W + 1) + x0] + I[y0 * (W + 1) + x0]) / n;
+      if (g[y * W + x] < mean - T0) m[y * W + x] = 1;
+    }
+    // drop specks: keep connected marks of a useful size
+    const seen = new Uint8Array(W * H), min = Math.max(12, W * H / 30000); let a0 = W, b0 = H, a1 = -1, b1 = -1;
+    for (let s = 0; s < m.length; s++) if (m[s] && !seen[s]) {
+      const st = [s], part = []; seen[s] = 1;
+      while (st.length) { const p = st.pop(); part.push(p); const x = p % W; for (const [dx, q] of [[-1, p - 1], [1, p + 1], [0, p - W], [0, p + W], [-1, p - W - 1], [1, p - W + 1], [-1, p + W - 1], [1, p + W + 1]]) if (x + dx >= 0 && x + dx < W && q >= 0 && q < m.length && m[q] && !seen[q]) { seen[q] = 1; st.push(q); } }
+      if (part.length < min) part.forEach(p => m[p] = 0);
+      else part.forEach(p => { const x = p % W, y = (p - x) / W; a0 = Math.min(a0, x); a1 = Math.max(a1, x); b0 = Math.min(b0, y); b1 = Math.max(b1, y); });
+    }
+    if (a1 < 0) return null;
+    const cw = a1 - a0 + 1, ch = b1 - b0 + 1; let all = 0; m.forEach(v => all += v);
+    if (all > cw * ch * .6 || (cw > W * .98 && ch > H * .98 && all > W * H * .35)) return null; // a dark photo, not a signature
+    for (const max of [340, 280, 220, 170]) {
+      const k = Math.min(1, max / cw, max * .5 / ch), w = Math.max(8, Math.round(cw * k)) + 4, h = Math.max(8, Math.round(ch * k)) + 4, bits = new Uint8Array(w * h);
+      for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) {
+        const xa = a0 + Math.floor((x - 2) / k), xb = Math.max(xa + 1, a0 + Math.floor((x - 1) / k)), ya = b0 + Math.floor((y - 2) / k), yb = Math.max(ya + 1, b0 + Math.floor((y - 1) / k)); let n = 0, c = 0;
+        for (let v = ya; v < yb && v <= b1; v++) for (let u = xa; u < xb && u <= a1; u++) { n++; c += m[v * W + u]; }
+        if (n && c / n >= .34) bits[y * w + x] = 1;
+      }
+      const r = rle(bits); if (r.length <= 5200) return { w, h, r };
+    }
+    return null;
+  }
+  return { load, make, drop() { g = I = null; } };
+})();
+
+/* ---------- a real PDF file, for the share sheet ---------- */
+function inkToCanvas(x, el, r, color) {
+  const vb = el.getAttribute("viewBox").split(/\s+/).map(Number), p = el.firstElementChild, k = Math.min(r.width / vb[2], r.height / vb[3]);
+  x.save(); x.translate(r.x, r.y + (r.height - vb[3] * k) / 2); x.scale(k, k); x.translate(-vb[0], -vb[1]);
+  const path = new Path2D(p.getAttribute("d"));
+  if (p.getAttribute("fill") === "none") { x.strokeStyle = color; x.lineWidth = +p.getAttribute("stroke-width"); x.lineCap = x.lineJoin = "round"; x.stroke(path); } else { x.fillStyle = color; x.fill(path); }
+  x.restore();
+}
+async function pageCanvas(pg, K = 2) {
+  const R = pg.getBoundingClientRect(), cv = document.createElement("canvas"); cv.width = Math.round(R.width * K); cv.height = Math.round(R.height * K);
+  const x = cv.getContext("2d"); x.scale(K, K); x.fillStyle = "#fff"; x.fillRect(0, 0, R.width, R.height); x.textBaseline = "alphabetic";
+  const box = r => ({ x: r.left - R.left, y: r.top - R.top, width: r.width, height: r.height }), clear = c => !c || c === "transparent" || /, 0\)$/.test(c);
+  const imgs = [];
+  function text(node) {
+    const s = node.data; if (!s.trim()) return;
+    const cs = getComputedStyle(node.parentElement); x.fillStyle = cs.color; x.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const rg = document.createRange(), put = (str, r) => { const m = x.measureText(str), a = m.fontBoundingBoxAscent || r.height * .8, d = m.fontBoundingBoxDescent || r.height * .2; x.fillText(str, r.left - R.left, r.top - R.top + (r.height - a - d) / 2 + a); };
+    for (const t of s.matchAll(/\S+/g)) {
+      rg.setStart(node, t.index); rg.setEnd(node, t.index + t[0].length); const rs = rg.getClientRects();
+      if (rs.length === 1) { put(t[0], rs[0]); continue; }
+      let run = "", at = null, i = t.index; // a long word or CJK text that wraps: one piece per line
+      for (const ch of t[0]) {
+        rg.setStart(node, i); rg.setEnd(node, i + ch.length); i += ch.length; const r = rg.getClientRects()[0]; if (!r) continue;
+        if (at && Math.abs(r.top - at.top) > 2) { put(run, at); run = ""; at = null; }
+        at ||= r; run += ch;
+      }
+      if (run) put(run, at);
+    }
+  }
+  function walk(el) {
+    if (el.classList.contains("wm")) return;
+    const cs = getComputedStyle(el), r = box(el.getBoundingClientRect());
+    if (el.tagName === "svg") return inkToCanvas(x, el, r, cs.color);
+    if (el.tagName === "IMG") { imgs.push([el, r]); return; }
+    if (!clear(cs.backgroundColor) && el !== pg) {
+      const q = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, r.height / 2); x.fillStyle = cs.backgroundColor; x.beginPath();
+      x.moveTo(r.x + q, r.y); x.arcTo(r.x + r.width, r.y, r.x + r.width, r.y + r.height, q); x.arcTo(r.x + r.width, r.y + r.height, r.x, r.y + r.height, q); x.arcTo(r.x, r.y + r.height, r.x, r.y, q); x.arcTo(r.x, r.y, r.x + r.width, r.y, q); x.fill();
+    }
+    for (const [side, f] of [["Top", w => [r.x, r.y, r.width, w]], ["Bottom", w => [r.x, r.y + r.height - w, r.width, w]], ["Left", w => [r.x, r.y, w, r.height]], ["Right", w => [r.x + r.width - w, r.y, w, r.height]]]) {
+      const w = parseFloat(cs[`border${side}Width`]); if (w > 0 && cs[`border${side}Style`] !== "none") { x.fillStyle = cs[`border${side}Color`]; x.fillRect(...f(Math.max(w, .5))); }
+    }
+    for (const n of el.childNodes) n.nodeType === 3 ? text(n) : n.nodeType === 1 && walk(n);
+  }
+  walk(pg);
+  for (const [el, r] of imgs) { try { await el.decode(); const k = Math.min(r.width / el.naturalWidth, r.height / el.naturalHeight); x.globalCompositeOperation = "multiply"; x.drawImage(el, r.x + r.width - el.naturalWidth * k, r.y, el.naturalWidth * k, el.naturalHeight * k); } catch {} x.globalCompositeOperation = "source-over"; }
+  const wm = pg.querySelector(".wm");
+  if (wm) { x.save(); x.translate(R.width / 2, R.height / 2); x.rotate(-32 * Math.PI / 180); x.font = `800 ${getComputedStyle(wm).fontSize} sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "rgba(0,0,0,.07)"; x.fillText(wm.textContent, 0, 0); x.restore(); }
+  return cv;
+}
+async function pdfFile(name) {
+  const enc8 = s => new TextEncoder().encode(s), parts = [], off = []; let len = 0;
+  const add = b => { const u = typeof b === "string" ? enc8(b) : b; parts.push(u); len += u.length; }, obj = (n, f) => { off[n] = len; add(`${n} 0 obj\n`); f(); add("\nendobj\n"); };
+  const pages = [...$("#paper").children], ids = pages.map((_, i) => 3 + i * 3);
+  add("%PDF-1.4\n"); add(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  obj(1, () => add("<< /Type /Catalog /Pages 2 0 R >>")); obj(2, () => add(`<< /Type /Pages /Count ${pages.length} /Kids [${ids.map(i => i + " 0 R").join(" ")}] >>`));
+  for (let i = 0; i < pages.length; i++) {
+    const cv = await pageCanvas(pages[i]), bl = await new Promise(r => cv.toBlob(r, "image/jpeg", .88)), jpg = new Uint8Array(await bl.arrayBuffer());
+    const w = 595.28, h = w * cv.height / cv.width, n = ids[i], st = `q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} 0 0 cm /I Do Q`;
+    obj(n, () => add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w.toFixed(2)} ${h.toFixed(2)}] /Resources << /XObject << /I ${n + 1} 0 R >> >> /Contents ${n + 2} 0 R >>`));
+    obj(n + 1, () => { add(`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`); add(jpg); add("\nendstream"); });
+    obj(n + 2, () => add(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`));
+  }
+  const total = 3 + pages.length * 3, xref = len;
+  add(`xref\n0 ${total}\n0000000000 65535 f \n${Array.from({ length: total - 1 }, (_, i) => String(off[i + 1]).padStart(10, "0") + " 00000 n \n").join("")}trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new File(parts, name + ".pdf", { type: "application/pdf" });
+}
+
+/* ---------- encrypted backup to the user's own Google Sheet ---------- */
+const b64 = u => { let s = ""; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); }, unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const hex = u => [...u].map(b => b.toString(16).padStart(2, "0")).join("");
+async function derive(pw, salt) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode("signflow:" + salt), iterations: 310000 }, base, 512));
+  const auth = hex(bits.slice(32));
+  return { salt, key: b64(bits.slice(0, 32)), auth, ah: hex(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(auth)))) };
+}
+const aes = v => crypto.subtle.importKey("raw", unb64(v.key), "AES-GCM", false, ["encrypt", "decrypt"]);
+async function seal(v, id, text) { const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: new TextEncoder().encode(id) }, await aes(v), new TextEncoder().encode(text))); const all = new Uint8Array(12 + ct.length); all.set(iv); all.set(ct, 12); return b64(all); }
+async function unseal(v, id, data) { const u = unb64(data); return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: u.slice(0, 12), additionalData: new TextEncoder().encode(id) }, await aes(v), u.slice(12))); }
+const post = o => getJson(S.webhook, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(o) });
+const vaultOn = () => !!S.vault && relayOk(S.webhook);
+const settingsItem = () => ({ ...Object.fromEntries(CO.map(k => [k, S[k]])), email: S.email, stamp: S.stamp, preset: S.preset, linkDays: S.linkDays, linkPhoto: !!S.linkPhoto });
+const bkHash = o => hash(JSON.stringify(o));
+const realContracts = () => Object.values(S.contracts).filter(c => !isBlank(c));
+const unsaved = () => realContracts().filter(c => S.bk[c.id] !== bkHash(c)).length;
+let bkT = null, bkBusy = false, bkAgain = false;
+function scheduleBackup() { if (signMode || !vaultOn()) return; clearTimeout(bkT); bkT = setTimeout(() => autoBackup(false), 4000); }
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+async function autoBackup(loud) {
+  if (!vaultOn()) return;
+  if (bkBusy) { bkAgain = true; return; }
+  bkBusy = true; let ok = true;
+  try {
+    for (const [id, o] of [...realContracts().map(c => [c.id, c]), ["settings", settingsItem()]]) {
+      const js = JSON.stringify(o), h = hash(js); if (S.bk[id] === h) continue;
+      const r = await post({ kind: "vault", op: "put", auth: S.vault.auth, id, data: await seal(S.vault, id, js) }); if (r.ok !== true) throw r;
+      S.bk[id] = h; store();
+    }
+    await pushReminders(); S.bkAt = Date.now(); S.bkErr = "";
+  } catch (e) { ok = false; S.bkErr = e?.auth === false ? "auth" : "net"; }
+  bkBusy = false; store(); render();
+  if (loud) toast(ok ? T().tSynced : S.bkErr === "auth" ? T().tAuth : T().tQueued);
+  if (bkAgain) { bkAgain = false; scheduleBackup(); }
+}
+async function pushReminders() {
+  const want = {}; if (S.mailRemind) realContracts().filter(signed).forEach(c => want[c.id] = { lot: c.lotNo, owner: c.ownerName, tenant: c.tenantName, end: c.endDate, lang: S.lang });
+  for (const id of new Set([...Object.keys(want), ...Object.keys(S.rm)])) {
+    const h = want[id] ? bkHash({ ...want[id], lang: 0 }) : ""; if ((S.rm[id] || "") === h) continue;
+    const r = await post({ kind: "remind", auth: S.vault.auth, id, ...(want[id] || { end: "" }) }); if (r.ok !== true) throw r;
+    if (h) S.rm[id] = h; else delete S.rm[id]; store();
+  }
+}
+function scriptText() { return APPS_SCRIPT.replace("__SALT__", S.vault?.salt || "").replace("__AUTH__", S.vault?.ah || ""); }
+function askPassword(mode) { // "set" or "restore"
+  const t = T(), d = $("#pw"); if (!crypto.subtle) return toast(t.tSecure);
+  if (mode === "restore" && !relayOk(S.webhook)) return toast(t.tNeedUrl);
+  $("#pwTitle").textContent = mode === "set" ? t.bkPw : t.fromGoogle; $("#pw1").value = $("#pw2").value = ""; $("#pw2row").hidden = mode !== "set"; $("#pwNote").textContent = mode === "set" ? t.pwNote : t.pwRestoreNote;
+  $("#pwOk").disabled = false;
+  $("#pwOk").onclick = async () => {
+    const a = $("#pw1").value; if (a.length < 8) return toast(t.tPw8); if (mode === "set" && a !== $("#pw2").value) return toast(t.tPinDiff);
+    $("#pwOk").disabled = true;
+    try {
+      if (mode === "set") { S.vault = await derive(a, rid()); S.bk = {}; S.rm = {}; S.bkErr = ""; save(); render(); d.close(); toast(t.tPwSet); }
+      else { const n = await restoreVault(a); d.close(); toast(t.tRestored(n)); }
+    } catch (e) { toast(e === "auth" ? t.tPwWrong : t.tNet); }
+    $("#pwOk").disabled = false; $("#pw1").value = $("#pw2").value = "";
+  };
+  d.showModal();
+}
+async function restoreVault(pw) {
+  const j = await getJson(`${S.webhook}${S.webhook.includes("?") ? "&" : "?"}salt=1`); if (!j.salt) throw "net";
+  const v = await derive(pw, j.salt), l = await post({ kind: "vault", op: "list", auth: v.auth }); if (l.ok !== true) throw "auth";
+  let n = 0;
+  for (const { id } of l.items) {
+    const r = await post({ kind: "vault", op: "get", auth: v.auth, id }); if (r.ok !== true || !r.data) continue;
+    const o = JSON.parse(await unseal(v, id, r.data));
+    if (id === "settings") { const s = x => String(x ?? "").slice(0, 300); CO.forEach(k => S[k] ||= s(o[k])); S.email ||= s(o.email); S.preset ||= cleanInk(o.preset); if (!S.stamp && PNG.test(o.stamp || "")) S.stamp = o.stamp; continue; }
+    const c = norm(o); if (!c || c.id !== id) continue;
+    const have = S.contracts[id]; if (have && !isBlank(have) && S.bk[id] !== bkHash(have)) continue; // local changes not yet backed up stay
+    S.contracts[id] = c; S.bk[id] = bkHash(c); n++;
+  }
+  S.vault = v; save(); render(); return n;
+}
+
+/* ---------- reminders inside the app ---------- */
+const overdue = c => signed(c) && periods(c).some(p => !c.pays[p.i] && !covered(c, p.i) && addDays(p.due, +c.graceDays || 0) < today());
+function drawAlerts() {
+  const t = T(), all = realContracts(), rows = [], n = { ending: all.filter(c => status(c) === "ending").length, overdue: all.filter(overdue).length, unsaved: vaultOn() && !S.bkErr ? 0 : unsaved() };
+  if (n.ending) rows.push(["ending", "cal", t.alEnding(n.ending)]); if (n.overdue) rows.push(["overdue", "coin", t.alOverdue(n.overdue)]); if (n.unsaved) rows.push(["unsaved", "save", t.alUnsaved(n.unsaved)]);
+  const key = today() + JSON.stringify(n);
+  $("#alerts").innerHTML = rows.length && S.dis !== key ? `<div class="list">${rows.map(([k, i, x]) => `<button class="row nav" data-al="${k}"><i class="ic" style="background:${ICONS[i][0]}">${svg(ICONS[i][1])}</i><span>${x}</span><span class="val"></span></button>`).join("")}<button class="row act" data-al="hide"><span>${t.alHide}</span></button></div>` : "";
+  $("#alerts").dataset.key = key;
+}
+function openAlert(k) {
+  if (k === "hide") { S.dis = $("#alerts").dataset.key; store(); return drawAlerts(); }
+  if (k === "unsaved") return vaultOn() ? autoBackup(true) : exportAll();
+  $("#find").value = ""; filter = k; renderRecords(); $("#records").showModal();
 }
 
 /* ---------- render ---------- */
@@ -1011,14 +1345,18 @@ function render() {
   $("#rStamp").hidden = c.cur !== "RM";
   $("#pinOn").checked = !!S.pin; $("#rPin").hidden = !S.pin;
   $("#presetThumb").innerHTML = inkSvg(S.preset);
-  drawName();
+  drawName(); drawAlerts();
+  $$("[data-b]").forEach(e => e.checked = !!S[e.dataset.b]);
+  $("#gPwState").textContent = S.vault ? t.pwSet : t.pwNot;
+  const wait = vaultOn() ? unsaved() + (S.bk.settings !== bkHash(settingsItem())) : 0;
+  $("#gState").textContent = !vaultOn() ? t.off : S.bkErr || wait ? t.waiting(Math.max(1, wait)) : S.bkAt ? t.lastBk(fmtDay(S.bkAt)) : "—";
 }
 const drawName = () => $("#fileName").textContent = baseName(C(), "OWNER") + ".pdf";
 let filter = "all";
 function renderRecords() {
   const t = T(), q = $("#find").value.trim().toLowerCase();
-  $("#filters").innerHTML = ["all", "pending", "active", "ending", "ended"].map(k => `<button data-filter="${k}" aria-pressed="${k === filter}">${t[k]}</button>`).join("");
-  const all = Object.values(S.contracts).filter(c => !isBlank(c) && (filter === "all" || status(c) === filter) && [c.lotNo, c.place, c.no, c.ownerName, c.tenantName, c.plate].join(" ").toLowerCase().includes(q)).sort((a, b) => b.at - a.at);
+  $("#filters").innerHTML = ["all", "pending", "active", "ending", "overdue", "ended"].map(k => `<button data-filter="${k}" aria-pressed="${k === filter}">${t[k]}</button>`).join("");
+  const all = Object.values(S.contracts).filter(c => !isBlank(c) && (filter === "all" || (filter === "overdue" ? overdue(c) : status(c) === filter)) && [c.lotNo, c.place, c.no, c.ownerName, c.tenantName, c.plate].join(" ").toLowerCase().includes(q)).sort((a, b) => b.at - a.at);
   $("#recordList").innerHTML = all.length ? `<div class="list">${all.map(c => { const k = status(c); return `<div class="row rec"><button data-open="${c.id}">${esc(c.lotNo || t.untitled)}<small>${esc([c.ownerName, c.tenantName].filter(Boolean).join(" · "))}</small></button><span class="pill ${k}">${t[k]}</span><button class="dotsBtn" data-rec="${c.id}" aria-label="${t.more}">${svg('<circle cx="5.500" cy="12" r=".9"/><circle cx="12" cy="12" r=".9"/><circle cx="18.500" cy="12" r=".9"/>')}</button></div>`; }).join("")}</div>` : `<div class="empty">—</div>`;
 }
 function menu(items) {
@@ -1034,7 +1372,7 @@ function recordMenu(id) {
     { t: t.rentLog, fn: () => { pick(); openRent(); } },
     { t: t.del, del: true, fn: async () => {
       if (!await ask(t.qDel, t.del, true)) return;
-      delete S.contracts[id]; S.queue = S.queue.filter(q => q.id !== id);
+      delete S.contracts[id]; delete S.bk[id]; S.queue = S.queue.filter(q => q.id !== id);
       if (S.id === id) { const n = blank(); S.contracts[n.id] = n; S.id = n.id; S.step = 1; }
       save(); render(); renderRecords();
     } }
@@ -1118,20 +1456,22 @@ function sendLink(r) {
   FP_FIELDS.forEach(f => { if (c[f] !== "") q[f] = c[f]; });
   if (relayOk(S.webhook)) q.hook = S.webhook;
   const prev = c.reqs[r]; if (prev) tellRevoked(prev.rid);
-  c.reqs[r] = { rid: q.rid, fp: fp(c), at: Date.now(), exp };
+  c.reqs[r] = { rid: q.rid, fp: fp(c), at: Date.now(), exp, ph: !!S.linkPhoto };
+  if (S.linkPhoto) q.ph = 1; if (S.email) q.em = S.email;
   c.at = Date.now(); save(); render(); $("#pad").close();
   const phone = c[r + "Phone"];
-  openShare(`${t.sendLink} · ${t[r]}`, t.msgSign(c.lotNo), `${pageUrl()}#sign=${enc(q)}`, phone, t.until(fmtDay(exp)));
+  openShare(`${t.sendLink} · ${t[r]}`, t.msgSign(c.lotNo), `${pageUrl()}#sign=${enc(q)}`, phone, t.until(fmtDay(exp)), { to: c[r + "Email"], subject: t.mailSign(c.lotNo) });
 }
 // The local request is what decides; telling the script only lets the signer see it sooner
 const tellRevoked = id => { if (relayOk(S.webhook)) getJson(S.webhook, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ kind: "revoke", rid: id }) }).catch(() => {}); };
 function revokeLink(r) { const c = C(), q = c.reqs[r]; if (!q) return; tellRevoked(q.rid); delete c.reqs[r]; $("#pad").close(); save(); render(); toast(T().tRevoked); }
-function openShare(title, msg, url, phone, note = "") {
+function openShare(title, msg, url, phone, note = "", mail = null) {
   const t = T(), d = $("#share"); $("#shareTitle").textContent = title;
   $("#shNative").hidden = !navigator.share;
   $("#shNative").onclick = () => navigator.share({ text: msg, url }).catch(() => {});
   $("#shWa").onclick = () => open(`https://wa.me/${String(phone || "").startsWith("+") ? phone.replace(/\D/g, "") : ""}?text=${encodeURIComponent(msg + "\n" + url)}`, "_blank", "noopener");
   $("#shCopy").onclick = () => copyText(url);
+  $("#shMail").hidden = !mail; $("#shMail").onclick = () => { location.href = `mailto:${encodeURIComponent(mail.to || "").replace(/%40/g, "@")}?subject=${encodeURIComponent(mail.subject)}&body=${encodeURIComponent(msg + "\n\n" + url)}`; };
   $("#shNote").textContent = location.protocol === "https:" ? note : t.qLocal;
   if (!d.open) d.showModal();
 }
@@ -1141,6 +1481,7 @@ function applyReply(o) { // returns "" on success, else an i18n key
   const c = Object.hasOwn(S.contracts, o.cid) ? S.contracts[o.cid] : null, q = c?.reqs[o.role];
   if (!c || !q || q.rid !== o.rid) return "tOtherReply";
   if (o.fp !== q.fp || o.fp !== fp(c)) return "tStaleReply";
+  if (ink.r && !q.ph) return "tPhotoNo";
   const at = Math.min(Date.now(), +o.at || Date.now());
   if (q.exp && at > q.exp) return "tExpired";
   c.sigs[o.role] = { ink, fp: o.fp, at, name: String(o.name ?? "").slice(0, 80), remote: true };
@@ -1174,18 +1515,17 @@ async function checkReplies(quiet) {
 setInterval(() => { if (!signMode && S.step === 3 && !document.hidden && !$("dialog[open]")) checkReplies(true); }, 15000);
 
 /* ---------- remote signer ---------- */
-let signMode = false;
 function startSigner() {
   signMode = true; $("#signer").hidden = false;
   let q = null, ink = null, agreed = false, done = null, reply = "", name = "", bad = "badLink";
   try {
     const x = dec(location.hash.slice(6));
     if ([3, 4].includes(x.v) && ["owner", "tenant"].includes(x.role) && HEX.test(x.rid) && HEX.test(x.cid) && Array.isArray(x.terms)) {
-      q = { cid: x.cid, rid: x.rid, role: x.role, exp: +x.exp || 0, idh: String(x.idh || "-").slice(0, 40), hook: relayOk(String(x.hook || "")) ? x.hook : "" };
+      q = { cid: x.cid, rid: x.rid, role: x.role, exp: +x.exp || 0, ph: !!x.ph, em: /^[^\s@]+@[^\s@]+$/.test(String(x.em || "")) ? String(x.em).slice(0, 120) : "", idh: String(x.idh || "-").slice(0, 40), hook: relayOk(String(x.hook || "")) ? x.hook : "" };
       IDS.forEach(f => q[f] = String(x[f] ?? "").slice(0, 8));
       q.terms = x.terms.slice(0, 40).filter(k => k && (BUILTIN.includes(k.id) || k.title || k.text)).map(k => ({ id: String(k.id).slice(0, 9), on: true, title: String(k.title || "").slice(0, 80), text: String(k.text || "").slice(0, 1000) }));
       q.lang = I18N[x.lang] ? x.lang : "en";
-      FIELDS.forEach(f => q[f] = /^(owner|tenant)Phone$/.test(f) ? "" : String(x[f] ?? "").slice(0, 1500));
+      FIELDS.forEach(f => q[f] = /^(owner|tenant)(Phone|Email)$/.test(f) ? "" : String(x[f] ?? "").slice(0, 1500));
       if (I18N[x.lang]) S.lang = x.lang;
       if (problems(q).length) q = null;
       else if (q.exp < Date.now()) { q = null; bad = "expired"; }
@@ -1196,7 +1536,7 @@ function startSigner() {
     if (!q) return b.innerHTML = `<div class="hero"><h1>${t.app}</h1><p>${t[bad]}</p></div>`;
     if (done) {
       b.innerHTML = `<div class="hero"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7.500 12.500 3 3 6-6.500"/></svg><h1>${t.thanks}</h1><p>${done === "sent" ? t.sentOk : t.sendBack}</p></div>${done === "sent" ? "" : `<div class="stack"><button class="btn main" id="sReply">${t.sendReply}</button></div>`}`;
-      const s = $("#sReply"); if (s) s.onclick = () => openShare(t.sendReply, t.msgReply(q.lotNo), reply);
+      const s = $("#sReply"); if (s) s.onclick = () => openShare(t.sendReply, t.msgReply(q.lotNo), reply, q.coPhone, "", { to: q.em, subject: t.mailReply(q.lotNo) });
       return;
     }
     const row = (l, v) => v === "" ? "" : `<div class="row"><span>${l}</span><span class="val">${esc(v)}</span></div>`;
@@ -1213,7 +1553,7 @@ function startSigner() {
       <div class="cap"><h2>${t.signHere}</h2></div><div class="list"><button class="row nav" id="sSign"><span>${t[q.role]}</span>${ink ? `<span class="thumb">${inkSvg(ink)}</span>` : `<span class="val">${t.tapSign}</span>`}</button>
       <label class="row"><span>${t.name}</span><input id="sName" maxlength="80" autocomplete="name" placeholder="${t.typeName}" value="${esc(name)}"></label>
       <label class="row"><span>${t.agree}</span><input type="checkbox" role="switch" id="sAgree" ${agreed ? "checked" : ""}></label></div>`;
-    $("#sSign").onclick = () => openPad({ title: t.signHere, ink, allowEmpty: !!ink, onDone: k => { ink = k; paint(); } });
+    $("#sSign").onclick = () => openPad({ title: t.signHere, ink, photo: q.ph, allowEmpty: !!ink, onDone: k => { ink = k; paint(); } });
     const gate = () => $("#bSubmit").disabled = !(ink && agreed && name.trim());
     $("#sAgree").onchange = e => { agreed = e.target.checked; gate(); };
     $("#sName").oninput = e => { name = e.target.value; gate(); };
@@ -1279,7 +1619,7 @@ const tableRows = (heads, rows) => [table(heads, []), ...rows.map(r => table(hea
 function agreementBlocks(role) { // identical for every copy, apart from the band
   const t = T(), c = C(), tl = onTerms(c), ini = initial(c), full = ini.some(k => k !== "deposit");
   const rows = [[t.monthlyRent, money(c, c.monthlyRent)], ...ini.map(k => [t[k], money(c, c[k])]), ...(full ? [[t.total, money(c, initialSum(c))]] : [])];
-  const sig = r => { const s = sigState(c, r) === "ok" ? c.sigs[r] : null, nm = s?.name || { owner: c.ownerName, tenant: c.tenantName, agent: c.agentName || S.agentName }[r]; return `<div><b class="hd">${r === "agent" && c.coName ? `${t.pBehalf}<br>${esc(c.coName)}` : r === "owner" ? t.pOwner : r === "tenant" ? t.pTenant : t.agent}</b><div class="box">${s ? inkSvg(s.ink) : ""}${s && r === "agent" && c.coName && S.stamp ? `<img class="stamp" src="${S.stamp}" alt="">` : ""}</div>${ld(t.name, nm || "—")}${ld(t.date, s ? fmtDay(s.at) : "—")}${r === "agent" ? ld(t.phone, c.coPhone) + ld(t.ren, c.ren) + ld(t.coReg, c.coReg) : ""}</div>`; };
+  const sig = r => { const s = sigState(c, r) === "ok" ? c.sigs[r] : null, nm = s?.name || { owner: c.ownerName, tenant: c.tenantName, agent: c.agentName || S.agentName }[r]; return `<div><b class="hd">${r === "agent" && c.coName ? `${t.pBehalf}<br>${esc(c.coName)}` : r === "owner" ? t.pOwner : r === "tenant" ? t.pTenant : t.agent}</b><div class="box">${s ? inkSvg(s.ink) : ""}${s && r === "agent" && c.coName && S.stamp ? `<img class="stamp" src="${S.stamp}" alt="">` : ""}</div>${ld(t.name, nm || "—")}${ld(t.date, s ? fmtDay(s.at) : "—")}${s?.ink.r ? ld(t.sigType, t.photoSig) : ""}${r === "agent" ? ld(t.phone, c.coPhone) + ld(t.ren, c.ren) + ld(t.coReg, c.coReg) : ""}</div>`; };
   return [band(c, role), `<h1 class="ct">${t.pTitle}</h1>`, `<div class="cs">${esc([c.place, c.addr].filter(Boolean).join(" · "))}</div>`,
     `<h2>${t.pParties}</h2>`,
     `<div class="two"><div>${ld(t.signDate, c.signDate ? fmtDate(c.signDate) : "")}</div><div>${ld(t.pPeriod, `${fmtDate(c.startDate)} – ${fmtDate(c.endDate)}`)}</div></div>`,
@@ -1317,7 +1657,7 @@ function summaryBlocks(role) {
     ...contact, `<h2>${t.moveOut}</h2>`, ...[t.mo1, ...(it.length ? [t.mo2] : []), t.mo3].map((x, i) => `<div class="ln">${i + 1}. ${x}</div>`),
     ...end, note];
   return [...head,
-    `<h2>${t.secPeople}</h2>`, ...kvRows([[t.owner, c.ownerName], [t.phone, c.ownerPhone]]), ...kvRows([[t.idNo, c.ownerId]]), ...kvRows([[t.tenant, c.tenantName], [t.phone, c.tenantPhone], [t.idNo, c.tenantId], [t.pVehicle, vehicle(c)]]),
+    `<h2>${t.secPeople}</h2>`, ...kvRows([[t.owner, c.ownerName], [t.phone, c.ownerPhone]]), ...kvRows([[t.idNo, c.ownerId], [t.lblEmail, c.ownerEmail]]), ...kvRows([[t.tenant, c.tenantName], [t.phone, c.tenantPhone], [t.idNo, c.tenantId], [t.lblEmail, c.tenantEmail], [t.pVehicle, vehicle(c)]]),
     ...(initial(c).length ? [`<h2>${t.secInitial}</h2>`, table([t.pItem, t.pAmount, t.payDate], [...initial(c).map(k => [t[k], money(c, c[k]), ""]), [t.total, money(c, initialSum(c)), ""]], true)] : []),
     ...(dep.length ? [`<h2>${t.secDep}</h2>`, table([t.pItem, t.pAmount, t.refunded], dep.map(k => [t[k], money(c, c[k]), ""]))] : []),
     ...(it.length ? [`<h2>${t.secItems}</h2>`, table([t.pItem, t.handed, t.returned], it.map(([a]) => [`${t[a]}: ${c[a] || ""}`, "☐", "☐"]))] : []),
@@ -1325,28 +1665,41 @@ function summaryBlocks(role) {
     `<h2>${t.secRentLog}</h2>`, ...tableRows(["#", t.period, t.due, t.pAmount, t.paid], per.map(p => { const x = c.pays[p.i]; return [String(p.i + 1), `${fmtDate(p.a)} – ${fmtDate(p.z)}`, fmtDate(p.due), money(c, x ? x.amt : c.monthlyRent), x ? fmtDate(x.date) : covered(c, p.i) ? t.byAdvance : ""]; })),
     ...end, note];
 }
-function preview(blocks, name, foot, opt) {
-  if (inApp || typeof window.print !== "function") return ask(T().openBrowser, T().ok, false, true);
-  const root = document.documentElement; root.classList.toggle("ios", isIos);
+let pvJob = 0, pvFile = null;
+function layout(blocks, foot, opt, ios) {
+  const root = document.documentElement; root.classList.toggle("ios", ios);
   // Shrink a little, only if needed, so the agreement and the summary each stay on one page
   for (const fs of opt ? [9.6, 9.2, 8.8, 8.4, 8] : [9.6]) { root.style.setProperty("--fs", fs + "pt"); paginate(blocks, foot, opt?.draft); if ($("#paper").children.length <= 2) break; }
   if (opt && $("#paper").children.length > 2) { root.style.setProperty("--fs", "9.2pt"); paginate(blocks, foot, opt.draft); }
+}
+function preview(blocks, name, foot, opt) {
+  if (inApp || typeof window.print !== "function") return ask(T().openBrowser, T().ok, false, true);
+  layout(blocks, foot, opt, false);
   const t = T(), g = isIos ? t.gIos : isAndroid ? t.gAnd : [], d = $("#preview");
   $("#pvGuide").hidden = !g.length; $("#pvGuide").innerHTML = g.map((x, i) => `<div class="row"><span>${i + 1}</span><span>${x}</span></div>`).join("");
   $("#pvOpts").hidden = !opt;
   if (opt) {
     const c = C(), r = ROLE3[opt.role][0], phone = r === "agent" ? "" : c[r + "Phone"], dl = docLang(c);
     $("#pvOpts").innerHTML = `<div class="row"><span>${t.page2Lang}</span><span class="seg val">${[["en", "EN"], ["zh", "中文"], ["bm", "BM"]].map(([k, n]) => `<button data-cl="${k}" aria-pressed="${k === opt.lang}">${n}</button>`).join("")}</span></div>` + (opt.draft || r === "agent" ? "" : `<button class="row act nav" id="pvWa"><span>${t.sendTo(t[r])} · WhatsApp</span><span class="val"></span></button>`);
-    $("#pvNote").textContent = [opt.draft ? t.draftNote : r === "agent" ? "" : t.attach, dl !== opt.lang ? t.docLangNote(t.langNames[dl]) : ""].filter(Boolean).join(" ");
+    $("#pvNote").textContent = [opt.draft ? t.draftNote : "", dl !== opt.lang ? t.docLangNote(t.langNames[dl]) : ""].filter(Boolean).join(" ");
     $$("[data-cl]").forEach(b => b.onclick = () => { c.cl = { ...c.cl, [opt.role]: b.dataset.cl }; save(); exportPdf(opt.role); });
     const w = $("#pvWa"); if (w) w.onclick = () => open(`https://wa.me/${String(phone || "").startsWith("+") ? phone.replace(/\D/g, "") : ""}?text=${encodeURIComponent(withLang(opt.lang, () => `${T().msgHi(recipient(c, opt.role))} ${T().msgCopy(c.lotNo, T()["copy" + opt.role])}`))}`, "_blank", "noopener");
   }
   $("#pvNote").hidden = !opt || !$("#pvNote").textContent;
-  $("#pvGo").onclick = () => { d.close(); doPrint(name); };
+  $("#pvGo").onclick = () => { d.close(); if (isIos) layout(blocks, foot, opt, true); doPrint(name); };
+  // Built now, so the share sheet can open straight from the tap
+  const job = ++pvJob; pvFile = null; $("#pvShareBox").hidden = !!opt?.draft; $("#pvShare").disabled = true; $("#pvBusy").textContent = t.preparing;
+  if (!opt?.draft) setTimeout(async () => { try { const f = await pdfFile(name); if (job !== pvJob) return; pvFile = f; $("#pvShare").disabled = false; $("#pvBusy").textContent = ""; } catch { if (job === pvJob) $("#pvShareBox").hidden = true; } }, 60);
+  $("#pvShare").onclick = () => {
+    const f = pvFile; if (!f) return;
+    if (navigator.canShare?.({ files: [f] })) return navigator.share({ files: [f] }).catch(e => { if (e?.name !== "AbortError") saveFile(f); });
+    saveFile(f);
+  };
   if (!d.open) { zoom = 1; d.showModal(); d.scrollTop = 0; }
   drawPages();
 }
 let zoom = 1;
+function saveFile(f) { const a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 30000); toast(T().tShareDown); }
 function drawPages() {
   const box = $("#pvPages"), W = box.clientWidth * zoom; box.innerHTML = "";
   for (const p of $("#paper").children) {
@@ -1418,7 +1771,7 @@ function download(text, type, name) {
 function exportAll() {
   const list = Object.values(S.contracts).filter(c => !isBlank(c));
   download(JSON.stringify({ app: "signflow", v: 3, contracts: list, ...Object.fromEntries(CO.map(k => [k, S[k]])), stamp: S.stamp, email: S.email, webhook: S.webhook, preset: S.preset }), "application/json", baseName({ lotNo: "ALL", ownerName: "ALL", tenantName: "ALL" }, "BACKUP") + ".json");
-  toast(T().tExported);
+  if (!vaultOn()) list.forEach(c => S.bk[c.id] = bkHash(c)); store(); render(); toast(T().tExported);
 }
 async function importAll(file) {
   let list = [], x = null;
@@ -1443,7 +1796,7 @@ function ics() {
 }
 function backup() {
   if (!ready()) return;
-  const c = C(), o = { kind: "backup", id: c.id, qid: rid(), fileName: baseName(c, "BACKUP"), agentName: S.agentName, email: S.email, createdAt: new Date().toISOString() };
+  const c = C(), o = { kind: "backup", auth: S.vault?.auth, id: c.id, qid: rid(), fileName: baseName(c, "BACKUP"), agentName: S.agentName, email: S.email, createdAt: new Date().toISOString() };
   ["no", "place", "lotNo", "cur", "monthlyRent", "deposit", "startDate", "months", "endDate", "ownerName", "ownerPhone", "tenantName", "tenantPhone", "plate"].forEach(f => o[f] = c[f]);
   S.queue = [...S.queue.filter(q => q.id !== c.id), o]; save(); render(); flush(false);
 }
@@ -1555,6 +1908,7 @@ document.addEventListener("click", async e => {
   if (D.step) return goto(+D.step);
   if (D.m) { const c = C(); c.months = Math.min(120, Math.max(1, (parseInt(c.months, 10) || 12) + +D.m)); c.endDate = calcEnd(c.startDate, c.months); c.at = Date.now(); save(); return render(); }
   if (D.sig) return signRow(D.sig);
+  if (D.al) return openAlert(D.al);
   if (D.pdf) return exportPdf(D.pdf);
   if (b.id === "zIn" || b.id === "zOut") { zoom = Math.min(3, Math.max(1, zoom + (b.id === "zIn" ? .5 : -.5))); return drawPages(); }
   if (D.open) { S.id = D.open; $("#records").close(); clearBad(); moreOpen.clear(); return goto(signed(C()) ? 3 : 1); }
@@ -1570,7 +1924,11 @@ document.addEventListener("click", async e => {
     case "lock": return S.pin ? Lock.lock() : Lock.open("set");
     case "changePin": return Lock.open("set");
     case "preset": return openPad({ title: t.setPreset, ink: S.preset, allowEmpty: !!S.preset, onDone: k => { S.preset = k; save(); render(); } });
-    case "script": return copyText(APPS_SCRIPT);
+    case "script": return copyText(scriptText());
+    case "gSteps": $("#stepList").innerHTML = t.gList.map((x, i) => `<div class="row"><span>${i + 1}</span><span style="max-width:none;flex:1">${x}</span></div>`).join(""); return $("#steps").showModal();
+    case "gPw": return askPassword("set");
+    case "gRestore": return askPassword("restore");
+    case "gNow": return !S.vault ? toast(t.tNeedPw) : !relayOk(S.webhook) ? toast(t.tNeedUrl) : autoBackup(true);
     case "check": return checkReplies(false);
     case "paste": $("#pasteText").value = ""; return $("#paste").showModal();
     case "ics": return ics();
@@ -1612,6 +1970,10 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("change", e => {
   if (e.target.id === "stampFile") { if (e.target.files[0]) loadStamp(e.target.files[0]); }
+  else if (e.target.dataset.b) {
+    const k = e.target.dataset.b; if (k === "mailRemind" && e.target.checked && !vaultOn()) { e.target.checked = false; return toast(S.vault ? T().tNeedUrl : T().tNeedPw); }
+    S[k] = e.target.checked; save(); render(); if (k === "mailRemind") autoBackup(true);
+  }
   else if (e.target.id === "pinOn") { if (e.target.checked) Lock.open("set"); else { S.pin = null; save(); render(); toast(T().tPinOff); } }
   else if (e.target.id === "restoreFile") { if (e.target.files[0]) importAll(e.target.files[0]); }
   else if (e.target.closest("[data-p='2']") && e.target.dataset.f) render();
@@ -1628,7 +1990,7 @@ $$(".sheet").forEach(d => { // drag the header down to close
 $$(".sheet").forEach(d => d.addEventListener("click", e => { if (e.target !== d || d.id === "pad") return; const r = d.getBoundingClientRect(); if (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right || e.clientY > r.bottom) d.close(); }));
 document.addEventListener("visibilitychange", () => { if (signMode) return; if (document.hidden) Lock.lock(); else if (S.step === 3 && !Lock.locked()) checkReplies(true); });
 addEventListener("storage", e => { if (signMode || e.key !== KEY) return; const step = S.step, id = S.id; S = load(); if (S.contracts[id]) { S.id = id; S.step = step; } render(); });
-addEventListener("online", () => { if (!signMode && S.queue.length) flush(true); });
+addEventListener("online", () => { if (!signMode) { if (S.queue.length) flush(true); scheduleBackup(); } });
 addEventListener("hashchange", () => { if (/^#(sign|return)=/.test(location.hash)) location.reload(); });
 
 /* ---------- start ---------- */
@@ -1636,7 +1998,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") navigator.se
 navigator.storage?.persist?.().catch(() => {});
 if (location.hash.startsWith("#sign=")) startSigner();
 else {
-  $("#app").hidden = false; render();
+  $("#app").hidden = false; render(); scheduleBackup();
   const back = location.hash.startsWith("#return=") ? location.hash : "";
   if (back) history.replaceState(null, "", pageUrl());
   Lock.lock(); // must come before any reply is shown
