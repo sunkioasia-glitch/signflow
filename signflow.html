@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>签契 · SignFlow</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f2f2f7; --card: #fff; --elev: #f2f2f7; --ink: #000; --muted: #6c6c70; --faint: #c4c4c7;
+  --line: rgba(60,60,67,.2); --fill: rgba(118,118,128,.12); --seg: #fff; --bar: rgba(242,242,247,.8);
+  --blue: #007aff; --link: #0068da; --green: #34c759; --ok: #1f7a38; --orange: #a85400; --red: #d70015;
+  --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000; --card: #1c1c1e; --elev: #161618; --ink: #fff; --muted: #98989f; --faint: #545458;
+    --line: rgba(84,84,88,.6); --fill: rgba(118,118,128,.24); --seg: #636366; --bar: rgba(0,0,0,.75);
+    --blue: #0a84ff; --link: #409cff; --green: #30d158; --ok: #30d158; --orange: #ff9f0a; --red: #ff6961;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); min-height: 100dvh; overflow-wrap: anywhere;
+  font: 17px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+button:active { opacity: .5; }
+button:disabled { opacity: .35; cursor: default; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+[hidden] { display: none !important; }
+svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; }
+
+/* bars */
+.top { position: sticky; top: 0; z-index: 5; background: var(--bar); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); padding: var(--sat) calc(8px + var(--sar)) 0 calc(8px + var(--sal)); }
+.top > div { max-width: 660px; height: 52px; margin: auto; display: flex; align-items: center; justify-content: space-between; }
+.icon { width: 44px; height: 44px; display: grid; place-items: center; color: var(--link); border-radius: 50%; }
+.pair { display: flex; }
+.seg { display: flex; background: var(--fill); border-radius: 9px; padding: 2px; }
+.seg button { min-width: 50px; height: 34px; padding: 0 8px; border-radius: 7px; font-size: 14px; font-weight: 500; }
+.seg [aria-pressed=true] { background: var(--seg); box-shadow: 0 2px 6px rgba(0,0,0,.12); font-weight: 600; }
+.wrap { max-width: 660px; margin: auto; padding: 4px calc(16px + var(--sar)) 24px calc(16px + var(--sal)); }
+.foot { position: sticky; bottom: 0; background: var(--bar); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); padding: 10px calc(16px + var(--sar)) calc(10px + var(--sab)) calc(16px + var(--sal)); }
+.foot > div { max-width: 628px; margin: auto; display: flex; gap: 10px; }
+#app, #signer { min-height: 100dvh; display: flex; flex-direction: column; }
+#app > main, #signer > main { flex: 1; width: 100%; }
+.btn { flex: 1; min-height: 50px; padding: 0 16px; border-radius: 13px; background: var(--fill); color: var(--link); font-weight: 600; }
+.btn.main { flex: 2; background: #0071eb; color: #fff; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 14px; }
+.steps button { min-height: 44px; font-size: 13px; color: var(--muted); text-align: left; }
+.steps button::before { content: ""; display: block; height: 4px; border-radius: 2px; background: var(--fill); margin-bottom: 7px; }
+.steps .on::before { background: var(--blue); }
+.steps [aria-current] { color: var(--ink); font-weight: 600; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+h1 { font-size: 34px; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 4px; }
+.link { color: var(--link); min-height: 44px; }
+
+/* grouped list */
+.cap { display: flex; align-items: center; min-height: 44px; padding-left: 16px; margin: 6px 0 -4px; font-size: 14px; color: var(--muted); }
+.cap h2 { font: inherit; margin: 0; }
+.tip { width: 44px; height: 44px; display: grid; place-items: center; }
+.tip::before { content: "!"; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid currentColor; font-size: 11px; font-weight: 700; line-height: 15px; text-align: center; }
+.list { background: var(--card); border-radius: 12px; overflow: hidden; }
+.row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 6px 16px; text-align: left; position: relative; }
+.row + .row::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: .5px solid var(--line); }
+.row > span:first-child { flex: 0 0 auto; max-width: 62%; }
+.row input, .row select { border: 0; background: none; outline: 0; }
+.row input:not([role]) { flex: 1; min-width: 0; text-align: right; color: var(--muted); height: 36px; padding: 0; appearance: none; -webkit-appearance: none; }
+.row input:not([role]):focus { color: var(--ink); }
+.row:focus-within { box-shadow: inset 0 0 0 2px transparent; }
+input[type=date] { justify-content: flex-end; direction: ltr; }
+input[type=date]::-webkit-date-and-time-value { text-align: right; }
+input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; }
+input[type=number] { -moz-appearance: textfield; }
+.row.bad > span:first-child { color: var(--red); }
+.row.bad { background: color-mix(in srgb, var(--red) 9%, transparent); }
+.row .val { margin-left: auto; color: var(--muted); text-align: right; min-width: 0; }
+.row .val.ok { color: var(--ok); } .row .val.wait, .row .val.warn { color: var(--orange); }
+.row .val small { display: block; font-size: 13px; }
+.row.nav::after { content: ""; flex: 0 0 8px; height: 8px; border: solid var(--faint); border-width: 2px 2px 0 0; transform: rotate(45deg) scale(.9); }
+.row.act { color: var(--link); } .row.del { color: var(--red); }
+button.row:active { opacity: 1; background: var(--fill); }
+.row select { color: var(--muted); margin-left: auto; height: 44px; padding: 0 2px; }
+.row select + input { flex: 0 1 76px !important; }
+.gap { margin-top: 20px; }
+.row .thumb { margin-left: auto; width: 110px; height: 40px; flex: 0 0 auto; }
+.num { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+.num input { flex: 0 0 44px !important; text-align: center !important; }
+.num button { width: 46px; height: 36px; background: var(--fill); border-radius: 8px; font-size: 20px; line-height: 1; }
+.term { align-items: center; padding: 12px 16px; }
+.term > span { flex: 1 !important; max-width: none !important; }
+.term small { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }
+input[role=switch] { appearance: none; -webkit-appearance: none; flex: 0 0 51px; width: 51px; height: 31px; margin: 0 0 0 auto; border-radius: 16px; background: var(--faint); position: relative; cursor: pointer; transition: background .2s; }
+input[role=switch]::after { content: ""; position: absolute; width: 27px; height: 27px; top: 2px; left: 2px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.2); transition: transform .2s; }
+input[role=switch]:checked { background: var(--green); } input[role=switch]:checked::after { transform: translateX(20px); }
+input[role=switch]:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+textarea { display: block; width: 100%; min-height: 96px; border: 0; background: none; padding: 13px 16px; resize: vertical; outline: 0; }
+.note { padding: 7px 16px 0; font-size: 13px; color: var(--muted); }
+.empty { text-align: center; color: var(--muted); padding: 40px 0; }
+.ink { width: 100%; height: 100%; display: block; color: var(--ink); }
+
+/* sheets */
+dialog { border: 0; padding: 0; color: var(--ink); background: var(--elev); }
+dialog::backdrop { background: rgba(0,0,0,.4); }
+.sheet { width: 100%; max-width: 560px; max-height: calc(100dvh - 24px - var(--sat)); margin: auto auto 0; border-radius: 14px 14px 0 0; overflow: auto; overscroll-behavior: contain; }
+.sheet[open] { animation: up .3s cubic-bezier(.2,.8,.2,1); }
+@keyframes up { from { transform: translateY(40%); opacity: 0; } }
+.sheet > header { position: sticky; top: 0; z-index: 2; background: var(--elev); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 54px; padding: 0 16px; }
+.sheet > header strong { text-align: center; }
+.sheet > header button { min-height: 44px; min-width: 44px; color: var(--link); justify-self: start; text-align: left; }
+.sheet > header button:last-child { justify-self: end; text-align: right; font-weight: 600; }
+.sheet > div { padding: 0 16px calc(24px + var(--sab)); }
+.padbox { position: relative; background: var(--card); border-radius: 12px; height: clamp(150px, 42dvh, 300px); overflow: hidden; }
+.padbox::after { content: ""; position: absolute; left: 24px; right: 24px; bottom: 24%; border-bottom: 1px dashed var(--faint); pointer-events: none; }
+.padbox canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; color: var(--ink); user-select: none; -webkit-user-select: none; }
+.padacts { display: flex; justify-content: space-between; }
+#pad .list { margin-top: 8px; }
+@media (min-width: 640px) { .sheet { margin: auto; border-radius: 14px; } }
+@media (max-height: 480px) { .padbox { height: max(130px, calc(100dvh - 190px)); } h1 { font-size: 26px; } }
+#ask { width: min(290px, calc(100% - 32px)); border-radius: 14px; background: var(--card); text-align: center; margin: auto; }
+#ask p { margin: 0; padding: 20px 18px; font-weight: 500; white-space: pre-line; }
+#ask menu { margin: 0; padding: 0; display: flex; border-top: .5px solid var(--line); }
+#ask menu button { flex: 1; min-height: 46px; padding: 4px 8px; color: var(--link); }
+#ask menu button + button { border-left: .5px solid var(--line); font-weight: 600; }
+#ask .del { color: var(--red); }
+#lock { width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; background: var(--bg); overflow: auto; }
+#lock[open] { display: grid; place-items: center; }
+#lock > div { text-align: center; padding: calc(12px + var(--sat)) 16px calc(12px + var(--sab)); }
+#lock p { margin: 0 0 18px; font-size: 20px; }
+.dots { display: flex; gap: 22px; justify-content: center; margin-bottom: clamp(16px, 5dvh, 44px); }
+.dots i { width: 13px; height: 13px; border: 1.5px solid var(--ink); border-radius: 50%; }
+.dots .on { background: var(--ink); }
+.dots.no { animation: shake .4s; }
+@keyframes shake { 25%, 75% { transform: translateX(-12px); } 50% { transform: translateX(12px); } }
+.keys { display: grid; grid-template-columns: repeat(3, 76px); gap: clamp(8px, 2dvh, 16px) 24px; justify-content: center; }
+.keys button { height: clamp(48px, 10dvh, 76px); border-radius: 38px; background: var(--fill); font-size: 30px; display: grid; place-items: center; }
+.keys .plain { background: none; font-size: 15px; color: var(--link); }
+#toast, #bubble { margin: 0; border: 0; color: #fff; background: rgba(40,40,44,.95); }
+#toast { inset: auto; left: 50%; top: calc(62px + var(--sat)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 40px); padding: 11px 18px; border-radius: 22px; font-size: 15px; text-align: center; }
+#bubble { inset: auto; width: min(300px, calc(100% - 32px)); padding: 12px 14px; border-radius: 13px; font-size: 15px; }
+
+/* signer */
+.hero { text-align: center; padding: 48px 0 20px; }
+.hero svg { width: 68px; height: 68px; color: var(--green); margin: 0 auto 14px; }
+.hero p { color: var(--muted); margin: 0; }
+.stack { display: grid; gap: 10px; }
+.stack .btn { width: 100%; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ---- v3 look ---- */
+.wrap, .top > div, .foot > div { max-width: 660px; }
+.cap { gap: 10px; } .cap .tip { margin-left: -10px; }
+i.ic { width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center; color: #fff; flex: none; }
+i.ic svg { width: 18px; height: 18px; }
+.cap:has(i) { padding-left: 4px; color: var(--ink); font-weight: 600; font-size: 16px; margin: 12px 0 2px; }
+.cap .tip { color: var(--muted); }
+.row.more { color: var(--link); } .row.more span::after { content: " +"; } .row.more.open span::after { content: " −"; }
+.list > div > .row:first-child::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: .5px solid var(--line); }
+.amt { margin-left: auto; display: flex; align-items: center; gap: 6px; max-width: none !important; min-width: 0; color: var(--muted); }
+.amt b { font-weight: 400; } .amt input:not([role]) { flex: 0 1 92px !important; width: 92px; }
+.amt select { appearance: none; -webkit-appearance: none; margin: 0 !important; padding: 0 !important; color: var(--link) !important; }
+.row input, .amt, .val, .sum { font-variant-numeric: tabular-nums; }
+.sum { border-radius: 18px; padding: 20px; color: #fff; background: linear-gradient(150deg, #0a66d6, #0a3f94); margin-top: 8px; position: relative; }
+.sum h2 { margin: 0; font-size: 26px; letter-spacing: -.01em; line-height: 1.2; padding-right: 90px; }
+.sum p { margin: 2px 0 0; opacity: .88; font-size: 15px; }
+.sum dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 18px 0 0; }
+.sum dt { font-size: 13px; opacity: .82; } .sum dd { margin: 0; font-weight: 600; font-size: 16px; }
+.sum .pill { position: absolute; right: 18px; top: 20px; background: rgba(255,255,255,.2); color: #fff; }
+.pill { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 13px; font-weight: 600; background: var(--fill); color: var(--muted); white-space: nowrap; }
+.pill.active { color: var(--ok); } .pill.ending, .pill.pending { color: var(--orange); }
+.sigs2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sigcard { background: var(--card); border-radius: 16px; padding: 12px 14px; text-align: left; min-height: 142px; display: flex; flex-direction: column; }
+.sigcard:last-child { grid-column: 1 / -1; min-height: 112px; }
+.sigcard b { font-weight: 600; } .sigcard .st { font-size: 13px; color: var(--muted); }
+.sigcard .st.ok { color: var(--ok); } .sigcard .st.wait, .sigcard .st.warn { color: var(--orange); }
+.sigcard .area { flex: 1; min-height: 60px; height: 60px; margin-top: 8px; border-radius: 10px; display: grid; place-items: center; color: var(--link); }
+.sigcard .area.none { border: 1.5px dashed var(--faint); }
+.sigcard .area { position: relative; } .sigcard .area > .ink { position: absolute; inset: 0; }
+.doneMark { display: flex; align-items: center; gap: 12px; padding: 14px 16px; margin-top: 10px; border-radius: 16px; background: var(--card); font-weight: 600; }
+.doneMark svg { width: 34px; height: 34px; color: var(--green); flex: none; }
+.doneMark path, .hero svg path { stroke-dasharray: 20; animation: tick .6s .15s both ease-out; }
+@keyframes tick { from { stroke-dashoffset: 20; } to { stroke-dashoffset: 0; } }
+section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { animation: bwd .28s cubic-bezier(.2,.8,.2,1); }
+@keyframes fwd { from { transform: translateX(28px); opacity: 0; } } @keyframes bwd { from { transform: translateX(-28px); opacity: 0; } }
+#app, #signer { overflow-x: clip; }
+.sheet > header { padding-top: 10px; }
+.sheet > header::before { content: ""; position: absolute; top: 6px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: var(--faint); }
+.sheet > header { touch-action: none; }
+.term > button { flex: 1; min-width: 0; min-height: 44px; text-align: left; } .term > button small { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }
+#menu { width: min(420px, calc(100% - 20px)); margin: auto auto calc(10px + var(--sab)); background: none; max-height: calc(100dvh - 20px); }
+#menuItems { background: var(--elev); border-radius: 14px; overflow: hidden; margin-bottom: 8px; }
+#menuItems button { width: 100%; min-height: 56px; color: var(--link); font-size: 18px; } #menuItems button + button { border-top: .5px solid var(--line); }
+#menuItems .del { color: var(--red); } #menu > .btn { width: 100%; background: var(--card); min-height: 56px; }
+@media (min-width: 640px) { #menu { margin: auto; } }
+.find { width: 100%; height: 40px; border: 0; border-radius: 11px; background: var(--fill); padding: 0 14px; margin-bottom: 10px; outline-offset: 1px; }
+.filters { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px 12px; padding: 0 16px; scrollbar-width: none; }
+.filters button { flex: none; padding: 0 14px; min-height: 36px; border-radius: 18px; background: var(--fill); font-size: 14px; }
+.filters [aria-pressed=true] { background: #0071eb; color: #fff; }
+.rec > button:first-child { flex: 1; min-width: 0; min-height: 52px; text-align: left; } .rec small { display: block; color: var(--muted); font-size: 14px; }
+.dotsBtn { width: 44px; height: 44px; margin-right: -10px; color: var(--link); display: grid; place-items: center; flex: none; }
+.row.sub span small { display: block; color: var(--muted); font-size: 13px; }
+#pvPages { margin-top: 14px; } .pvw { margin: 0 auto 14px; overflow: hidden; background: #fff; border-radius: 4px; box-shadow: 0 2px 14px rgba(0,0,0,.18); } .pvw .pg { transform-origin: 0 0; }
+#preview { max-width: 720px; }
+@media (min-width: 860px) {
+  .wrap, .top > div { max-width: 1040px; } .foot > div { max-width: 500px; }
+  .cols { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 0 28px; align-items: start; }
+  #signer .wrap { max-width: 660px; }
+}
+
+/* ---- A4 pages, laid out by script so preview and PDF match ---- */
+#paper { position: absolute; left: -9999px; top: 0; width: 210mm; height: 0; overflow: hidden; visibility: hidden; }
+.pg { width: 210mm; height: 296mm; padding: 15mm 17mm 22mm; position: relative; background: #fff; color: #000; color-scheme: light; font-size: 10.5pt; line-height: 1.5; text-align: left; overflow: hidden; }
+.pg .body { height: 100%; display: flow-root; } .pg .body > * { margin: 0 0 1.5mm; }
+.pg h1 { font-size: 20pt; line-height: 1.2; letter-spacing: -.01em; }
+.pg .body > .ln { margin: 0; }
+.pg .copy { color: #555; margin-bottom: 4mm !important; }
+.pg h2 { font-size: 11pt; padding-top: 3.5mm; }
+.pg .kv { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8mm; margin: 0 !important; }
+.pg .kv div { border-bottom: .25mm solid #ddd; padding: 1.2mm 0; display: flex; justify-content: space-between; gap: 4mm; }
+.pg .kv span { color: #555; flex: none; } .pg .kv b { text-align: right; font-weight: 600; min-width: 0; }
+.pg .sg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8mm; padding-top: 7mm; }
+.pg .box { height: 20mm; border-bottom: .3mm solid #000; padding: 1mm; }
+.pg .ink { color: #000; } .pg small { display: block; color: #555; font-size: 9pt; }
+.pg .big { font-size: 22pt; font-weight: 700; }
+.pg .pf { position: absolute; left: 17mm; right: 17mm; bottom: 10mm; display: flex; justify-content: space-between; color: #666; font-size: 8.5pt; }
+@page { size: A4; margin: 0; }
+@media print {
+  html, body { background: #fff !important; min-height: 0; }
+  body > *:not(#paper) { display: none !important; }
+  #paper { position: static; visibility: visible; width: auto; height: auto; overflow: visible; }
+  .pg { break-after: page; } .pg:last-child { break-after: auto; }
+  .ios .pg { width: 100%; }
+}
+/* iOS adds its own print margins, so leave room or each page would spill over */
+.ios .pg { height: 268mm; padding: 5mm 17mm 16mm; } .ios .pf { bottom: 5mm; }
+</style>
+</head>
+<body>
+
+<div id="app" hidden>
+  <header class="top"><div>
+    <div class="pair"><button class="icon" id="bRecords" data-a="records"><svg class="i" viewBox="0 0 24 24"><path d="M3 7.5V18a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7L10 4.500H5a2 2 0 0 0-2 2z"/></svg></button></div>
+    <div class="seg langs" role="group"></div>
+    <div class="pair">
+      <button class="icon" id="bLock" data-a="lock"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.500"/><path d="M8 11V7.500a4 4 0 0 1 8 0V11"/></svg></button>
+      <button class="icon" id="bSettings" data-a="settings"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.700"/><circle cx="8" cy="17" r="2.700"/></svg></button>
+    </div>
+  </div></header>
+  <main class="wrap">
+    <nav class="steps"><button data-step="1" data-t="step1"></button><button data-step="2" data-t="step2"></button><button data-step="3" data-t="step3"></button></nav>
+    <div class="head"><h1 id="title"></h1><button class="link" id="bSample" data-t="sample"></button></div>
+
+    <section data-p="1" class="cols">
+      <div>
+        <div class="cap"><i data-i="car"></i><h2 data-t="secLot"></h2><button class="tip" data-tip="tipLot"></button></div>
+        <div class="list">
+          <label class="row"><span data-t="lotNo"></span><input data-f="lotNo" maxlength="40" autocomplete="off" autocapitalize="characters"></label>
+          <label class="row"><span data-t="place"></span><input data-f="place" maxlength="80" autocomplete="off"></label>
+          <button class="row more" data-more="m1"><span data-t="more"></span></button>
+          <div id="m1" hidden>
+            <label class="row"><span data-t="addr"></span><input data-f="addr" maxlength="200" autocomplete="off"></label>
+            <label class="row"><span data-t="no"></span><input data-f="no" maxlength="40" autocomplete="off"></label>
+          </div>
+        </div>
+        <div class="cap"><i data-i="cal"></i><h2 data-t="secRent"></h2></div>
+        <div class="list">
+          <label class="row"><span data-t="monthlyRent"></span><span class="amt"><select data-f="cur" id="curSel"><option>RM</option><option>S$</option></select><input data-f="monthlyRent" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></span></label>
+          <label class="row"><span data-t="deposit"></span><span class="amt"><b data-cur></b><input data-f="deposit" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></span></label>
+          <label class="row"><span data-t="startDate"></span><input data-f="startDate" type="date"></label>
+          <div class="row"><span data-t="months" id="lMonths"></span><div class="num"><button data-m="-1" id="mMinus">−</button><input data-f="months" type="number" min="1" max="120" inputmode="numeric" aria-labelledby="lMonths"><button data-m="1" id="mPlus">+</button></div></div>
+          <label class="row"><span data-t="endDate"></span><input data-f="endDate" type="date"></label>
+        </div>
+      </div>
+      <div>
+        <div class="cap"><i data-i="home"></i><h2 data-t="owner"></h2><button class="tip" data-tip="tipParties"></button></div>
+        <div class="list">
+          <label class="row"><span data-t="name"></span><input data-f="ownerName" maxlength="80" autocomplete="off" autocapitalize="words"></label>
+          <label class="row"><span data-t="phone"></span><input data-f="ownerPhone" type="tel" maxlength="30" autocomplete="off"></label>
+          <button class="row more" data-more="m2"><span data-t="more"></span></button>
+          <div id="m2" hidden>
+            <label class="row"><span data-t="idNo"></span><input data-f="ownerId" maxlength="30" autocomplete="off" autocapitalize="characters"></label>
+            <label class="row"><span data-t="bank"></span><input data-f="bank" maxlength="60" autocomplete="off"></label>
+            <label class="row"><span data-t="acct"></span><input data-f="acct" maxlength="40" inputmode="numeric" autocomplete="off"></label>
+          </div>
+        </div>
+        <div class="cap"><i data-i="user"></i><h2 data-t="tenant"></h2></div>
+        <div class="list">
+          <label class="row"><span data-t="name"></span><input data-f="tenantName" maxlength="80" autocomplete="off" autocapitalize="words"></label>
+          <label class="row"><span data-t="phone"></span><input data-f="tenantPhone" type="tel" maxlength="30" autocomplete="off"></label>
+          <label class="row"><span data-t="plate"></span><input data-f="plate" maxlength="20" autocomplete="off" autocapitalize="characters"></label>
+          <button class="row more" data-more="m3"><span data-t="more"></span></button>
+          <div id="m3" hidden>
+            <label class="row"><span data-t="model"></span><input data-f="model" maxlength="40" autocomplete="off"></label>
+            <label class="row"><span data-t="idNo"></span><input data-f="tenantId" maxlength="30" autocomplete="off" autocapitalize="characters"></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section data-p="2" class="cols">
+      <div>
+        <div class="cap"><i data-i="sliders"></i><h2 data-t="secAgreed"></h2><button class="tip" data-tip="tipAgreed"></button></div>
+        <div class="list">
+          <label class="row"><span data-t="payDay"></span><input data-f="payDay" type="number" min="1" max="28" inputmode="numeric" placeholder="1–28"></label>
+          <label class="row"><span data-t="noticeDays"></span><input data-f="noticeDays" type="number" min="0" inputmode="numeric" placeholder="—"></label>
+          <label class="row"><span data-t="refundDays"></span><input data-f="refundDays" type="number" min="0" inputmode="numeric" placeholder="—"></label>
+          <label class="row"><span data-t="lateFee"></span><span class="amt"><b data-cur></b><input data-f="lateFee" type="number" min="0" step="any" inputmode="decimal" placeholder="—"></span></label>
+          <label class="row"><span data-t="cards"></span><input data-f="cards" type="number" min="0" inputmode="numeric" placeholder="—"></label>
+          <label class="row"><span data-t="cardFee"></span><span class="amt"><b data-cur></b><input data-f="cardFee" type="number" min="0" step="any" inputmode="decimal" placeholder="—"></span></label>
+        </div>
+      </div>
+      <div>
+        <div class="cap"><i data-i="doc"></i><h2 data-t="secTerms"></h2><button class="tip" data-tip="tipTerms"></button></div>
+        <div class="list" id="clauses"></div>
+        <div class="cap"><i data-i="note"></i><h2 data-t="extraTerms" id="lExtra"></h2></div>
+        <div class="list"><textarea data-f="extraTerms" maxlength="1500" aria-labelledby="lExtra"></textarea></div>
+      </div>
+    </section>
+
+    <section data-p="3" class="cols">
+      <div>
+        <div id="summary"></div>
+        <div class="cap"><i data-i="pen"></i><h2 data-t="secSign"></h2><button class="tip" data-tip="tipSign"></button></div>
+        <div id="sigRows"></div>
+        <div class="list gap" id="replyRows">
+          <button class="row act" data-a="check" id="rCheck"><span data-t="check"></span></button>
+          <button class="row act" data-a="paste"><span data-t="pasteReply"></span></button>
+        </div>
+      </div>
+      <div>
+        <div class="cap"><i data-i="doc"></i><h2 data-t="secExport"></h2><button class="tip" data-tip="tipExport"></button></div>
+        <div class="list">
+          <button class="row act nav" data-pdf="OWNER"><span data-t="exportOwner"></span><span class="val"></span></button>
+          <button class="row act nav" data-pdf="TENANT"><span data-t="exportTenant"></span><span class="val"></span></button>
+        </div>
+        <div class="note" id="fileName"></div>
+        <div class="cap"><i data-i="cal"></i><h2 data-t="secManage"></h2></div>
+        <div class="list">
+          <button class="row act nav" data-a="rent"><span data-t="rentLog"></span><span class="val" id="rentCount"></span></button>
+          <button class="row act" data-a="ics"><span data-t="downloadIcs"></span></button>
+          <button class="row act" data-a="sync"><span data-t="syncBackup"></span><span class="val" id="qCount"></span></button>
+          <button class="row act" data-a="stamp" id="rStamp"><span data-t="stamp"></span></button>
+        </div>
+      </div>
+    </section>
+</main>
+  <footer class="foot"><div><button class="btn" id="bPrev" data-t="prev"></button><button class="btn main" id="bNext"></button></div></footer>
+</div>
+
+<div id="signer" hidden>
+  <header class="top"><div style="justify-content:center"><div class="seg langs" role="group"></div></div></header>
+  <main class="wrap" id="signBody"></main>
+  <footer class="foot" id="signFoot"><div><button class="btn main" id="bSubmit" data-t="submit" disabled></button></div></footer>
+</div>
+
+<dialog class="sheet" id="pad">
+  <header><button data-close data-t="cancel"></button><strong id="padTitle"></strong><button id="padDone" data-t="done"></button></header>
+  <div>
+    <div class="padbox"><canvas id="padCanvas"></canvas></div>
+    <div class="padacts"><button class="link" id="padClear" data-t="clear"></button><button class="link" id="padPreset" data-t="applyPreset"></button></div>
+    <div class="list" id="padLinks">
+      <button class="row act nav" id="padSend"><span data-t="sendLink"></span><span class="val" id="padUntil"></span></button>
+      <button class="row del" id="padRevoke"><span data-t="revoke"></span></button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="settings">
+  <header><span></span><strong data-t="settings"></strong><button data-close data-t="done"></button></header>
+  <div>
+    <div class="cap"><h2 data-t="setAccount"></h2><button class="tip" data-tip="tipAccount"></button></div>
+    <div class="list">
+      <label class="row"><span data-t="lblAgent"></span><input data-s="agentName" maxlength="80" autocomplete="off"></label>
+      <label class="row"><span data-t="lblEmail"></span><input data-s="email" type="email" maxlength="120" autocomplete="off"></label>
+      <button class="row nav" data-a="preset"><span data-t="setPreset"></span><span class="thumb" id="presetThumb"></span></button>
+    </div>
+    <div class="cap"><h2 data-t="setPin"></h2><button class="tip" data-tip="tipPin"></button></div>
+    <div class="list">
+      <label class="row"><span data-t="setPin"></span><input type="checkbox" role="switch" id="pinOn"></label>
+      <button class="row act" data-a="changePin" id="rPin"><span data-t="changePin"></span></button>
+    </div>
+    <div class="cap"><h2 data-t="setBackup"></h2><button class="tip" data-tip="tipBackup"></button></div>
+    <div class="list">
+      <label class="row"><span data-t="lblWebhook"></span><input data-s="webhook" type="url" autocomplete="off" placeholder="https://script.google.com/…"></label>
+      <label class="row"><span data-t="linkDays"></span><select data-s="linkDays" id="linkDays"></select></label>
+      <button class="row act" data-a="script"><span data-t="copyScript"></span></button>
+    </div>
+    <div class="cap"><h2 data-t="setData"></h2><button class="tip" data-tip="tipData"></button></div>
+    <div class="list">
+      <button class="row act" data-a="exportAll"><span data-t="exportAll"></span></button>
+      <button class="row act" data-a="importAll"><span data-t="importAll"></span></button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="records">
+  <header><button data-a="new" data-t="newC"></button><strong data-t="records"></strong><button data-close data-t="done"></button></header>
+  <div><input class="find" id="find" type="search" autocomplete="off"><div class="filters" id="filters"></div><div id="recordList" style="padding:0"></div></div>
+</dialog>
+
+<dialog class="sheet" id="share">
+  <header><span></span><strong id="shareTitle"></strong><button data-close data-t="done"></button></header>
+  <div>
+    <div class="list">
+      <button class="row act" id="shNative"><span data-t="share"></span></button>
+      <button class="row act" id="shWa"><span>WhatsApp</span></button>
+      <button class="row act" id="shCopy"><span data-t="copy"></span></button>
+    </div>
+    <div class="note" id="shNote"></div>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="paste">
+  <header><button data-close data-t="cancel"></button><strong data-t="pasteReply"></strong><button id="pasteOk" data-t="done"></button></header>
+  <div><div class="list"><textarea id="pasteText" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></div></div>
+</dialog>
+
+<dialog class="sheet" id="preview">
+  <header><button data-close data-t="cancel"></button><strong data-t="previewT"></strong><button id="pvGo" data-t="savePdf"></button></header>
+  <div><div class="list" id="pvGuide"></div><div id="pvPages"></div></div>
+</dialog>
+
+<dialog class="sheet" id="term">
+  <header><button data-close data-t="cancel"></button><strong data-t="editTerm"></strong><button id="termOk" data-t="done"></button></header>
+  <div>
+    <div class="list"><label class="row"><span data-t="termTitle"></span><input id="termTitle" maxlength="80" autocomplete="off"></label><textarea id="termText" maxlength="1000"></textarea></div>
+    <div class="list gap"><button class="row del" id="termDel"><span></span></button></div>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="rent">
+  <header><span></span><strong data-t="rentLog"></strong><button data-close data-t="done"></button></header>
+  <div id="rentList"></div>
+</dialog>
+
+<dialog class="sheet" id="pay">
+  <header><button data-close data-t="cancel"></button><strong data-t="received"></strong><button id="payOk" data-t="done"></button></header>
+  <div><div class="list">
+    <label class="row"><span data-t="payDate"></span><input id="payDate" type="date"></label>
+    <label class="row"><span data-t="amount"></span><span class="amt"><b data-cur></b><input id="payAmt" type="number" min="0" step="any" inputmode="decimal"></span></label>
+    <label class="row"><span data-t="method"></span><input id="payHow" maxlength="40" autocomplete="off"></label>
+  </div></div>
+</dialog>
+
+<dialog id="menu"><div id="menuItems"></div><button class="btn" data-close data-t="cancel"></button></dialog>
+<input type="file" id="restoreFile" accept=".json,application/json" hidden>
+
+<dialog id="ask"><p id="askText"></p><menu><button id="askNo" data-t="cancel"></button><button id="askYes"></button></menu></dialog>
+
+<dialog id="lock"><div>
+  <p id="lockTitle"></p><div class="dots"><i></i><i></i><i></i><i></i></div>
+  <div class="keys" id="keys"></div>
+</div></dialog>
+
+<div id="toast" popover="manual" role="status"></div>
+<div id="bubble" popover="auto"></div>
+<div id="paper" aria-hidden="true"></div>
+
+<script>
+"use strict";
+const I18N = {
+en: {
+  app: "SignFlow", sample: "Try sample", lock: "Lock", settings: "Settings", records: "Contracts", newC: "New", language: "Language",
+  step1: "Details", step2: "Terms", step3: "Sign & PDF", secLot: "Car Park & Lease", secParties: "Owner & Tenant", secTerms: "Car Park Terms", secSign: "Signatures", secExport: "PDF Export",
+  lotNo: "Lot No.", monthlyRent: "Monthly Rent", deposit: "Deposit", startDate: "Start Date", months: "Months", endDate: "End Date",
+  ownerName: "Owner Name", ownerPhone: "Owner Phone", tenantName: "Tenant Name", tenantPhone: "Tenant Phone", extraTerms: "Additional Notes",
+  owner: "Owner", tenant: "Tenant", agent: "Agent", sigOwner: "Owner Signature", sigTenant: "Tenant Signature", sigAgent: "Agent Signature",
+  clear: "Clear", applyPreset: "Use saved", sendLink: "Send signing link", exportOwner: "OWNER COPY (PDF)", exportTenant: "TENANT COPY (PDF)", copyOWNER: "Owner copy", copyTENANT: "Tenant copy",
+  prev: "Back", next: "Next", done: "Done", cancel: "Cancel", del: "Delete", ok: "OK",
+  setAccount: "Agent", lblEmail: "Email", lblAgent: "Name", setPin: "4-Digit Passcode", changePin: "Change passcode", setPreset: "Saved signature",
+  setBackup: "Backup & Replies", lblWebhook: "Script URL", copyScript: "Copy Apps Script", syncBackup: "Back up", downloadIcs: "Expiry reminder (.ics)",
+  lockTitle: "Enter passcode", pinNew: "New passcode", pinAgain: "Enter again", forgot: "Forgot?", backspace: "Delete digit",
+  stNone: "Not signed", stSigned: "Signed", stWait: "Link sent", stStale: "Changed, sign again", check: "Check for replies", pasteReply: "Paste reply",
+  share: "Share…", copy: "Copy link", contract: "Car Park Lease Agreement", signed: "Signed", untitled: "Untitled",
+  submit: "Submit signature", agree: "I have read and agree", signHere: "Your signature", tapSign: "Tap to sign", thanks: "Thank you", sentOk: "Your signature was sent.", sendBack: "Send your signed reply to finish.", sendReply: "Send reply", sending: "Sending…",
+  badLink: "This link is invalid or incomplete.", openBrowser: "Please open this page in Safari or Chrome.", less: "Fewer months", more: "More months", tipLabel: "Info",
+  gIos: ["In the preview, tap Share", "Choose Save to Files"], gAnd: ["Choose Save as PDF as the printer", "Tap the PDF button"],
+  tSample: "Sample filled in", tPin: "Passcode on", tPinOff: "Passcode off", tPinWrong: "Wrong passcode", tPinDiff: "Passcodes differ", tWait: n => `Try again in ${n}s`,
+  tCopied: "Copied", tCopyFail: "Could not copy", tSaved: "Signature saved", tMissing: "Please complete the red fields", tSynced: "Backed up", tQueued: "Saved to queue", tIcs: "Reminder ready", tNoReply: "No replies yet", tReplyIn: r => `${r} has signed`, tBadReply: "Not a valid reply", tOtherReply: "No matching contract here", tStaleReply: "Contract changed; send a new link", tFull: "Could not save on this device", tUrl: "URL must start with https://",
+  qText: n => `${n} queued`, qDel: "Delete this contract?", qErase: "Forgot your passcode?\nUnlocking erases all contracts on this device.", erase: "Erase", qLocal: "This link only works on this device. Put the file on an https website first.",
+  msgSign: (lot) => `Please sign the car park lease for ${lot}:`, msgReply: (lot) => `Signed lease reply for ${lot}:`, icsSum: lot => `Car park lease ends: ${lot}`,
+  tips: { tipLot: "The end date is worked out from the start date and months.", tipParties: "Used in the agreement and the PDF file name.", tipTerms: "Switch clauses on or off. Add your own notes below.", tipSign: "Tap a name to sign here, or to send a signing link. Editing the contract after signing means signing again.", tipExport: "On a phone, use Share or Save as PDF in the print preview.", tipAccount: "For your reference and backup records. The saved signature is reused in one tap.", tipPin: "Keeps onlookers out. It does not encrypt data, and client signing links stay open.", tipBackup: "Paste the script into Google Apps Script, deploy it as a web app for Anyone, then paste its URL here. Remote signatures then return by themselves." },
+  sampleNote: "Access card #042 included."
+},
+zh: {
+  app: "签契", sample: "填入示例", lock: "锁定", settings: "设置", records: "合约", newC: "新建", language: "语言",
+  step1: "资料", step2: "条款", step3: "签名与导出", secLot: "车位与租期", secParties: "屋主与租客", secTerms: "车位条款", secSign: "签名", secExport: "导出 PDF",
+  lotNo: "车位号码", monthlyRent: "月租", deposit: "押金", startDate: "起租日期", months: "租期（月）", endDate: "到期日期",
+  ownerName: "屋主姓名", ownerPhone: "屋主电话", tenantName: "租客姓名", tenantPhone: "租客电话", extraTerms: "补充条款",
+  owner: "屋主", tenant: "租客", agent: "中介", sigOwner: "屋主签名", sigTenant: "租客签名", sigAgent: "中介签名",
+  clear: "清除", applyPreset: "套用预设", sendLink: "发送签字链接", exportOwner: "导出屋主联 (PDF)", exportTenant: "导出租客联 (PDF)", copyOWNER: "屋主联", copyTENANT: "租客联",
+  prev: "上一步", next: "下一步", done: "完成", cancel: "取消", del: "删除", ok: "好",
+  setAccount: "中介", lblEmail: "邮箱", lblAgent: "姓名", setPin: "4 位密码锁", changePin: "更改密码", setPreset: "预设签名",
+  setBackup: "备份与回传", lblWebhook: "脚本网址", copyScript: "复制脚本代码", syncBackup: "备份", downloadIcs: "到期提醒 (.ics)",
+  lockTitle: "输入密码", pinNew: "设定新密码", pinAgain: "再输入一次", forgot: "忘记密码", backspace: "删除一位",
+  stNone: "未签", stSigned: "已签", stWait: "等待对方", stStale: "内容已改，请重签", check: "检查回传", pasteReply: "粘贴回传",
+  share: "分享…", copy: "复制链接", contract: "车位租赁合约", signed: "签于", untitled: "未命名",
+  submit: "提交签名", agree: "我已阅读并同意", signHere: "你的签名", tapSign: "点此签名", thanks: "谢谢", sentOk: "签名已送达。", sendBack: "请把回传发给对方，即可完成。", sendReply: "发送回传", sending: "发送中…",
+  badLink: "链接无效或不完整。", openBrowser: "请用 Safari 或 Chrome 打开此页。", less: "减少月数", more: "增加月数", tipLabel: "说明",
+  gIos: ["在预览中点分享", "选择存储到“文件”"], gAnd: ["打印机选择另存为 PDF", "点 PDF 按钮保存"],
+  tSample: "已填入示例", tPin: "密码锁已开启", tPinOff: "密码锁已关闭", tPinWrong: "密码不正确", tPinDiff: "两次输入不同", tWait: n => `请在 ${n} 秒后再试`,
+  tCopied: "已复制", tCopyFail: "无法复制", tSaved: "签名已保存", tMissing: "请填写红色栏位", tSynced: "备份完成", tQueued: "已加入队列", tIcs: "提醒已生成", tNoReply: "暂无回传", tReplyIn: r => `${r}已签名`, tBadReply: "回传内容无效", tOtherReply: "此设备没有对应合约", tStaleReply: "合约已更改，请重发链接", tFull: "无法保存到此设备", tUrl: "网址须以 https:// 开头",
+  qText: n => `${n} 条待同步`, qDel: "删除这份合约？", qErase: "忘记密码？\n解锁会清除此设备上的所有合约。", erase: "清除", qLocal: "此链接只能在本机打开。请先把文件放到 https 网站上。",
+  msgSign: lot => `请签署 ${lot} 的车位租赁合约：`, msgReply: lot => `${lot} 合约已签，回传如下：`, icsSum: lot => `车位租约到期：${lot}`,
+  tips: { tipLot: "到期日会按起租日与租期自动计算。", tipParties: "用于合约与导出文件名。", tipTerms: "开关常用条款，也可在下方补充。", tipSign: "点名字即可当面签名，或发送链接远程签字。签名后若改动合约，需要重签。", tipExport: "手机上，在打印预览里点分享或另存为 PDF。", tipAccount: "用于记录与备份。预设签名可一键套用。", tipPin: "防止旁人偷看，但不会加密数据；客户的签字链接不受影响。", tipBackup: "把脚本贴到 Google Apps Script，部署为所有人可访问的网络应用，再把网址贴到这里。之后远程签名会自动回传。" },
+  sampleNote: "含门禁卡 #042。"
+},
+bm: {
+  app: "SignFlow", sample: "Isi contoh", lock: "Kunci", settings: "Tetapan", records: "Kontrak", newC: "Baharu", language: "Bahasa",
+  step1: "Butiran", step2: "Terma", step3: "Tandatangan & PDF", secLot: "Petak & Tempoh Sewa", secParties: "Pemilik & Penyewa", secTerms: "Terma Petak Letak Kereta", secSign: "Tandatangan", secExport: "Eksport PDF",
+  lotNo: "No. Petak", monthlyRent: "Sewa Bulanan", deposit: "Deposit", startDate: "Tarikh Mula", months: "Bulan", endDate: "Tarikh Tamat",
+  ownerName: "Nama Pemilik", ownerPhone: "Telefon Pemilik", tenantName: "Nama Penyewa", tenantPhone: "Telefon Penyewa", extraTerms: "Catatan Tambahan",
+  owner: "Pemilik", tenant: "Penyewa", agent: "Ejen", sigOwner: "Tandatangan Pemilik", sigTenant: "Tandatangan Penyewa", sigAgent: "Tandatangan Ejen",
+  clear: "Padam", applyPreset: "Guna simpanan", sendLink: "Hantar pautan", exportOwner: "SALINAN PEMILIK (PDF)", exportTenant: "SALINAN PENYEWA (PDF)", copyOWNER: "Salinan pemilik", copyTENANT: "Salinan penyewa",
+  prev: "Kembali", next: "Seterusnya", done: "Selesai", cancel: "Batal", del: "Padam", ok: "OK",
+  setAccount: "Ejen", lblEmail: "Emel", lblAgent: "Nama", setPin: "Kod Laluan 4 Digit", changePin: "Tukar kod laluan", setPreset: "Tandatangan tersimpan",
+  setBackup: "Sandaran & Balasan", lblWebhook: "URL skrip", copyScript: "Salin Apps Script", syncBackup: "Sandarkan", downloadIcs: "Peringatan tamat (.ics)",
+  lockTitle: "Masukkan kod laluan", pinNew: "Kod laluan baharu", pinAgain: "Masukkan sekali lagi", forgot: "Lupa?", backspace: "Padam digit",
+  stNone: "Belum", stSigned: "Selesai", stWait: "Pautan dihantar", stStale: "Berubah, tandatangan semula", check: "Semak balasan", pasteReply: "Tampal balasan",
+  share: "Kongsi…", copy: "Salin pautan", contract: "Perjanjian Sewa Petak Letak Kereta", signed: "Ditandatangani", untitled: "Tanpa nama",
+  submit: "Hantar tandatangan", agree: "Saya telah baca dan bersetuju", signHere: "Tandatangan anda", tapSign: "Ketik untuk tandatangan", thanks: "Terima kasih", sentOk: "Tandatangan anda telah dihantar.", sendBack: "Hantar balasan anda untuk selesai.", sendReply: "Hantar balasan", sending: "Menghantar…",
+  badLink: "Pautan ini tidak sah atau tidak lengkap.", openBrowser: "Sila buka halaman ini dalam Safari atau Chrome.", less: "Kurang bulan", more: "Tambah bulan", tipLabel: "Maklumat",
+  gIos: ["Dalam pratonton, ketik Kongsi", "Pilih Simpan ke Fail"], gAnd: ["Pilih Simpan sebagai PDF sebagai pencetak", "Ketik butang PDF"],
+  tSample: "Contoh diisi", tPin: "Kod laluan dihidupkan", tPinOff: "Kod laluan dimatikan", tPinWrong: "Kod laluan salah", tPinDiff: "Kod laluan tidak sama", tWait: n => `Cuba lagi dalam ${n}s`,
+  tCopied: "Disalin", tCopyFail: "Tidak dapat disalin", tSaved: "Tandatangan disimpan", tMissing: "Sila lengkapkan ruangan merah", tSynced: "Sandaran selesai", tQueued: "Dalam barisan", tIcs: "Peringatan sedia", tNoReply: "Belum ada balasan", tReplyIn: r => `${r} telah menandatangani`, tBadReply: "Balasan tidak sah", tOtherReply: "Tiada kontrak sepadan di sini", tStaleReply: "Kontrak berubah; hantar pautan baharu", tFull: "Tidak dapat disimpan pada peranti ini", tUrl: "URL mesti bermula dengan https://",
+  qText: n => `${n} menunggu`, qDel: "Padam kontrak ini?", qErase: "Lupa kod laluan?\nMembuka kunci akan memadam semua kontrak pada peranti ini.", erase: "Padam", qLocal: "Pautan ini hanya berfungsi pada peranti ini. Letakkan fail di laman https dahulu.",
+  msgSign: lot => `Sila tandatangan sewaan petak ${lot}:`, msgReply: lot => `Balasan sewaan petak ${lot}:`, icsSum: lot => `Sewa petak tamat: ${lot}`,
+  tips: { tipLot: "Tarikh tamat dikira daripada tarikh mula dan tempoh.", tipParties: "Digunakan dalam perjanjian dan nama fail PDF.", tipTerms: "Hidupkan atau matikan klausa. Tambah catatan di bawah.", tipSign: "Ketik nama untuk tandatangan di sini atau hantar pautan. Jika kontrak diubah, tandatangan semula diperlukan.", tipExport: "Pada telefon, guna Kongsi atau Simpan sebagai PDF dalam pratonton cetak.", tipAccount: "Untuk rujukan dan rekod sandaran. Tandatangan tersimpan boleh diguna semula.", tipPin: "Menghalang orang mengintai. Data tidak disulitkan, dan pautan pelanggan kekal terbuka.", tipBackup: "Tampal skrip dalam Google Apps Script, terbitkan sebagai aplikasi web untuk semua orang, kemudian tampal URL di sini. Tandatangan jauh akan kembali sendiri." },
+  sampleNote: "Termasuk kad akses #042."
+}};
+
+const MORE = { // key: [en, zh, bm]
+  secLot: ["Car Park", "车位", "Petak Letak Kereta"], secRent: ["Rent & Term", "租金与租期", "Sewa & Tempoh"], secAgreed: ["Agreed Details", "约定", "Butiran Dipersetujui"], secManage: ["Manage", "管理", "Urus"],
+  place: ["Building", "停车场 / 大厦", "Bangunan"], addr: ["Address", "地址", "Alamat"], no: ["Contract No.", "合约编号", "No. Kontrak"], more: ["More", "更多", "Lagi"],
+  name: ["Name", "姓名", "Nama"], phone: ["Phone", "电话", "Telefon"], idNo: ["IC / Passport", "身份证 / 护照", "IC / Pasport"], bank: ["Bank", "收款银行", "Bank"], acct: ["Account No.", "收款账号", "No. Akaun"], plate: ["Car Plate", "车牌号码", "No. Plat"], model: ["Car Model", "车型", "Model Kereta"],
+  payDay: ["Pay by day of month", "每月付款日", "Hari bayaran bulanan"], noticeDays: ["Notice (days)", "退租通知（天）", "Notis (hari)"], refundDays: ["Deposit refund (days)", "退还押金（天）", "Pulang deposit (hari)"], lateFee: ["Late fee per day", "每日迟付费", "Denda lewat sehari"], cards: ["Access cards", "门禁卡数量", "Kad akses"], cardFee: ["Lost card fee", "遗失赔偿（每张）", "Denda kad hilang"],
+  editTerm: ["Clause", "条款", "Klausa"], addTerm: ["Add clause", "新增条款", "Tambah klausa"], termTitle: ["Title", "标题", "Tajuk"], restoreTerm: ["Restore original", "恢复原文", "Pulihkan asal"],
+  linkDays: ["Signing link valid for", "签字链接有效期", "Pautan sah selama"], days: [n => `${n} days`, n => `${n} 天`, n => `${n} hari`], until: [d => `Valid until ${d}`, d => `有效至 ${d}`, d => `Sah hingga ${d}`], revoke: ["Cancel link", "撤回链接", "Batal pautan"], stExpired: ["Link expired", "链接已过期", "Pautan tamat"], tRevoked: ["Link cancelled", "链接已撤回", "Pautan dibatalkan"],
+  expired: ["This link has expired. Please ask for a new one.", "此链接已过期，请索取新链接。", "Pautan ini telah tamat. Sila minta pautan baharu."], revoked: ["This link was cancelled. Please ask for a new one.", "此链接已撤回，请索取新链接。", "Pautan ini telah dibatalkan. Sila minta pautan baharu."], tExpired: ["Signed after the link expired", "签名时链接已过期", "Ditandatangani selepas pautan tamat"], typeName: ["Type your full name", "输入你的全名", "Taip nama penuh anda"],
+  renew: ["Renew", "续租", "Baharui"], open: ["Open", "打开", "Buka"], search: ["Search", "搜索", "Cari"], all: ["All", "全部", "Semua"], pending: ["To sign", "待签", "Belum lengkap"], active: ["Active", "生效", "Aktif"], ending: ["Ending soon", "快到期", "Hampir tamat"], ended: ["Ended", "已到期", "Tamat"], tRenewed: ["Renewal ready to check", "续租合约已建立", "Kontrak baharu sedia disemak"], complete: ["Owner and tenant have signed", "屋主与租客已签妥", "Pemilik dan penyewa telah menandatangani"],
+  rentLog: ["Rent records", "收租记录", "Rekod sewa"], received: ["Rent received", "已收租金", "Sewa diterima"], payDate: ["Date", "日期", "Tarikh"], amount: ["Amount", "金额", "Jumlah"], method: ["Method", "方式", "Kaedah"], due: ["Due", "应付", "Perlu dibayar"], overdue: ["Overdue", "逾期", "Tertunggak"], paid: ["Received", "已收", "Diterima"], unpaid: ["Not yet", "未收", "Belum"], receipt: ["Receipt (PDF)", "收据 (PDF)", "Resit (PDF)"], undoPay: ["Remove record", "删除记录", "Buang rekod"], receiptT: ["Rent Receipt", "租金收据", "Resit Sewa"], from: ["Received from", "付款人", "Diterima daripada"], to: ["Received by", "收款人", "Diterima oleh"], period: ["Period", "所属月份", "Tempoh"], receiptNo: ["Receipt No.", "收据编号", "No. Resit"], tAmount: ["Enter a date and amount", "请填写日期和金额", "Isi tarikh dan jumlah"],
+  previewT: ["Preview", "预览", "Pratonton"], savePdf: ["Save PDF", "存 PDF", "Simpan PDF"], summary: ["Summary", "摘要", "Ringkasan"], term: ["Period", "租期", "Tempoh"],
+  setData: ["This Device", "本机资料", "Peranti Ini"], exportAll: ["Back up all contracts", "备份全部合约", "Sandarkan semua kontrak"], importAll: ["Restore from backup", "从备份恢复", "Pulihkan daripada sandaran"], qRestore: [n => `Restore ${n} contracts? Newer copies on this device are kept.`, n => `恢复 ${n} 份合约？本机较新的版本会保留。`, n => `Pulihkan ${n} kontrak? Salinan lebih baharu pada peranti ini dikekalkan.`], restore: ["Restore", "恢复", "Pulihkan"], tRestored: [n => `${n} restored`, n => `已恢复 ${n} 份`, n => `${n} dipulihkan`], tBadFile: ["Not a SignFlow backup", "不是有效的备份文件", "Bukan fail sandaran SignFlow"], tExported: ["Backup file ready", "备份文件已生成", "Fail sandaran sedia"],
+  stamp: ["Stamp duty reminder", "印花税提醒", "Peringatan duti setem"], stampText: ["Malaysian tenancies may need stamping. Since 1 Jan 2026 this is self-assessed on MyTax (e-Duti Setem). Check the amount and deadline with LHDN.", "马来西亚的租约可能需要缴印花税。自 2026 年 1 月 1 日起，在 MyTax (e-Duti Setem) 自行申报。金额与期限请向 LHDN 确认。", "Perjanjian sewa di Malaysia mungkin perlu disetem. Mulai 1 Jan 2026, ia ditaksir sendiri di MyTax (e-Duti Setem). Semak jumlah dan tarikh akhir dengan LHDN."], openLhdn: ["Open LHDN", "打开 LHDN", "Buka LHDN"]
+};
+Object.entries(MORE).forEach(([k, v]) => ["en", "zh", "bm"].forEach((l, i) => I18N[l][k] = v[i]));
+const MORE_TIPS = {
+  tipParties: ["IC and passport numbers show only their last 4 characters on signing links, and stay out of Google backups.", "身份证与护照号在签字链接里只显示末 4 位，也不会传到 Google 备份。", "Nombor IC dan pasport hanya menunjukkan 4 aksara akhir pada pautan, dan tidak dihantar ke sandaran Google."],
+  tipAgreed: ["These numbers go into the clauses. Leave a field empty to leave it out.", "这些数字会写进条款。留空就不写。", "Nombor ini dimasukkan ke dalam klausa. Kosongkan untuk mengecualikannya."],
+  tipTerms: ["Tap a clause to edit it. Edited text is used as written in every language. Please have a lawyer check your wording.", "点条款即可修改。改过的文字在各语言中都照原样使用。内容请交律师过目。", "Ketik klausa untuk mengubahnya. Teks yang diubah digunakan seadanya dalam semua bahasa. Sila minta peguam menyemaknya."],
+  tipExport: ["Check the preview, then save as PDF.", "先看预览，再存为 PDF。", "Semak pratonton, kemudian simpan sebagai PDF."],
+  tipData: ["The backup file holds every contract, unencrypted. Keep it somewhere safe. The passcode is not included.", "备份文件含全部合约，没有加密，请妥善保管。不含密码。", "Fail sandaran mengandungi semua kontrak tanpa penyulitan. Simpan di tempat selamat. Kod laluan tidak disertakan."]
+};
+Object.entries(MORE_TIPS).forEach(([k, v]) => ["en", "zh", "bm"].forEach((l, i) => I18N[l].tips[k] = v[i]));
+// Built-in clauses: agreed numbers are written in only when filled
+const CLAUSES = {
+  en: {
+    c1: () => ["Designated Bay Only", "Use is strictly limited to the stated parking bay and passenger vehicle."],
+    c2: (c, m) => ["Access & Transponder", "Access card or remote belongs to the bay and must be returned at handover." + (c.cards ? ` Number issued: ${c.cards}.` : "") + (c.cardFee ? ` Replacement for each one lost: ${m(c.cardFee)}.` : "")],
+    c3: (c, m) => ["Payment & Notice", "Rent is paid monthly in advance" + (c.payDay ? `, by day ${c.payDay} of each month` : "") + (c.noticeDays ? `; ${c.noticeDays} days' written notice applies for renewal or exit.` : "; written notice applies for renewal or exit.") + (c.lateFee ? ` Late payment: ${m(c.lateFee)} per day.` : "")],
+    c4: c => ["Deposit Refund", "The deposit, less unpaid rent and charges and the cost of any damage, is refunded " + (c.refundDays ? `within ${c.refundDays} days after handover.` : "after handover.")]
+  },
+  zh: {
+    c1: () => ["仅限指定车位", "仅限停放于指定车位及合规小型车辆，不得占用通道或他人车位。"],
+    c2: (c, m) => ["门禁卡与遥控器", "出入卡或遥控器随车位使用，交还车位时须一并交回。" + (c.cards ? `共发出 ${c.cards} 张（个）。` : "") + (c.cardFee ? `遗失每张（个）赔偿 ${m(c.cardFee)}。` : "")],
+    c3: (c, m) => ["租金与退租通知", (c.payDay ? `租金按月提前支付，每月 ${c.payDay} 日或之前付清；` : "租金按月提前支付；") + (c.noticeDays ? `续租或退租须提前 ${c.noticeDays} 天书面通知。` : "续租或退租按约定提前通知。") + (c.lateFee ? `迟付每日收取 ${m(c.lateFee)}。` : "")],
+    c4: c => ["押金退还", (c.refundDays ? `交还车位后 ${c.refundDays} 天内，` : "交还车位后，") + "押金扣除欠租、欠费及损坏费用后退还。"]
+  },
+  bm: {
+    c1: () => ["Petak Ditetapkan Sahaja", "Hanya untuk petak parkir yang dinyatakan dan kenderaan penumpang sah."],
+    c2: (c, m) => ["Kad Akses & Alat Kawalan", "Kad akses atau alat kawalan mesti dipulangkan apabila tamat sewaan." + (c.cards ? ` Bilangan dikeluarkan: ${c.cards}.` : "") + (c.cardFee ? ` Gantian bagi setiap satu yang hilang: ${m(c.cardFee)}.` : "")],
+    c3: (c, m) => ["Bayaran & Notis", "Sewa dibayar awal setiap bulan" + (c.payDay ? `, selewat-lewatnya ${c.payDay} hari bulan` : "") + (c.noticeDays ? `; notis bertulis ${c.noticeDays} hari terpakai untuk pembaharuan atau tamat.` : "; notis bertulis terpakai untuk pembaharuan atau tamat.") + (c.lateFee ? ` Bayaran lewat: ${m(c.lateFee)} sehari.` : "")],
+    c4: c => ["Pemulangan Deposit", "Deposit, selepas ditolak sewa dan caj tertunggak serta kos kerosakan, dipulangkan " + (c.refundDays ? `dalam ${c.refundDays} hari selepas serahan.` : "selepas serahan.")]
+  }
+};
+
+const APPS_SCRIPT = `// SignFlow: Extensions > Apps Script in a Google Sheet, paste, then
+// Deploy > New deployment > Web app > Execute as: Me, Access: Anyone.
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var raw = e.postData.contents;
+    if (raw.length > 45000) return reply({ ok: false });
+    var d = JSON.parse(raw);
+    if (d.kind === "sign" && /^[a-f0-9]{32}$/.test(d.rid)) {
+      if (find(d.rid).revoked) return reply({ ok: false, revoked: true });
+      sheet("Signatures").appendRow([d.rid, safe(d.role), new Date(), raw]);
+    } else if (d.kind === "revoke" && /^[a-f0-9]{32}$/.test(d.rid)) {
+      sheet("Signatures").appendRow([d.rid, "revoked", new Date(), ""]);
+    } else if (d.kind === "backup") {
+      var keys = ["fileName", "lotNo", "cur", "monthlyRent", "deposit", "startDate", "endDate", "ownerName", "ownerPhone", "tenantName", "tenantPhone", "no", "place", "plate", "agentName", "email", "createdAt"];
+      var s = sheet("Contracts");
+      if (!s.getLastRow()) s.appendRow(keys);
+      s.appendRow(keys.map(function (k) { return safe(d[k]); }));
+    } else return reply({ ok: false });
+    return reply({ ok: true });
+  } catch (err) {
+    return reply({ ok: false });
+  } finally { lock.releaseLock(); }
+}
+function doGet(e) {
+  var rid = String(e.parameter.rid || "");
+  if (!/^[a-f0-9]{32}$/.test(rid)) return reply({ ok: false });
+  return reply(find(rid));
+}
+function find(rid) {
+  var rows = sheet("Signatures").getDataRange().getValues(), found = null;
+  for (var i = 0; i < rows.length; i++) if (rows[i][0] === rid) {
+    if (rows[i][1] === "revoked") return { ok: true, revoked: true, reply: null };
+    found = rows[i][3];
+  }
+  return { ok: true, reply: found ? JSON.parse(found) : null };
+}
+function sheet(name) {
+  var ss = SpreadsheetApp.getActive();
+  return ss.getSheetByName(name) || ss.insertSheet(name);
+}
+function safe(v) { v = String(v == null ? "" : v); return /^[=+@-]/.test(v) ? "'" + v : v; }
+function reply(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+`;
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const KEY = "signflow_v2", ROLES = ["owner", "tenant", "agent"];
+const FIELDS = ["no", "place", "addr", "lotNo", "cur", "monthlyRent", "deposit", "startDate", "months", "endDate", "ownerName", "ownerPhone", "tenantName", "tenantPhone", "plate", "model", "bank", "acct", "payDay", "noticeDays", "refundDays", "lateFee", "cards", "cardFee", "extraTerms"];
+const IDS = ["ownerId", "tenantId"], BUILTIN = ["c1", "c2", "c3", "c4"], HEX = /^[a-f0-9]{32}$/;
+const T = () => I18N[S.lang];
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const rid = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
+const p2 = n => String(n).padStart(2, "0");
+const today = (d = new Date()) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+const isDate = s => /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(Date.parse(s));
+const addDays = (s, n) => new Date(Date.parse(s) + n * 864e5).toISOString().slice(0, 10);
+function calcEnd(start, months) {
+  if (!isDate(start)) return "";
+  const n = Math.min(120, Math.max(1, parseInt(months, 10) || 12)), [y, m, d] = start.split("-").map(Number);
+  const last = new Date(Date.UTC(y, m - 1 + n + 1, 0)).getUTCDate();
+  // A start day missing from the final month (e.g. 31 Jan + 1) ends on that month's last day.
+  if (d > last) return new Date(Date.UTC(y, m - 1 + n, last)).toISOString().slice(0, 10);
+  return new Date(Date.UTC(y, m - 1 + n, d - 1)).toISOString().slice(0, 10);
+}
+const LOCALE = () => ({ en: "en-GB", zh: "zh-CN", bm: "ms-MY" })[S.lang];
+const fmtDate = s => isDate(s) ? new Intl.DateTimeFormat(LOCALE(), { dateStyle: "medium", timeZone: "UTC" }).format(Date.parse(s)) : "—";
+const fmtDay = ms => new Intl.DateTimeFormat(LOCALE(), { dateStyle: "medium" }).format(ms);
+const money = (c, v) => v === "" ? "—" : `${c.cur} ${Number(v).toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+function hash(str, seed = 0) { // cyrb53: change detection and casual-peek protection only
+  let a = 0xdeadbeef ^ seed, b = 0x41c6ce57 ^ seed;
+  for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+}
+// ID numbers travel masked, so a salted digest stands in for them when detecting changes
+const idh = c => c.idh || hash(c.salt + "|" + c.ownerId + "|" + c.tenantId);
+const onTerms = c => c.terms.filter(x => x.on);
+const fp = c => hash(JSON.stringify([3, FIELDS.map(f => String(c[f] ?? "")), onTerms(c).map(x => [x.id, x.title || "", x.text || ""]), idh(c)]));
+const mask = v => v ? "••••" + String(v).slice(-4) : "";
+const termText = (c, x) => x.title || x.text ? [x.title, x.text] : CLAUSES[S.lang][x.id](c, v => money(c, v));
+const addMonths = (s, n) => { const [y, m, d] = s.split("-").map(Number), last = new Date(Date.UTC(y, m + n, 0)).getUTCDate(); return new Date(Date.UTC(y, m - 1 + n, Math.min(d, last))).toISOString().slice(0, 10); };
+const enc = o => { let s = ""; new TextEncoder().encode(JSON.stringify(o)).forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const dec = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))));
+const token = (s, max = 24) => Array.from((s || "").trim().replace(/[^\p{L}\p{N}_-]+/gu, "_")).slice(0, max).join("").replace(/^_+|_+$/g, "") || "NA";
+const baseName = (c, tag) => [c.lotNo, c.ownerName, c.tenantName, tag].map(v => token(v)).join("_") + "_" + today();
+const pageUrl = () => location.href.split("#")[0];
+const relayOk = u => /^https:\/\/script\.google\.com\/\S+$/.test(u) || (location.hostname === "localhost" && /^http:\/\/localhost(:\d+)?\//.test(u));
+
+let toastT;
+function toast(msg) {
+  const el = $("#toast"); el.textContent = msg;
+  try { el.hidePopover(); } catch {} try { el.showPopover(); } catch {}
+  clearTimeout(toastT); toastT = setTimeout(() => { try { el.hidePopover(); } catch {} }, 2400);
+}
+function ask(text, yes, danger, noCancel) {
+  return new Promise(res => {
+    const d = $("#ask"); $("#askText").textContent = text; $("#askYes").textContent = yes;
+    $("#askYes").className = danger ? "del" : ""; $("#askNo").hidden = !!noCancel;
+    let out = false;
+    $("#askYes").onclick = () => { out = true; d.close(); }; $("#askNo").onclick = () => d.close();
+    d.onclose = () => res(out); d.showModal();
+  });
+}
+async function copyText(s) {
+  try { await navigator.clipboard.writeText(s); }
+  catch {
+    const host = $$("dialog[open]").pop() || document.body, ta = document.createElement("textarea");
+    ta.value = s; ta.style.cssText = "position:fixed;opacity:0"; host.append(ta); ta.select();
+    const ok = document.execCommand("copy"); ta.remove();
+    if (!ok) return toast(T().tCopyFail);
+  }
+  toast(T().tCopied);
+}
+
+/* ---------- state ---------- */
+const guessLang = () => /^zh/i.test(navigator.language) ? "zh" : /^ms/i.test(navigator.language) ? "bm" : "en";
+const autoNo = id => `SF-${today().replace(/-/g, "")}-${id.slice(0, 4).toUpperCase()}`;
+function blank() {
+  const s = today(), id = rid(), c = { id, salt: rid(), at: Date.now() };
+  [...FIELDS, ...IDS].forEach(f => c[f] = "");
+  return Object.assign(c, { no: autoNo(id), cur: "RM", startDate: s, months: 12, endDate: calcEnd(s, 12), payDay: "1", noticeDays: "30", refundDays: "14", cards: "1", terms: BUILTIN.map(id => ({ id, on: true, title: "", text: "" })), sigs: {}, reqs: {}, pays: {} });
+}
+// Every stored, restored or older contract passes through here
+function norm(x) {
+  if (!x || typeof x !== "object" || !HEX.test(x.id)) return null;
+  const c = blank(), old = !Array.isArray(x.terms), str = (v, n = 1500) => String(v ?? "").slice(0, n);
+  c.id = x.id; c.at = +x.at || 0; if (HEX.test(x.salt)) c.salt = x.salt; c.no = autoNo(x.id);
+  [...FIELDS, ...IDS].forEach(f => { if (f in x) c[f] = str(x[f]); else if (f !== "no") c[f] = ""; });
+  if (!["RM", "S$"].includes(c.cur)) c.cur = "RM";
+  if (old) c.terms = BUILTIN.map(id => ({ id, on: !!x.clauses?.[id], title: "", text: "" }));
+  else {
+    c.terms = x.terms.slice(0, 40).filter(t => t && (BUILTIN.includes(t.id) || (/^u[a-f0-9]{8}$/.test(t.id) && (t.title || t.text)))).map(t => ({ id: t.id, on: !!t.on, title: str(t.title, 80), text: str(t.text, 1000) }));
+    BUILTIN.forEach(id => { if (!c.terms.some(t => t.id === id)) c.terms.push({ id, on: false, title: "", text: "" }); });
+  }
+  const F2 = ["lotNo", "cur", "monthlyRent", "deposit", "startDate", "months", "endDate", "ownerName", "ownerPhone", "tenantName", "tenantPhone", "extraTerms"];
+  const oldFp = old && hash(JSON.stringify([...F2.map(f => String(x[f] ?? "")), ["c1", "c2", "c3"].map(k => !!x.clauses?.[k])]));
+  ROLES.forEach(r => {
+    const g = x.sigs?.[r], ink = cleanInk(g?.ink), q = x.reqs?.[r];
+    if (ink) c.sigs[r] = { ink, fp: old && g.fp === oldFp ? fp(c) : str(g.fp, 40), at: +g.at || 0, name: str(g.name, 80), remote: !!g.remote };
+    if (!old && q && HEX.test(q.rid)) c.reqs[r] = { rid: q.rid, fp: str(q.fp, 40), at: +q.at || 0, exp: +q.exp || 0 };
+  });
+  Object.entries(x.pays || {}).forEach(([k, p]) => { if (/^\d{1,3}$/.test(k) && p && isDate(str(p.date)) && +p.amt > 0) c.pays[k] = { date: str(p.date, 10), amt: String(+p.amt), how: str(p.how, 40) }; });
+  return c;
+}
+function load() {
+  const c = blank(), d = { lang: guessLang(), step: 1, id: c.id, contracts: { [c.id]: c }, agentName: "", email: "", webhook: "", linkDays: "7", pin: null, preset: null, queue: [], fails: 0, until: 0 };
+  try {
+    const x = JSON.parse(localStorage.getItem(KEY));
+    if (x && x.contracts && x.contracts[x.id]) {
+      const all = {}; Object.values(x.contracts).map(norm).forEach(k => k && (all[k.id] = k));
+      if (all[x.id]) return { ...d, ...x, contracts: all };
+    }
+  } catch {}
+  return d;
+}
+let S;
+const C = () => S.contracts[S.id];
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast(T().tFull); } }
+const isBlank = c => !["place", "addr", "lotNo", "monthlyRent", "deposit", "ownerName", "ownerPhone", "ownerId", "tenantName", "tenantPhone", "tenantId", "plate", "model", "bank", "acct", "extraTerms"].some(k => c[k]) && !Object.keys(c.sigs).length;
+
+/* ---------- vector ink ---------- */
+// ink = { h, s: [[x0, y0, dx, dy, ...]] } in a 1000-unit wide box
+function cleanInk(k) {
+  if (!k || !Array.isArray(k.s) || !k.s.length || k.s.length > 200) return null;
+  let n = 0;
+  for (const s of k.s) { if (!Array.isArray(s) || s.length < 2 || s.length % 2) return null; n += s.length; if (!s.every(v => Number.isInteger(v) && Math.abs(v) < 5000)) return null; }
+  return n > 8000 ? null : { h: Math.min(3000, Math.max(50, +k.h || 400)), s: k.s };
+}
+function points(s) { const out = [[s[0], s[1]]]; for (let i = 2; i < s.length; i += 2) { const q = out[out.length - 1]; out.push([q[0] + s[i], q[1] + s[i + 1]]); } return out; }
+function inkSvg(ink) {
+  if (!ink) return "";
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, d = "";
+  for (const s of ink.s) {
+    const p = points(s);
+    for (const [x, y] of p) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    d += `M${p[0]}`;
+    if (p.length === 1) d += "l.1 0";
+    for (let i = 1; i < p.length - 1; i++) d += `Q${p[i]} ${(p[i][0] + p[i + 1][0]) / 2},${(p[i][1] + p[i + 1][1]) / 2}`;
+    if (p.length > 1) d += `L${p[p.length - 1]}`;
+  }
+  const w = Math.max(x1 - x0, 60) + 24, h = Math.max(y1 - y0, 60) + 24;
+  return `<svg class="ink" viewBox="${x0 - 12} ${y0 - 12} ${w} ${h}" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="${Math.max(4, Math.max(w, h * 2.5) / 70)}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+S = load();
+const Pad = (() => {
+  const cv = $("#padCanvas"), cx = cv.getContext("2d");
+  let ink = null, cur = null, last, active = null;
+  const size = () => cv.getBoundingClientRect();
+  function view() { const r = size(), k = Math.min(r.width / 1000, r.height / ink.h); return { k, x: (r.width - 1000 * k) / 2, y: (r.height - ink.h * k) / 2 }; }
+  function draw() {
+    const r = size(); if (!r.width) return;
+    const dpr = Math.min(devicePixelRatio || 1, 3);
+    cv.width = r.width * dpr; cv.height = r.height * dpr;
+    if (!ink) return;
+    const v = view(); cx.setTransform(dpr * v.k, 0, 0, dpr * v.k, dpr * v.x, dpr * v.y);
+    cx.lineCap = cx.lineJoin = "round"; cx.strokeStyle = getComputedStyle(cv).color; cx.lineWidth = 2.6 / v.k;
+    for (const s of ink.s) {
+      const p = points(s); cx.beginPath(); cx.moveTo(...p[0]);
+      if (p.length === 1) cx.lineTo(p[0][0] + .1, p[0][1]);
+      for (let i = 1; i < p.length - 1; i++) cx.quadraticCurveTo(...p[i], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2);
+      if (p.length > 1) cx.lineTo(...p[p.length - 1]);
+      cx.stroke();
+    }
+  }
+  function pt(e) { const r = size(), v = view(); return [Math.round((e.clientX - r.left - v.x) / v.k), Math.round((e.clientY - r.top - v.y) / v.k)]; }
+  cv.addEventListener("pointerdown", e => {
+    if (active !== null || (e.pointerType === "mouse" && e.button)) return;
+    e.preventDefault(); active = e.pointerId; try { cv.setPointerCapture(active); } catch {}
+    const r = size(); if (!ink || !ink.s.length) ink = { h: Math.round(1000 * r.height / r.width), s: [] };
+    last = pt(e); cur = [...last]; ink.s.push(cur); draw(); sync();
+  });
+  cv.addEventListener("pointermove", e => {
+    if (e.pointerId !== active) return; e.preventDefault();
+    const evs = e.getCoalescedEvents?.() || []; let moved = false;
+    for (const q of evs.length ? evs : [e]) { const p = pt(q); if (Math.hypot(p[0] - last[0], p[1] - last[1]) < 5) continue; cur.push(p[0] - last[0], p[1] - last[1]); last = p; moved = true; }
+    if (moved) draw();
+  });
+  const end = e => { if (e.pointerId === active) active = null; };
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(n => cv.addEventListener(n, end));
+  const has = () => !!ink && ink.s.length > 0;
+  function sync() { $("#padDone").disabled = !has(); $("#padClear").disabled = !has(); }
+  new ResizeObserver(draw).observe(cv);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+  return { set(v) { ink = v ? structuredClone(v) : null; active = null; draw(); sync(); }, get: () => has() ? cleanInk(ink) : null, has };
+})();
+function openPad({ title, ink, preset, send, req, revoke, onDone, allowEmpty }) {
+  const d = $("#pad"); $("#padTitle").textContent = title;
+  $("#padPreset").hidden = !preset; $("#padPreset").onclick = () => Pad.set(S.preset);
+  $("#padLinks").hidden = !send; $("#padSend").onclick = send || null;
+  $("#padUntil").textContent = req ? (req.exp > Date.now() ? T().until(fmtDay(req.exp)) : T().stExpired) : ""; $("#padRevoke").hidden = !req; $("#padRevoke").onclick = revoke || null;
+  $("#padClear").onclick = () => { Pad.set(null); if (allowEmpty) $("#padDone").disabled = false; };
+  $("#padDone").onclick = () => { const k = Pad.get(); if (Pad.has() && !k) return Pad.set(null); d.close(); onDone(k); };
+  d.showModal(); Pad.set(ink);
+}
+
+/* ---------- render ---------- */
+function labels() {
+  const t = T();
+  document.documentElement.lang = { en: "en", zh: "zh-CN", bm: "ms" }[S.lang];
+  $$("[data-t]").forEach(e => e.textContent = t[e.dataset.t]);
+  $$(".tip").forEach(e => e.ariaLabel = t.tipLabel);
+  $$(".langs").forEach(e => { e.ariaLabel = t.language; e.innerHTML = [["en", "EN"], ["zh", "中文"], ["bm", "BM"]].map(([k, n]) => `<button data-lang="${k}" aria-pressed="${k === S.lang}">${n}</button>`).join(""); });
+  for (const [id, k] of [["#bRecords", "records"], ["#bLock", "lock"], ["#bSettings", "settings"], ["#mMinus", "less"], ["#mPlus", "more"]]) $(id).ariaLabel = t[k];
+  $("#padCanvas").ariaLabel = t.secSign; $("#pasteText").ariaLabel = t.pasteReply; $("#termText").ariaLabel = t.editTerm; $("#find").placeholder = $("#find").ariaLabel = t.search;
+}
+const sigState = (c, r) => { const s = c.sigs[r], q = c.reqs[r]; return s && s.fp === fp(c) ? "ok" : q ? (q.fp !== fp(c) ? "warn" : q.exp && q.exp < Date.now() ? "exp" : "wait") : s ? "warn" : ""; };
+const stText = k => T()[{ ok: "stSigned", warn: "stStale", wait: "stWait", exp: "stExpired", "": "stNone" }[k]];
+const signed = c => sigState(c, "owner") === "ok" && sigState(c, "tenant") === "ok";
+const status = c => { const d = today(); return !signed(c) ? "pending" : c.endDate < d ? "ended" : c.endDate <= addDays(d, 30) ? "ending" : "active"; };
+const svg = p => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const ICONS = {
+  car: ["#007aff", '<path d="M4 16v-3.500l2-5.500h12l2 5.500V16zM4 12.500h16M6.500 16v2.500M17.500 16v2.500"/>'], cal: ["#ff3b30", '<rect x="4" y="5.500" width="16" height="14.500" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/>'],
+  home: ["#34a853", '<path d="M4 11.500 12 5l8 6.500M6.500 10v9.500h11V10"/>'], user: ["#af52de", '<circle cx="12" cy="8.500" r="3.700"/><path d="M5 20c.6-4 3.400-6 7-6s6.400 2 7 6"/>'],
+  sliders: ["#8e8e93", '<path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2.500"/><circle cx="9" cy="16" r="2.500"/>'], doc: ["#f08c00", '<path d="M6.500 3.500h7L18 8v12.500H6.500zM9.500 12h5M9.500 16h5"/>'],
+  note: ["#c99700", '<path d="M5 6h14M5 11h14M5 16h8"/>'], pen: ["#5856d6", '<path d="m5 19 1-4L16 5l3 3L9 18z"/>']
+};
+$$("[data-i]").forEach(e => { const [c, p] = ICONS[e.dataset.i]; e.className = "ic"; e.style.background = c; e.innerHTML = svg(p); });
+const moreOpen = new Set();
+function render() {
+  const t = T(), c = C();
+  labels();
+  $("#linkDays").innerHTML = [3, 7, 14, 30].map(n => `<option value="${n}">${t.days(n)}</option>`).join("");
+  $$("[data-f]").forEach(e => { const v = String(c[e.dataset.f] ?? ""); if (e.value !== v) e.value = v; });
+  $$("[data-s]").forEach(e => { if (e !== document.activeElement || e.tagName === "SELECT") e.value = S[e.dataset.s]; });
+  $$("[data-cur]").forEach(e => e.textContent = c.cur);
+  $$("[data-more]").forEach(b => { const box = $("#" + b.dataset.more), full = [...box.querySelectorAll("[data-f]")].some(e => e.dataset.f !== "no" && c[e.dataset.f]), open = full || moreOpen.has(b.dataset.more); b.hidden = full; box.hidden = !open; b.classList.toggle("open", open); b.ariaExpanded = open; });
+  $$("[data-p]").forEach(e => e.hidden = +e.dataset.p !== S.step);
+  $$("[data-step]").forEach(e => { const n = +e.dataset.step; e.classList.toggle("on", n <= S.step); n === S.step ? e.setAttribute("aria-current", "step") : e.removeAttribute("aria-current"); });
+  $("#title").textContent = t["step" + S.step];
+  $("#bSample").hidden = S.step !== 1 || !isBlank(c);
+  $("#bPrev").hidden = S.step === 1;
+  $("#bNext").textContent = S.step === 3 ? t.newC : t.next; $("#bNext").classList.toggle("main", S.step !== 3);
+  $("#clauses").innerHTML = c.terms.map(x => { const [h, b] = termText(c, x); return `<div class="row term"><button data-term="${x.id}">${esc(h)}<small>${esc(b)}</small></button><input type="checkbox" role="switch" data-c="${x.id}" aria-label="${esc(h || b)}" ${x.on ? "checked" : ""}></div>`; }).join("") + `<button class="row act" data-a="addTerm"><span>${t.addTerm}</span></button>`;
+  const st = status(c), kv = (l, v) => `<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`;
+  $("#summary").innerHTML = `<div class="sum"><span class="pill">${t[st]}</span><h2>${esc(c.lotNo || t.untitled)}</h2><p>${esc(c.place || c.no)}</p><dl>${kv(t.monthlyRent, money(c, c.monthlyRent))}${kv(t.deposit, money(c, c.deposit))}${kv(t.startDate, fmtDate(c.startDate))}${kv(t.endDate, fmtDate(c.endDate))}${kv(t.owner, c.ownerName || "—")}${kv(t.tenant, c.tenantName || "—")}</dl></div>${signed(c) ? `<div class="doneMark">${svg('<circle cx="12" cy="12" r="10"/><path d="m7.500 12.500 3 3 6-6.500"/>')}<span>${t.complete}</span></div>` : ""}`;
+  $("#sigRows").innerHTML = `<div class="sigs2">${ROLES.map(r => { const k = sigState(c, r); return `<button class="sigcard" data-sig="${r}"><b>${t[r]}</b><span class="st ${k === "exp" ? "warn" : k}">${stText(k)}</span><span class="area ${k === "ok" ? "" : "none"}">${k === "ok" ? inkSvg(c.sigs[r].ink) : svg(ICONS.pen[1])}</span></button>`; }).join("")}</div>`;
+  $("#replyRows").hidden = !["owner", "tenant"].some(r => ["wait", "exp"].includes(sigState(c, r))); $("#rCheck").hidden = !relayOk(S.webhook);
+  $("#qCount").textContent = S.queue.length ? t.qText(S.queue.length) : "";
+  $("#rentCount").textContent = `${Object.keys(c.pays).length}/${c.months || 0}`;
+  $("#rStamp").hidden = c.cur !== "RM";
+  $("#pinOn").checked = !!S.pin; $("#rPin").hidden = !S.pin;
+  $("#presetThumb").innerHTML = inkSvg(S.preset);
+  drawName();
+}
+const drawName = () => $("#fileName").textContent = baseName(C(), "OWNER") + ".pdf";
+let filter = "all";
+function renderRecords() {
+  const t = T(), q = $("#find").value.trim().toLowerCase();
+  $("#filters").innerHTML = ["all", "pending", "active", "ending", "ended"].map(k => `<button data-filter="${k}" aria-pressed="${k === filter}">${t[k]}</button>`).join("");
+  const all = Object.values(S.contracts).filter(c => !isBlank(c) && (filter === "all" || status(c) === filter) && [c.lotNo, c.place, c.no, c.ownerName, c.tenantName, c.plate].join(" ").toLowerCase().includes(q)).sort((a, b) => b.at - a.at);
+  $("#recordList").innerHTML = all.length ? `<div class="list">${all.map(c => { const k = status(c); return `<div class="row rec"><button data-open="${c.id}">${esc(c.lotNo || t.untitled)}<small>${esc([c.ownerName, c.tenantName].filter(Boolean).join(" · "))}</small></button><span class="pill ${k}">${t[k]}</span><button class="dotsBtn" data-rec="${c.id}" aria-label="${t.more}">${svg('<circle cx="5.500" cy="12" r=".9"/><circle cx="12" cy="12" r=".9"/><circle cx="18.500" cy="12" r=".9"/>')}</button></div>`; }).join("")}</div>` : `<div class="empty">—</div>`;
+}
+function menu(items) {
+  const d = $("#menu"); $("#menuItems").innerHTML = items.map((x, i) => `<button data-n="${i}" class="${x.del ? "del" : ""}">${x.t}</button>`).join("");
+  $("#menuItems").onclick = e => { const b = e.target.closest("[data-n]"); if (b) { d.close(); items[b.dataset.n].fn(); } };
+  d.showModal();
+}
+function recordMenu(id) {
+  const t = T(), c = S.contracts[id], pick = () => { S.id = id; clearBad(); save(); render(); };
+  menu([
+    { t: t.open, fn: () => { pick(); $("#records").close(); goto(1); } },
+    { t: t.renew, fn: () => { $("#records").close(); renew(c); } },
+    { t: t.rentLog, fn: () => { pick(); openRent(); } },
+    { t: t.del, del: true, fn: async () => {
+      if (!await ask(t.qDel, t.del, true)) return;
+      delete S.contracts[id]; S.queue = S.queue.filter(q => q.id !== id);
+      if (S.id === id) { const n = blank(); S.contracts[n.id] = n; S.id = n.id; S.step = 1; }
+      save(); render(); renderRecords();
+    } }
+  ]);
+}
+function renew(c) {
+  const n = norm(structuredClone(c)), b = blank();
+  Object.assign(n, { id: b.id, salt: b.salt, no: b.no, at: Date.now(), sigs: {}, reqs: {}, pays: {} });
+  n.startDate = isDate(c.endDate) ? addDays(c.endDate, 1) : b.startDate; n.endDate = calcEnd(n.startDate, n.months);
+  S.contracts[n.id] = n; S.id = n.id; clearBad(); goto(1); toast(T().tRenewed);
+}
+function goto(n) {
+  const was = S.step; S.step = Math.min(3, Math.max(1, n)); save(); render(); scrollTo(0, 0);
+  if (was !== S.step) { const e = $(`[data-p="${S.step}"]`); e.classList.remove("fwd", "bwd"); void e.offsetWidth; e.classList.add(S.step > was ? "fwd" : "bwd"); }
+  if (S.step === 3) checkReplies(true);
+}
+function openTerm(id) {
+  const t = T(), c = C(), x = c.terms.find(k => k.id === id), bi = BUILTIN.includes(id), d = $("#term");
+  const [h, b] = x ? termText(c, x) : ["", ""];
+  $("#termTitle").value = h; $("#termText").value = b;
+  $("#termDel").parentNode.hidden = !x || (bi && !x.title && !x.text); $("#termDel span").textContent = bi ? t.restoreTerm : t.del;
+  const done = () => { c.at = Date.now(); d.close(); save(); render(); };
+  $("#termDel").onclick = () => { if (bi) x.title = x.text = ""; else c.terms = c.terms.filter(k => k !== x); done(); };
+  $("#termOk").onclick = () => {
+    const a = $("#termTitle").value.trim(), z = $("#termText").value.trim();
+    if (!a && !z) return $("#termText").focus();
+    if (!x) c.terms.push({ id: "u" + rid().slice(0, 8), on: true, title: a, text: z });
+    else if (a !== h || z !== b) { x.title = a; x.text = z; }
+    done();
+  };
+  d.showModal();
+}
+function problems(c) {
+  const bad = ["lotNo", "ownerName", "tenantName"].filter(k => !String(c[k]).trim());
+  if (!(Number(c.monthlyRent) > 0)) bad.push("monthlyRent");
+  if (c.deposit !== "" && !(Number(c.deposit) >= 0)) bad.push("deposit");
+  if (!isDate(c.startDate)) bad.push("startDate");
+  if (!(Number.isInteger(+c.months) && +c.months >= 1 && +c.months <= 120)) bad.push("months");
+  if (!isDate(c.endDate) || c.endDate < c.startDate) bad.push("endDate");
+  const whole = (f, lo, hi) => { if (c[f] !== "" && !(Number.isInteger(+c[f]) && +c[f] >= lo && +c[f] <= hi)) bad.push(f); };
+  whole("payDay", 1, 28); whole("noticeDays", 0, 365); whole("refundDays", 0, 365); whole("cards", 0, 99);
+  ["lateFee", "cardFee"].forEach(f => { if (c[f] !== "" && !(Number(c[f]) >= 0)) bad.push(f); });
+  return bad;
+}
+const stepOf = f => +$(`[data-f="${f}"]`).closest("[data-p]").dataset.p;
+function ready(step) {
+  const bad = problems(C()).filter(f => !step || stepOf(f) <= step);
+  $$("[data-f]").forEach(e => { if (e.dataset.f !== "cur") e.closest(".row")?.classList.toggle("bad", bad.includes(e.dataset.f)); });
+  if (!bad.length) return true;
+  const first = FIELDS.filter(f => bad.includes(f)).sort((a, b) => stepOf(a) - stepOf(b))[0];
+  $$("dialog[open]").forEach(d => d.close());
+  if (S.step !== stepOf(first)) goto(stepOf(first));
+  toast(T().tMissing);
+  $(`[data-f="${first}"]`)?.focus();
+  return false;
+}
+function newContract() {
+  if (!isBlank(C())) { const p = C(), c = blank(); ["cur", "payDay", "noticeDays", "refundDays", "lateFee", "cardFee"].forEach(f => c[f] = p[f]); c.terms = structuredClone(p.terms); S.contracts[c.id] = c; S.id = c.id; }
+  moreOpen.clear();
+  clearBad(); goto(1);
+}
+const clearBad = () => $$(".bad").forEach(e => e.classList.remove("bad"));
+
+/* ---------- signing ---------- */
+function signRow(r) {
+  if (!ready()) return;
+  const c = C(), t = T(), s = c.sigs[r];
+  openPad({
+    title: t["sig" + r[0].toUpperCase() + r.slice(1)], ink: sigState(c, r) === "ok" ? s.ink : null, allowEmpty: !!s,
+    preset: r === "agent" && S.preset, send: r !== "agent" && (() => sendLink(r)), req: c.reqs[r], revoke: () => revokeLink(r),
+    onDone: ink => { if (ink) { c.sigs[r] = { ink, fp: fp(c), at: Date.now() }; delete c.reqs[r]; } else delete c.sigs[r]; save(); render(); if (ink) toast(t.tSaved); }
+  });
+}
+function sendLink(r) {
+  if (!ready()) return;
+  const c = C(), t = T(), exp = Date.now() + (+S.linkDays || 7) * 864e5, q = { v: 3, cid: c.id, rid: rid(), role: r, lang: S.lang, exp, idh: idh(c), ownerId: mask(c.ownerId), tenantId: mask(c.tenantId), terms: onTerms(c).map(x => x.title || x.text ? { id: x.id, title: x.title, text: x.text } : { id: x.id }) };
+  FIELDS.forEach(f => q[f] = c[f]);
+  if (relayOk(S.webhook)) q.hook = S.webhook;
+  const prev = c.reqs[r]; if (prev) tellRevoked(prev.rid);
+  c.reqs[r] = { rid: q.rid, fp: fp(c), at: Date.now(), exp };
+  c.at = Date.now(); save(); render(); $("#pad").close();
+  const phone = c[r + "Phone"];
+  openShare(`${t.sendLink} · ${t[r]}`, t.msgSign(c.lotNo), `${pageUrl()}#sign=${enc(q)}`, phone, t.until(fmtDay(exp)));
+}
+// The local request is what decides; telling the script only lets the signer see it sooner
+const tellRevoked = id => { if (relayOk(S.webhook)) getJson(S.webhook, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ kind: "revoke", rid: id }) }).catch(() => {}); };
+function revokeLink(r) { const c = C(), q = c.reqs[r]; if (!q) return; tellRevoked(q.rid); delete c.reqs[r]; $("#pad").close(); save(); render(); toast(T().tRevoked); }
+function openShare(title, msg, url, phone, note = "") {
+  const t = T(), d = $("#share"); $("#shareTitle").textContent = title;
+  $("#shNative").hidden = !navigator.share;
+  $("#shNative").onclick = () => navigator.share({ text: msg, url }).catch(() => {});
+  $("#shWa").onclick = () => open(`https://wa.me/${String(phone || "").startsWith("+") ? phone.replace(/\D/g, "") : ""}?text=${encodeURIComponent(msg + "\n" + url)}`, "_blank", "noopener");
+  $("#shCopy").onclick = () => copyText(url);
+  $("#shNote").textContent = location.protocol === "https:" ? note : t.qLocal;
+  if (!d.open) d.showModal();
+}
+function applyReply(o) { // returns "" on success, else an i18n key
+  const ink = cleanInk(o?.ink);
+  if (!o || o.v !== 3 || !["owner", "tenant"].includes(o.role) || !ink) return "tBadReply";
+  const c = Object.hasOwn(S.contracts, o.cid) ? S.contracts[o.cid] : null, q = c?.reqs[o.role];
+  if (!c || !q || q.rid !== o.rid) return "tOtherReply";
+  if (o.fp !== q.fp || o.fp !== fp(c)) return "tStaleReply";
+  const at = Math.min(Date.now(), +o.at || Date.now());
+  if (q.exp && at > q.exp) return "tExpired";
+  c.sigs[o.role] = { ink, fp: o.fp, at, name: String(o.name ?? "").slice(0, 80), remote: true };
+  delete c.reqs[o.role]; S.id = c.id; S.step = 3; save(); render();
+  toast(T().tReplyIn(T()[o.role]));
+  return "";
+}
+function importReply(text) {
+  let o = null; try { o = dec((text.match(/#return=([\w-]+)/) || text.trim().match(/^([\w-]+)$/))[1]); } catch {}
+  const err = applyReply(o); if (err) toast(T()[err]);
+  return !err;
+}
+async function getJson(url, opt) {
+  const r = await fetch(url, { ...opt, signal: AbortSignal.timeout(20000) }); return r.json();
+}
+let checking = false;
+async function checkReplies(quiet) {
+  const c = C(); if (checking || !relayOk(S.webhook)) return;
+  checking = true; let got = false;
+  try {
+    for (const r of ["owner", "tenant"]) {
+      const q = c.reqs[r]; if (!q) continue;
+      try {
+        const j = await getJson(`${S.webhook}${S.webhook.includes("?") ? "&" : "?"}rid=${q.rid}`);
+        if (j.reply && C() === c) { const e = applyReply(j.reply); if (!e) got = true; else if (!quiet) { toast(T()[e]); got = true; } }
+      } catch {}
+    }
+  } finally { checking = false; }
+  if (!got && !quiet) toast(T().tNoReply);
+}
+setInterval(() => { if (!signMode && S.step === 3 && !document.hidden && !$("dialog[open]")) checkReplies(true); }, 15000);
+
+/* ---------- remote signer ---------- */
+let signMode = false;
+function startSigner() {
+  signMode = true; $("#signer").hidden = false;
+  let q = null, ink = null, agreed = false, done = null, reply = "", name = "", bad = "badLink";
+  try {
+    const x = dec(location.hash.slice(6));
+    if (x.v === 3 && ["owner", "tenant"].includes(x.role) && HEX.test(x.rid) && HEX.test(x.cid) && Array.isArray(x.terms)) {
+      q = { cid: x.cid, rid: x.rid, role: x.role, exp: +x.exp || 0, idh: String(x.idh || "-").slice(0, 40), hook: relayOk(String(x.hook || "")) ? x.hook : "" };
+      IDS.forEach(f => q[f] = String(x[f] ?? "").slice(0, 8));
+      q.terms = x.terms.slice(0, 40).filter(k => k && (BUILTIN.includes(k.id) || k.title || k.text)).map(k => ({ id: String(k.id).slice(0, 9), on: true, title: String(k.title || "").slice(0, 80), text: String(k.text || "").slice(0, 1000) }));
+      FIELDS.forEach(f => q[f] = String(x[f] ?? "").slice(0, 1500));
+      if (I18N[x.lang]) S.lang = x.lang;
+      if (problems(q).length) q = null;
+      else if (q.exp < Date.now()) { q = null; bad = "expired"; }
+    }
+  } catch {}
+  function paint() {
+    labels(); const t = T(), b = $("#signBody"); $("#signFoot").hidden = !q || !!done;
+    if (!q) return b.innerHTML = `<div class="hero"><h1>${t.app}</h1><p>${t[bad]}</p></div>`;
+    if (done) {
+      b.innerHTML = `<div class="hero"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7.500 12.500 3 3 6-6.500"/></svg><h1>${t.thanks}</h1><p>${done === "sent" ? t.sentOk : t.sendBack}</p></div>${done === "sent" ? "" : `<div class="stack"><button class="btn main" id="sReply">${t.sendReply}</button></div>`}`;
+      const s = $("#sReply"); if (s) s.onclick = () => openShare(t.sendReply, t.msgReply(q.lotNo), reply);
+      return;
+    }
+    const row = (l, v) => v === "" ? "" : `<div class="row"><span>${l}</span><span class="val">${esc(v)}</span></div>`;
+    b.innerHTML = `<h1>${t.contract}</h1>
+      <div class="cap"><h2>${t.secLot}</h2></div><div class="list">${row(t.lotNo, q.lotNo)}${row(t.place, q.place)}${row(t.addr, q.addr)}${row(t.no, q.no)}</div>
+      <div class="cap"><h2>${t.secRent}</h2></div><div class="list">${row(t.monthlyRent, money(q, q.monthlyRent))}${row(t.deposit, money(q, q.deposit))}${row(t.startDate, fmtDate(q.startDate))}${row(t.endDate, fmtDate(q.endDate))}</div>
+      <div class="cap"><h2>${t.owner}</h2></div><div class="list">${row(t.name, q.ownerName)}${row(t.phone, q.ownerPhone)}${row(t.idNo, q.ownerId)}${row(t.bank, q.bank)}${row(t.acct, q.acct)}</div>
+      <div class="cap"><h2>${t.tenant}</h2></div><div class="list">${row(t.name, q.tenantName)}${row(t.phone, q.tenantPhone)}${row(t.idNo, q.tenantId)}${row(t.plate, q.plate)}${row(t.model, q.model)}</div>
+      <div class="cap"><h2>${t.secTerms}</h2></div><div class="list">${q.terms.map(x => { const [h, p] = termText(q, x); return `<div class="row term"><span>${esc(h)}<small style="white-space:pre-wrap">${esc(p)}</small></span></div>`; }).join("")}${q.extraTerms ? `<div class="row term"><span>${t.extraTerms}<small style="white-space:pre-wrap">${esc(q.extraTerms)}</small></span></div>` : ""}</div>
+      <div class="cap"><h2>${t.signHere}</h2></div><div class="list"><button class="row nav" id="sSign"><span>${t[q.role]}</span>${ink ? `<span class="thumb">${inkSvg(ink)}</span>` : `<span class="val">${t.tapSign}</span>`}</button>
+      <label class="row"><span>${t.name}</span><input id="sName" maxlength="80" autocomplete="name" placeholder="${t.typeName}" value="${esc(name)}"></label>
+      <label class="row"><span>${t.agree}</span><input type="checkbox" role="switch" id="sAgree" ${agreed ? "checked" : ""}></label></div>`;
+    $("#sSign").onclick = () => openPad({ title: t.signHere, ink, allowEmpty: !!ink, onDone: k => { ink = k; paint(); } });
+    const gate = () => $("#bSubmit").disabled = !(ink && agreed && name.trim());
+    $("#sAgree").onchange = e => { agreed = e.target.checked; gate(); };
+    $("#sName").oninput = e => { name = e.target.value; gate(); };
+    gate();
+  }
+  $("#bSubmit").onclick = async () => {
+    if (!ink || !agreed || !name.trim()) return;
+    if (q.exp < Date.now()) { q = null; bad = "expired"; return paint(); }
+    const o = { kind: "sign", v: 3, name: name.trim(), cid: q.cid, rid: q.rid, role: q.role, fp: fp(q), at: Date.now(), ink };
+    reply = `${pageUrl()}#return=${enc(o)}`;
+    let sent = false;
+    if (q.hook) {
+      $("#bSubmit").disabled = true; $("#bSubmit").textContent = T().sending;
+      // text/plain keeps this a simple request, which Apps Script can answer across origins
+      try { const j = await getJson(q.hook, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(o) }); sent = j.ok === true; if (j.revoked) { q = null; bad = "revoked"; return paint(); } } catch {}
+    }
+    done = sent ? "sent" : "manual"; paint(); scrollTo(0, 0);
+  };
+  startSigner.paint = paint; paint();
+  if (q?.hook) getJson(`${q.hook}${q.hook.includes("?") ? "&" : "?"}rid=${q.rid}`).then(j => { if (j.revoked && !done) { q = null; bad = "revoked"; $$("dialog[open]").forEach(d => d.close()); paint(); } }).catch(() => {});
+}
+
+/* ---------- PDF ---------- */
+function paginate(blocks, foot) {
+  const host = $("#paper"); host.innerHTML = ""; let body;
+  const page = () => { const p = document.createElement("div"); p.className = "pg"; p.innerHTML = `<div class="body"></div><div class="pf"><span>${esc(foot)}</span><span></span></div>`; host.append(p); body = p.firstChild; };
+  page();
+  for (const h of blocks) {
+    const w = document.createElement("template"); w.innerHTML = h; const el = w.content.firstElementChild; body.append(el);
+    if (body.scrollHeight > body.clientHeight + 1 && body.children.length > 1) {
+      el.remove(); const last = body.lastElementChild, head = last.tagName === "H2" && body.children.length > 1 ? last : null;
+      if (head) head.remove(); page(); if (head) body.append(head); body.append(el);
+    }
+  }
+  const all = [...host.children]; all.forEach((p, i) => p.querySelector(".pf span:last-child").textContent = `${i + 1} / ${all.length}`);
+}
+const kvRows = list => { const a = list.filter(x => x[1] !== "" && x[1] != null).map(([l, v]) => `<div><span>${l}</span><b>${esc(v)}</b></div>`), out = []; for (let i = 0; i < a.length; i += 2) out.push(`<div class="kv">${a[i]}${a[i + 1] || ""}</div>`); return out; };
+const lines = s => s.split("\n").map(x => `<div class="ln">${esc(x) || "&nbsp;"}</div>`);
+function contractBlocks(role) {
+  const t = T(), c = C(), names = { owner: c.ownerName, tenant: c.tenantName, agent: S.agentName }, tl = onTerms(c);
+  return [`<h1>${t.contract}</h1>`, `<div class="copy">${t["copy" + role]} · ${esc(c.no)}</div>`,
+    `<h2>${t.secLot}</h2>`, ...kvRows([[t.lotNo, c.lotNo], [t.place, c.place]]), ...(c.addr ? [`<div class="kv" style="grid-template-columns:1fr"><div><span>${t.addr}</span><b>${esc(c.addr)}</b></div></div>`] : []),
+    `<h2>${t.secRent}</h2>`, ...kvRows([[t.startDate, fmtDate(c.startDate)], [t.endDate, fmtDate(c.endDate)], [t.monthlyRent, money(c, c.monthlyRent)], [t.deposit, money(c, c.deposit)], [t.months, c.months]]),
+    `<h2>${t.owner}</h2>`, ...kvRows([[t.name, c.ownerName], [t.phone, c.ownerPhone], [t.idNo, c.ownerId], [t.bank, c.bank], [t.acct, c.acct]]),
+    `<h2>${t.tenant}</h2>`, ...kvRows([[t.name, c.tenantName], [t.phone, c.tenantPhone], [t.idNo, c.tenantId], [t.plate, c.plate], [t.model, c.model]]),
+    ...(tl.length ? [`<h2>${t.secTerms}</h2>`] : []), ...tl.map((x, i) => { const [h, b] = termText(c, x); return `<div><b>${i + 1}. ${esc(h)}</b><div style="white-space:pre-wrap">${esc(b)}</div></div>`; }),
+    ...(c.extraTerms.trim() ? [`<h2>${t.extraTerms}</h2>`, ...lines(c.extraTerms.trim())] : []),
+    `<div class="sg">${ROLES.map(r => { const s = sigState(c, r) === "ok" ? c.sigs[r] : null; return `<div><div class="box">${s ? inkSvg(s.ink) : ""}</div><b>${t[r]}</b><small>${esc(s?.name || names[r])}&nbsp;</small><small>${s ? `${t.signed} ${fmtDay(s.at)}` : ""}</small></div>`; }).join("")}</div>`];
+}
+function preview(blocks, name, foot) {
+  if (inApp || typeof window.print !== "function") return ask(T().openBrowser, T().ok, false, true);
+  paginate(blocks, foot); document.documentElement.classList.toggle("ios", isIos);
+  if (isIos) paginate(blocks, foot);
+  const t = T(), g = isIos ? t.gIos : isAndroid ? t.gAnd : [];
+  $("#pvGuide").hidden = !g.length; $("#pvGuide").innerHTML = g.map((x, i) => `<div class="row"><span>${i + 1}</span><span>${x}</span></div>`).join("");
+  $("#pvGo").onclick = () => { $("#preview").close(); doPrint(name); };
+  if (!$("#preview").open) $("#preview").showModal(); $("#preview").scrollTop = 0;
+  const box = $("#pvPages"); box.innerHTML = "";
+  for (const p of $("#paper").children) {
+    const w = document.createElement("div"); w.className = "pvw"; w.append(p.cloneNode(true)); box.append(w);
+    const k = box.clientWidth / w.firstChild.offsetWidth; w.style.width = box.clientWidth + "px"; w.style.height = w.firstChild.offsetHeight * k + "px"; w.firstChild.style.transform = `scale(${k})`;
+  }
+}
+const isIos = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isAndroid = /Android/.test(navigator.userAgent);
+const inApp = /MicroMessenger|FBAN|FBAV|Instagram|Line\/|; wv\)/.test(navigator.userAgent);
+function exportPdf(role) { if (ready()) preview(contractBlocks(role), baseName(C(), role), C().no); }
+function doPrint(name) {
+  const old = "签契 · SignFlow"; document.title = name; // the title becomes the PDF file name
+  const restore = () => { document.title = old; removeEventListener("pointerdown", restore); };
+  window.print();
+  // iOS returns from print() at once and reads the title later, so restore on the next touch
+  setTimeout(() => addEventListener("pointerdown", restore), 1000);
+}
+
+/* ---------- rent records ---------- */
+function periods(c) {
+  const n = Math.min(120, Math.max(0, parseInt(c.months, 10) || 0)), out = [];
+  if (isDate(c.startDate)) for (let i = 0; i < n; i++) {
+    const a = addMonths(c.startDate, i), z = i === n - 1 && isDate(c.endDate) ? c.endDate : addDays(addMonths(c.startDate, i + 1), -1);
+    out.push({ i, a, z, due: i && c.payDay ? a.slice(0, 8) + p2(+c.payDay) : a });
+  }
+  return out;
+}
+function openRent() { if (!ready()) return; renderRent(); $("#rent").showModal(); }
+function renderRent() {
+  const t = T(), c = C(), d = today();
+  $("#rentList").innerHTML = `<div class="list">${periods(c).map(p => { const x = c.pays[p.i], late = !x && p.due < d; return `<button class="row sub nav" data-pay="${p.i}"><span>${fmtDate(p.a)} – ${fmtDate(p.z)}<small>${x ? `${t.paid} ${fmtDate(x.date)}` : `${t.due} ${fmtDate(p.due)}`}</small></span><span class="val ${x ? "ok" : late ? "warn" : ""}">${x ? money(c, x.amt) : late ? t.overdue : t.unpaid}</span></button>`; }).join("")}</div>`;
+}
+function payRow(i) {
+  const t = T(), c = C(), x = c.pays[i];
+  if (x) return menu([{ t: t.receipt, fn: () => receipt(i) }, { t: t.undoPay, del: true, fn: () => { delete c.pays[i]; save(); render(); renderRent(); } }]);
+  $("#payDate").value = today(); $("#payAmt").value = c.monthlyRent; $("#payHow").value = "";
+  $("#payOk").onclick = () => {
+    const date = $("#payDate").value, amt = $("#payAmt").value;
+    if (!isDate(date) || !(+amt > 0)) return toast(t.tAmount);
+    c.pays[i] = { date, amt: String(+amt), how: $("#payHow").value.trim() }; save(); render(); renderRent(); $("#pay").close();
+  };
+  $("#pay").showModal();
+}
+function receipt(i) {
+  const t = T(), c = C(), x = c.pays[i], p = periods(c)[i], n = p2(+i + 1), rno = `${c.no || "SF"}-R${n}`;
+  $("#rent").close();
+  preview([`<h1>${t.receiptT}</h1>`, `<div class="copy">${esc(rno)}</div>`, `<div class="big">${esc(money(c, x.amt))}</div>`,
+    `<h2>${t.paid}</h2>`, ...kvRows([[t.payDate, fmtDate(x.date)], [t.method, x.how], [t.from, c.tenantName], [t.to, c.ownerName], [t.lotNo, c.lotNo], [t.place, c.place], [t.plate, c.plate], [t.no, c.no]]),
+    ...kvRows(p ? [[t.period, `${fmtDate(p.a)} – ${fmtDate(p.z)}`]] : []).map(h => h.replace('class="kv"', 'class="kv" style="grid-template-columns:1fr"'))], baseName(c, `RECEIPT-${n}`), rno);
+}
+
+/* ---------- whole-device backup ---------- */
+function download(text, type, name) {
+  const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], { type }));
+  a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 30000);
+}
+function exportAll() {
+  const list = Object.values(S.contracts).filter(c => !isBlank(c));
+  download(JSON.stringify({ app: "signflow", v: 3, contracts: list, agentName: S.agentName, email: S.email, webhook: S.webhook, preset: S.preset }), "application/json", baseName({ lotNo: "ALL", ownerName: "ALL", tenantName: "ALL" }, "BACKUP") + ".json");
+  toast(T().tExported);
+}
+async function importAll(file) {
+  let list = [], x = null;
+  try { if (file.size > 3e7) throw 0; x = JSON.parse(await file.text()); if (x.app !== "signflow") throw 0; list = x.contracts.map(norm).filter(Boolean); } catch { return toast(T().tBadFile); }
+  if (!await ask(T().qRestore(list.length), T().restore)) return;
+  let n = 0; list.forEach(c => { const have = S.contracts[c.id]; if (!have || have.at < c.at) { S.contracts[c.id] = c; n++; } });
+  const str = v => String(v ?? "").slice(0, 300);
+  S.agentName ||= str(x.agentName); S.email ||= str(x.email); if (!S.webhook && relayOk(str(x.webhook))) S.webhook = str(x.webhook); S.preset ||= cleanInk(x.preset);
+  save(); render(); toast(T().tRestored(n));
+}
+
+/* ---------- reminder + backup ---------- */
+function ics() {
+  if (!ready()) return;
+  const c = C(), t = T(), e = v => String(v).replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n"), d = s => s.replace(/-/g, "");
+  const stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, ""), sum = e(t.icsSum(c.lotNo));
+  const alarm = n => ["BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${sum}`, `TRIGGER:-P${n}D`, "END:VALARM"];
+  const fold = l => { const out = []; let cur = "", n = 0; for (const ch of l) { const b = new TextEncoder().encode(ch).length; if (n + b > 73) { out.push(cur); cur = " "; n = 1; } cur += ch; n += b; } out.push(cur); return out.join("\r\n"); };
+  const body = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SignFlow//CarPark//EN", "BEGIN:VEVENT", `UID:${c.id}@signflow`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d(c.endDate)}`, `DTEND;VALUE=DATE:${d(addDays(c.endDate, 1))}`, `SUMMARY:${sum}`, `DESCRIPTION:${e([c.ownerName, c.tenantName].join(" / "))}`, ...alarm(30), ...alarm(7), "END:VEVENT", "END:VCALENDAR", ""].map(fold).join("\r\n");
+  download(body, "text/calendar;charset=utf-8", baseName(c, "EXPIRY") + ".ics"); toast(t.tIcs);
+}
+function backup() {
+  if (!ready()) return;
+  const c = C(), o = { kind: "backup", id: c.id, qid: rid(), fileName: baseName(c, "BACKUP"), agentName: S.agentName, email: S.email, createdAt: new Date().toISOString() };
+  FIELDS.forEach(f => o[f] = c[f]);
+  S.queue = [...S.queue.filter(q => q.id !== c.id), o]; save(); render(); flush(false);
+}
+let flushing = false;
+async function flush(quiet) {
+  if (flushing) return;
+  flushing = true; let ok = S.queue.length > 0 && /^https:\/\//.test(S.webhook) || relayOk(S.webhook);
+  if (ok) for (const o of [...S.queue]) {
+    try {
+      const j = await getJson(S.webhook, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(o) });
+      if (j.ok !== true) throw 0;
+      S.queue = S.queue.filter(q => q.qid !== o.qid); save();
+    } catch { ok = false; break; }
+  }
+  flushing = false; render(); if (!quiet) toast(ok ? T().tSynced : T().tQueued);
+}
+
+/* ---------- passcode ---------- */
+const Lock = (() => {
+  const d = $("#lock"); let mode = "", buf = "", first = "", cb = null, allow = false;
+  function paint() {
+    const t = T(), set = mode !== "unlock";
+    $("#lockTitle").textContent = { unlock: t.lockTitle, set: t.pinNew, again: t.pinAgain }[mode];
+    $$(".dots i").forEach((e, i) => e.classList.toggle("on", i < buf.length));
+    $("#keys").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join("") + `<button class="plain" data-k="x">${set ? t.cancel : t.forgot}</button><button data-k="0">0</button><button class="plain" data-k="b" aria-label="${t.backspace}"><svg class="i" viewBox="0 0 24 24"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7zM12 9.500l5 5M17 9.500l-5 5"/></svg></button>`;
+  }
+  function open(m, done) { mode = m; buf = first = ""; cb = done; allow = false; paint(); if (!d.open) d.showModal(); }
+  function close() { allow = true; if (d.open) d.close(); mode = ""; buf = ""; }
+  const no = m => { toast(m); buf = ""; const e = $(".dots"); e.classList.remove("no"); void e.offsetWidth; e.classList.add("no"); paint(); };
+  const digest = (pin, salt) => { let h = pin; for (let i = 0; i < 2000; i++) h = hash(salt + h, i); return h; };
+  function full() {
+    if (mode === "unlock") {
+      const left = Math.ceil((S.until - Date.now()) / 1000);
+      if (left > 0) return no(T().tWait(left));
+      if (digest(buf, S.pin.salt) === S.pin.h) { S.fails = 0; save(); close(); const f = cb; cb = null; f?.(); return; }
+      if (++S.fails >= 5) { S.until = Date.now() + 30000; S.fails = 0; }
+      save(); return no(T().tPinWrong);
+    }
+    if (mode === "set") { first = buf; buf = ""; mode = "again"; return paint(); }
+    if (buf !== first) { mode = "set"; return no(T().tPinDiff); }
+    const salt = rid(); S.pin = { salt, h: digest(buf, salt) }; save(); close(); render(); toast(T().tPin);
+  }
+  async function key(k) {
+    if (k === "b") { buf = buf.slice(0, -1); return paint(); }
+    if (k === "x") {
+      if (mode !== "unlock") { close(); return render(); }
+      if (await ask(T().qErase, T().erase, true)) { const lang = S.lang; localStorage.removeItem(KEY); S = load(); S.lang = lang; save(); close(); history.replaceState(null, "", pageUrl()); $$("dialog[open]").forEach(x => x.close()); clearBad(); render(); }
+      return;
+    }
+    if (buf.length >= 4) return;
+    buf += k; paint(); if (buf.length === 4) { const m = mode; setTimeout(() => { if (d.open && mode === m && buf.length === 4) full(); }, 120); }
+  }
+  $("#keys").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) key(b.dataset.k); });
+  d.addEventListener("keydown", e => { if (/^\d$/.test(e.key)) key(e.key); else if (e.key === "Backspace") key("b"); });
+  d.addEventListener("cancel", e => { e.preventDefault(); if (mode !== "unlock") { close(); render(); } });
+  d.addEventListener("close", () => { if (!allow && mode === "unlock") d.showModal(); });
+  return { open, locked: () => d.open && mode === "unlock", lock(done) { if (!S.pin) return done?.(); if (d.open && mode === "unlock") return; if (d.open) close(); $$("dialog[open]").forEach(x => ["pad", "term", "pay", "paste"].includes(x.id) || x.close()); open("unlock", done); } };
+})();
+
+/* ---------- events ---------- */
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return; const D = b.dataset, t = T();
+  if (D.lang) { S.lang = D.lang; if (signMode) return startSigner.paint(); save(); render(); if ($("#records").open) renderRecords(); return; }
+  if ("close" in D) return b.closest("dialog").close();
+  if (D.tip) {
+    const p = $("#bubble"); p.textContent = t.tips[D.tip];
+    (b.closest("dialog") || document.body).append(p); p.showPopover();
+    const r = b.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
+    p.style.left = Math.max(16, Math.min(innerWidth - w - 16, r.left + r.width / 2 - w / 2)) + "px";
+    p.style.top = (r.bottom + h + 12 > innerHeight ? r.top - h - 4 : r.bottom) + "px"; return;
+  }
+  if (D.step) return goto(+D.step);
+  if (D.m) { const c = C(); c.months = Math.min(120, Math.max(1, (parseInt(c.months, 10) || 12) + +D.m)); c.endDate = calcEnd(c.startDate, c.months); c.at = Date.now(); save(); return render(); }
+  if (D.sig) return signRow(D.sig);
+  if (D.pdf) return exportPdf(D.pdf);
+  if (D.open) { S.id = D.open; $("#records").close(); clearBad(); moreOpen.clear(); return goto(signed(C()) ? 3 : 1); }
+  if (D.rec) return recordMenu(D.rec);
+  if (D.filter) { filter = D.filter; return renderRecords(); }
+  if (D.term) return openTerm(D.term);
+  if (D.pay) return payRow(D.pay);
+  if (D.more) { moreOpen.has(D.more) ? moreOpen.delete(D.more) : moreOpen.add(D.more); return render(); }
+  switch (D.a) {
+    case "records": $("#find").value = ""; filter = "all"; renderRecords(); return $("#records").showModal();
+    case "new": $("#records").close(); return newContract();
+    case "settings": return $("#settings").showModal();
+    case "lock": return S.pin ? Lock.lock() : Lock.open("set");
+    case "changePin": return Lock.open("set");
+    case "preset": return openPad({ title: t.setPreset, ink: S.preset, allowEmpty: !!S.preset, onDone: k => { S.preset = k; save(); render(); } });
+    case "script": return copyText(APPS_SCRIPT);
+    case "check": return checkReplies(false);
+    case "paste": $("#pasteText").value = ""; return $("#paste").showModal();
+    case "ics": return ics();
+    case "sync": return backup();
+    case "rent": return openRent();
+    case "addTerm": return openTerm(null);
+    case "exportAll": return exportAll();
+    case "importAll": $("#restoreFile").value = ""; return $("#restoreFile").click();
+    case "stamp": if (await ask(t.stampText, t.openLhdn)) open("https://www.hasil.gov.my/en/stamp-duty/", "_blank", "noopener"); return;
+  }
+  if (b.id === "bPrev") goto(S.step - 1);
+  else if (b.id === "bNext") { if (S.step === 3) newContract(); else if (ready(S.step)) goto(S.step + 1); }
+  else if (b.id === "pasteOk") { if (importReply($("#pasteText").value)) $("#paste").close(); }
+  else if (b.id === "bSample") {
+    const s = today();
+    Object.assign(C(), { lotNo: "B1-042", cur: "RM", monthlyRent: "180", deposit: "360", startDate: s, months: 12, endDate: calcEnd(s, 12), ownerName: "Tan Wei Ming", ownerPhone: "+60123456789", tenantName: "Lim Jia Hao", tenantPhone: "+6591234567", place: "Sunrise Residence", plate: "ABC 1234", extraTerms: t.sampleNote });
+    clearBad(); save(); render(); toast(t.tSample);
+  }
+});
+document.addEventListener("input", e => {
+  const { f, s, c } = e.target.dataset, k = C();
+  if (f) {
+    k[f] = e.target.value; k.at = Date.now(); e.target.closest(".row")?.classList.remove("bad");
+    if (f === "cur") $$("[data-cur]").forEach(x => x.textContent = k.cur);
+    if (f === "startDate" || f === "months") { k.endDate = calcEnd(k.startDate, k.months); $('[data-f="endDate"]').value = k.endDate; }
+    $("#bSample").hidden = S.step !== 1 || !isBlank(k); save(); drawName();
+  } else if (s) { S[s] = e.target.value.trim(); save(); }
+  else if (c) { k.terms.find(x => x.id === c).on = e.target.checked; k.at = Date.now(); save(); }
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "pinOn") { if (e.target.checked) Lock.open("set"); else { S.pin = null; save(); render(); toast(T().tPinOff); } }
+  else if (e.target.id === "restoreFile") { if (e.target.files[0]) importAll(e.target.files[0]); }
+  else if (e.target.closest("[data-p='2']") && e.target.dataset.f) render();
+  else if (e.target.dataset.s === "webhook") { if (S.webhook && !relayOk(S.webhook) && !/^https:\/\//.test(S.webhook)) toast(T().tUrl); render(); }
+});
+$("#find").addEventListener("input", renderRecords);
+$$(".sheet").forEach(d => { // drag the header down to close
+  const h = d.querySelector("header"); let y0 = null, dy = 0;
+  h.addEventListener("pointerdown", e => { if (e.target.closest("button") || d.id === "pad" || innerWidth >= 640) return; y0 = e.clientY; dy = 0; h.setPointerCapture(e.pointerId); });
+  h.addEventListener("pointermove", e => { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); d.style.transform = `translateY(${dy}px)`; });
+  const up = () => { if (y0 === null) return; y0 = null; d.style.transform = ""; if (dy > 90) d.close(); };
+  h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
+});
+$$(".sheet").forEach(d => d.addEventListener("click", e => { if (e.target !== d || d.id === "pad") return; const r = d.getBoundingClientRect(); if (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right || e.clientY > r.bottom) d.close(); }));
+document.addEventListener("visibilitychange", () => { if (signMode) return; if (document.hidden) Lock.lock(); else if (S.step === 3 && !Lock.locked()) checkReplies(true); });
+addEventListener("storage", e => { if (signMode || e.key !== KEY) return; const step = S.step, id = S.id; S = load(); if (S.contracts[id]) { S.id = id; S.step = step; } render(); });
+addEventListener("online", () => { if (!signMode && S.queue.length) flush(true); });
+addEventListener("hashchange", () => { if (/^#(sign|return)=/.test(location.hash)) location.reload(); });
+
+/* ---------- start ---------- */
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+navigator.storage?.persist?.().catch(() => {});
+if (location.hash.startsWith("#sign=")) startSigner();
+else {
+  $("#app").hidden = false; render();
+  const back = location.hash.startsWith("#return=") ? location.hash : "";
+  if (back) history.replaceState(null, "", pageUrl());
+  Lock.lock(); // must come before any reply is shown
+  if (back) { if (Lock.locked()) { const l = $("#lock"); l.addEventListener("close", function f() { if (Lock.locked()) return; l.removeEventListener("close", f); importReply(back); }); } else importReply(back); }
+  else if (S.step === 3 && !Lock.locked()) checkReplies(true);
+}
+</script>
+</body>
+</html>
