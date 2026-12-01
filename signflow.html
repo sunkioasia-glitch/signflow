@@ -247,6 +247,28 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
 }
 /* iOS adds its own print margins, so leave room or each page would spill over */
 .ios .pg { height: 268mm; padding: 5mm 17mm 16mm; } .ios .pf { bottom: 5mm; }
+
+/* ---- v4: three copies ---- */
+.row i.ic { margin-right: -2px; } .row i.ic + span { flex: 0 0 auto; }
+#stampThumb { height: 40px; max-width: 90px; object-fit: contain; margin-left: auto; background: #fff; border-radius: 6px; }
+#pvOpts .seg { padding: 2px; margin-left: auto; color: var(--ink); } #pvPages { overflow-x: auto; }
+.zoom { display: flex; justify-content: flex-end; gap: 4px; margin: 6px -8px -8px 0; } .zoom button { font-size: 26px; }
+.pg { font-size: var(--fs, 9.6pt); line-height: 1.4; padding: 11mm 15mm 17mm; } .pg .pf { left: 15mm; right: 15mm; bottom: 8mm; }
+.pg .rb { display: flex; justify-content: space-between; color: #fff; border-radius: 2mm; padding: 1.8mm 4mm; margin-bottom: 4mm !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; letter-spacing: .02em; }
+.pg h1.ct { text-align: center; font-size: 17pt; margin: 0 !important; } .pg .cs { text-align: center; font-weight: 600; font-size: 11pt; }
+.pg .body > * { margin-bottom: .36em; } .pg h2 { font-size: 1.08em; padding-top: .62em; }
+.pg .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 9mm; } .pg .hd { display: block; margin-bottom: .6mm; }
+.pg .ld { display: flex; gap: 3mm; justify-content: space-between; border-bottom: .2mm solid #ddd; padding: .22em 0; } .pg .ld span { color: #555; flex: none; } .pg .ld b { font-weight: 600; text-align: right; min-width: 0; }
+.pg .tb { width: 100%; border-collapse: collapse; } .pg .tb th, .pg .tb td { border: .25mm solid #999; padding: .2em 2mm; text-align: left; } .pg .tb th { background: #f0f0f3; -webkit-print-color-adjust: exact; print-color-adjust: exact; } .pg .tb .tot td { font-weight: 700; }
+.pg .tb.cont { margin-top: calc(-.36em - .25mm); } .pg .kv div { padding: .26em 0; } .pg .tb:has(th:nth-child(5)), .pg .tb.cont { table-layout: fixed; } .pg .tb th:nth-child(5):nth-last-child(1) { width: 20%; }
+.pg .tb:has(th:nth-child(5)) th:first-child, .pg .tb.cont td:first-child { width: 8%; } .pg .tb:has(th:nth-child(5)) th:nth-child(2), .pg .tb.cont td:nth-child(2) { width: 36%; } .pg .tb.cont td:nth-child(5) { width: 20%; }
+.pg .cl { text-align: justify; } .pg .cl span { white-space: pre-wrap; }
+.pg .sg { gap: 7mm; padding-top: .8em; } .pg .sg > div { display: flex; flex-direction: column; } .pg .sg .hd { min-height: 4.2em; } .pg .box { height: 16mm; position: relative; }
+.pg .stamp { position: absolute; right: 0; bottom: 0; max-height: 25mm; max-width: 30mm; mix-blend-mode: multiply; }
+.pg .hi { display: flex; justify-content: space-between; align-items: baseline; background: #f3f5f9; border-radius: 2mm; padding: 3mm 4mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; } .pg .hi b { font-size: 19pt; }
+.pg .nt { color: #666; font-size: 8.5pt; padding-top: 3mm; }
+.pg .wm { position: absolute; inset: 0; display: grid; place-items: center; font-size: 100pt; font-weight: 800; color: rgba(0,0,0,.07); transform: rotate(-32deg); pointer-events: none; white-space: nowrap; }
+.ios .pg { padding: 4mm 15mm 14mm; }
 </style>
 </head>
 <body>
@@ -269,6 +291,7 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
         <div class="cap"><i data-i="car"></i><h2 data-t="secLot"></h2><button class="tip" data-tip="tipLot"></button></div>
         <div class="list">
           <label class="row"><span data-t="lotNo"></span><input data-f="lotNo" maxlength="40" autocomplete="off" autocapitalize="characters"></label>
+          <label class="row"><span data-t="level"></span><input data-f="level" maxlength="30" autocomplete="off"></label>
           <label class="row"><span data-t="place"></span><input data-f="place" maxlength="80" autocomplete="off"></label>
           <button class="row more" data-more="m1"><span data-t="more"></span></button>
           <div id="m1" hidden>
@@ -279,10 +302,18 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
         <div class="cap"><i data-i="cal"></i><h2 data-t="secRent"></h2></div>
         <div class="list">
           <label class="row"><span data-t="monthlyRent"></span><span class="amt"><select data-f="cur" id="curSel"><option>RM</option><option>S$</option></select><input data-f="monthlyRent" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></span></label>
-          <label class="row"><span data-t="deposit"></span><span class="amt"><b data-cur></b><input data-f="deposit" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></span></label>
+          <label class="row"><span data-t="signDate"></span><input data-f="signDate" type="date"></label>
           <label class="row"><span data-t="startDate"></span><input data-f="startDate" type="date"></label>
           <div class="row"><span data-t="months" id="lMonths"></span><div class="num"><button data-m="-1" id="mMinus">−</button><input data-f="months" type="number" min="1" max="120" inputmode="numeric" aria-labelledby="lMonths"><button data-m="1" id="mPlus">+</button></div></div>
           <label class="row"><span data-t="endDate"></span><input data-f="endDate" type="date"></label>
+        </div>
+        <div class="cap"><i data-i="coin"></i><h2 data-t="secInitial"></h2><button class="tip" data-tip="tipInitial"></button></div>
+        <div class="list">
+          <label class="row"><span data-t="advance"></span><span class="amt"><b data-cur></b><input data-f="advance" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></span></label>
+<label class="row"><span data-t="deposit"></span><span class="amt"><b data-cur></b><input data-f="deposit" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></span></label>
+<label class="row"><span data-t="rfidDep"></span><span class="amt"><b data-cur></b><input data-f="rfidDep" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></span></label>
+<label class="row"><span data-t="cardDep"></span><span class="amt"><b data-cur></b><input data-f="cardDep" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></span></label>
+          <div class="row"><b data-t="total"></b><b class="val" id="sumInitial"></b></div>
         </div>
       </div>
       <div>
@@ -290,23 +321,17 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
         <div class="list">
           <label class="row"><span data-t="name"></span><input data-f="ownerName" maxlength="80" autocomplete="off" autocapitalize="words"></label>
           <label class="row"><span data-t="phone"></span><input data-f="ownerPhone" type="tel" maxlength="30" autocomplete="off"></label>
-          <button class="row more" data-more="m2"><span data-t="more"></span></button>
-          <div id="m2" hidden>
-            <label class="row"><span data-t="idNo"></span><input data-f="ownerId" maxlength="30" autocomplete="off" autocapitalize="characters"></label>
-            <label class="row"><span data-t="bank"></span><input data-f="bank" maxlength="60" autocomplete="off"></label>
-            <label class="row"><span data-t="acct"></span><input data-f="acct" maxlength="40" inputmode="numeric" autocomplete="off"></label>
-          </div>
+          <label class="row"><span data-t="idNo"></span><input data-f="ownerId" maxlength="30" autocomplete="off" autocapitalize="characters"></label>
         </div>
         <div class="cap"><i data-i="user"></i><h2 data-t="tenant"></h2></div>
         <div class="list">
           <label class="row"><span data-t="name"></span><input data-f="tenantName" maxlength="80" autocomplete="off" autocapitalize="words"></label>
           <label class="row"><span data-t="phone"></span><input data-f="tenantPhone" type="tel" maxlength="30" autocomplete="off"></label>
+          <label class="row"><span data-t="idNo"></span><input data-f="tenantId" maxlength="30" autocomplete="off" autocapitalize="characters"></label>
           <label class="row"><span data-t="plate"></span><input data-f="plate" maxlength="20" autocomplete="off" autocapitalize="characters"></label>
-          <button class="row more" data-more="m3"><span data-t="more"></span></button>
-          <div id="m3" hidden>
-            <label class="row"><span data-t="model"></span><input data-f="model" maxlength="40" autocomplete="off"></label>
-            <label class="row"><span data-t="idNo"></span><input data-f="tenantId" maxlength="30" autocomplete="off" autocapitalize="characters"></label>
-          </div>
+          <label class="row"><span data-t="model"></span><input data-f="model" maxlength="40" autocomplete="off"></label>
+<label class="row"><span data-t="rfidNo"></span><input data-f="rfidNo" maxlength="40" autocomplete="off"></label>
+<label class="row"><span data-t="cardNo"></span><input data-f="cardNo" maxlength="40" autocomplete="off"></label>
         </div>
       </div>
     </section>
@@ -316,11 +341,13 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
         <div class="cap"><i data-i="sliders"></i><h2 data-t="secAgreed"></h2><button class="tip" data-tip="tipAgreed"></button></div>
         <div class="list">
           <label class="row"><span data-t="payDay"></span><input data-f="payDay" type="number" min="1" max="28" inputmode="numeric" placeholder="1–28"></label>
-          <label class="row"><span data-t="noticeDays"></span><input data-f="noticeDays" type="number" min="0" inputmode="numeric" placeholder="—"></label>
-          <label class="row"><span data-t="refundDays"></span><input data-f="refundDays" type="number" min="0" inputmode="numeric" placeholder="—"></label>
-          <label class="row"><span data-t="lateFee"></span><span class="amt"><b data-cur></b><input data-f="lateFee" type="number" min="0" step="any" inputmode="decimal" placeholder="—"></span></label>
-          <label class="row"><span data-t="cards"></span><input data-f="cards" type="number" min="0" inputmode="numeric" placeholder="—"></label>
-          <label class="row"><span data-t="cardFee"></span><span class="amt"><b data-cur></b><input data-f="cardFee" type="number" min="0" step="any" inputmode="decimal" placeholder="—"></span></label>
+          <label class="row"><span data-t="graceDays"></span><input data-f="graceDays" type="number" min="0" inputmode="numeric" placeholder="—"></label>
+<label class="row"><span data-t="lateFix"></span><span class="amt"><b data-cur></b><input data-f="lateFix" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></span></label>
+          <label class="row" data-leg><span data-t="noticeDays"></span><input data-f="noticeDays" type="number" min="0" inputmode="numeric" placeholder="—"></label>
+          <label class="row" data-leg><span data-t="refundDays"></span><input data-f="refundDays" type="number" min="0" inputmode="numeric" placeholder="—"></label>
+          <label class="row" data-leg><span data-t="lateFee"></span><span class="amt"><b data-cur></b><input data-f="lateFee" type="number" min="0" step="any" inputmode="decimal" placeholder="—"></span></label>
+          <label class="row" data-leg><span data-t="cards"></span><input data-f="cards" type="number" min="0" inputmode="numeric" placeholder="—"></label>
+          <label class="row" data-leg><span data-t="cardFee"></span><span class="amt"><b data-cur></b><input data-f="cardFee" type="number" min="0" step="any" inputmode="decimal" placeholder="—"></span></label>
         </div>
       </div>
       <div>
@@ -336,6 +363,7 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
         <div id="summary"></div>
         <div class="cap"><i data-i="pen"></i><h2 data-t="secSign"></h2><button class="tip" data-tip="tipSign"></button></div>
         <div id="sigRows"></div>
+        <div class="list gap"><button class="row act nav" data-a="settings"><span data-t="companyInfo"></span><span class="val"></span></button></div>
         <div class="list gap" id="replyRows">
           <button class="row act" data-a="check" id="rCheck"><span data-t="check"></span></button>
           <button class="row act" data-a="paste"><span data-t="pasteReply"></span></button>
@@ -344,8 +372,9 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
       <div>
         <div class="cap"><i data-i="doc"></i><h2 data-t="secExport"></h2><button class="tip" data-tip="tipExport"></button></div>
         <div class="list">
-          <button class="row act nav" data-pdf="OWNER"><span data-t="exportOwner"></span><span class="val"></span></button>
-          <button class="row act nav" data-pdf="TENANT"><span data-t="exportTenant"></span><span class="val"></span></button>
+          <button class="row nav" data-pdf="OWNER"><i data-i="home"></i><span data-t="copyOWNER"></span><span class="val" data-who="OWNER"></span></button>
+          <button class="row nav" data-pdf="TENANT"><i data-i="user"></i><span data-t="copyTENANT"></span><span class="val" data-who="TENANT"></span></button>
+          <button class="row nav" data-pdf="COMPANY"><i data-i="brief"></i><span data-t="copyCOMPANY"></span><span class="val" data-who="COMPANY"></span></button>
         </div>
         <div class="note" id="fileName"></div>
         <div class="cap"><i data-i="cal"></i><h2 data-t="secManage"></h2></div>
@@ -384,9 +413,22 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
   <div>
     <div class="cap"><h2 data-t="setAccount"></h2><button class="tip" data-tip="tipAccount"></button></div>
     <div class="list">
+      <label class="row"><span data-t="coName"></span><input data-s="coName" maxlength="80" autocomplete="off"></label>
+      <label class="row"><span data-t="coShort"></span><input data-s="coShort" maxlength="30" autocomplete="off"></label>
+      <label class="row"><span data-t="coReg"></span><input data-s="coReg" maxlength="40" autocomplete="off"></label>
       <label class="row"><span data-t="lblAgent"></span><input data-s="agentName" maxlength="80" autocomplete="off"></label>
+      <label class="row"><span data-t="coPhone"></span><input data-s="coPhone" type="tel" maxlength="30" autocomplete="off"></label>
+      <label class="row"><span data-t="ren"></span><input data-s="ren" maxlength="30" autocomplete="off"></label>
       <label class="row"><span data-t="lblEmail"></span><input data-s="email" type="email" maxlength="120" autocomplete="off"></label>
       <button class="row nav" data-a="preset"><span data-t="setPreset"></span><span class="thumb" id="presetThumb"></span></button>
+      <div class="row"><span data-t="stampImg"></span><img id="stampThumb" alt="" hidden><button class="link" data-a="stampDel" id="stampDel" data-t="remove" style="color:var(--red);margin-left:auto"></button><button class="link" data-a="stampAdd" id="stampAdd" data-t="upload"></button></div>
+    </div>
+    <div class="cap"><h2 data-t="setPayee"></h2></div>
+    <div class="list">
+      <label class="row"><span data-t="payName"></span><input data-s="payName" maxlength="80" autocomplete="off"></label>
+      <label class="row"><span data-t="bank"></span><input data-s="bank" maxlength="60" autocomplete="off"></label>
+      <label class="row"><span data-t="acct"></span><input data-s="acct" maxlength="40" inputmode="numeric" autocomplete="off"></label>
+      <label class="row"><span data-t="remark"></span><input data-s="remark" maxlength="80" autocomplete="off"></label>
     </div>
     <div class="cap"><h2 data-t="setPin"></h2><button class="tip" data-tip="tipPin"></button></div>
     <div class="list">
@@ -431,7 +473,7 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
 
 <dialog class="sheet" id="preview">
   <header><button data-close data-t="cancel"></button><strong data-t="previewT"></strong><button id="pvGo" data-t="savePdf"></button></header>
-  <div><div class="list" id="pvGuide"></div><div id="pvPages"></div></div>
+  <div><div class="list" id="pvOpts"></div><div class="note" id="pvNote"></div><div class="list gap" id="pvGuide"></div><div class="zoom"><button class="icon" id="zOut">−</button><button class="icon" id="zIn">+</button></div><div id="pvPages"></div></div>
 </dialog>
 
 <dialog class="sheet" id="term">
@@ -457,6 +499,7 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
 </dialog>
 
 <dialog id="menu"><div id="menuItems"></div><button class="btn" data-close data-t="cancel"></button></dialog>
+<input type="file" id="stampFile" accept="image/png,image/jpeg,image/webp" hidden>
 <input type="file" id="restoreFile" accept=".json,application/json" hidden>
 
 <dialog id="ask"><p id="askText"></p><menu><button id="askNo" data-t="cancel"></button><button id="askYes"></button></menu></dialog>
@@ -588,6 +631,51 @@ const CLAUSES = {
   }
 };
 
+const MORE4 = {
+  level: ["Level", "楼层", "Aras"], signDate: ["Agreement Date", "签约日期", "Tarikh Perjanjian"], rfidNo: ["RFID No.", "RFID 号码", "No. RFID"], cardNo: ["Access Card No.", "门禁卡号码", "No. Kad Akses"],
+  secInitial: ["Initial Payment", "首期付款", "Bayaran Awal"], advance: ["Advance Rental", "预付租金", "Sewa Pendahuluan"], deposit: ["Rental Deposit", "租金押金", "Deposit Sewa"], rfidDep: ["RFID Deposit", "RFID 押金", "Deposit RFID"], cardDep: ["Access Card Deposit", "门禁卡押金", "Deposit Kad Akses"], total: ["Total Initial Payment", "首期总额", "Jumlah Bayaran Awal"],
+  graceDays: ["Grace period (days)", "宽限（天）", "Tempoh tangguh (hari)"], lateFix: ["Late payment fee", "迟付费（每次）", "Denda lewat (setiap kali)"],
+  setAccount: ["Company", "公司", "Syarikat"], coName: ["Company Name", "公司名称", "Nama Syarikat"], coShort: ["Short Name", "简称", "Nama Ringkas"], coReg: ["Reg. No.", "注册号", "No. Pendaftaran"], lblAgent: ["Person in Charge", "负责人", "Pegawai"], coPhone: ["Phone", "电话", "Telefon"], ren: ["REN / REA No.", "执照号 (REN/REA)", "No. REN / REA"], stampImg: ["Company stamp", "公司盖章", "Cop syarikat"], upload: ["Choose", "选择", "Pilih"], remove: ["Remove", "移除", "Buang"],
+  setPayee: ["Receiving Account", "收款账号", "Akaun Penerima"], payName: ["Account Name", "户名", "Nama Akaun"], remark: ["Payment Remark", "付款备注", "Rujukan Bayaran"], companyInfo: ["Company details", "公司资料", "Maklumat syarikat"],
+  company: ["Company", "公司", "Syarikat"], agent: ["Company", "公司", "Syarikat"], sigAgent: ["Company Signature", "公司签名", "Tandatangan Syarikat"], copyOWNER: ["OWNER COPY", "屋主联", "SALINAN PEMILIK"], copyTENANT: ["TENANT COPY", "租客联", "SALINAN PENYEWA"], copyCOMPANY: ["COMPANY COPY", "公司联", "SALINAN SYARIKAT"],
+  secExport: ["Three Copies", "三份合约", "Tiga Salinan"], draft: ["DRAFT", "草稿", "DRAF"], draftNote: ["Not fully signed: marked DRAFT", "未签妥，会标示草稿", "Belum lengkap: ditanda DRAF"], sendTo: [n => `Send to ${n}`, n => `发给${n}`, n => `Hantar kepada ${n}`], attach: ["Save the PDF first, then attach it in WhatsApp.", "先存 PDF，再到 WhatsApp 里附上文件。", "Simpan PDF dahulu, kemudian lampirkan di WhatsApp."], page2Lang: ["Page 2 language", "第 2 页语言", "Bahasa halaman 2"], docLangNote: [l => `Page 1 stays in ${l}, as signed.`, l => `第 1 页维持签名时的${l}。`, l => `Halaman 1 kekal dalam ${l}, seperti ditandatangani.`], langNames: [{ en: "English", zh: "Chinese", bm: "Malay" }, { en: "\u82f1\u6587", zh: "\u4e2d\u6587", bm: "\u9a6c\u6765\u6587" }, { en: "Inggeris", zh: "Cina", bm: "Melayu" }], zoomIn: ["Zoom in", "放大", "Besarkan"], zoomOut: ["Zoom out", "缩小", "Kecilkan"], transNote: [l => `Translation. The signed agreement is in ${l}.`, l => `此为译文，签署正本为${l}。`, l => `Terjemahan. Perjanjian yang ditandatangani adalah dalam ${l}.`],
+  msgCopy: [(lot, k) => `Here is your ${k} of the car park agreement for ${lot}.`, (lot, k) => `这是 ${lot} 车位合约的${k}。`, (lot, k) => `Ini ${k} bagi perjanjian petak ${lot}.`], msgHi: [n => `Hi ${n},`, n => `${n}，您好，`, n => `Salam ${n},`],
+  pTitle: ["CAR PARK RENTAL AGREEMENT", "车位租赁合约", "PERJANJIAN SEWA PETAK LETAK KERETA"], pParties: ["OWNER & TENANT DETAILS", "屋主与租客资料", "BUTIRAN PEMILIK & PENYEWA"], pPeriod: ["Rental Period", "租期", "Tempoh Sewa"], pOwner: ["OWNER (Landlord)", "屋主", "PEMILIK (Tuan Rumah)"], pTenant: ["TENANT", "租客", "PENYEWA"], pVehicle: ["Vehicle No.", "车辆", "No. Kenderaan"], pPay: ["PAYMENT DETAILS", "付款资料", "BUTIRAN BAYARAN"], pItem: ["Item", "项目", "Perkara"], pAmount: ["Amount", "金额", "Jumlah"], pAcct: ["COMPANY ACCOUNT", "公司收款账号", "AKAUN SYARIKAT"], pBehalf: ["FOR & ON BEHALF OF", "代表", "BAGI PIHAK"], sign: ["Signature", "签名", "Tandatangan"], date: ["Date", "日期", "Tarikh"],
+  s2OWNER: ["Owner Summary", "屋主摘要", "Ringkasan Pemilik"], s2TENANT: ["Tenant Guide", "租客须知", "Panduan Penyewa"], s2COMPANY: ["Company Record", "公司存档", "Rekod Syarikat"], s2Note: ["Summary only. The signed agreement on page 1 prevails.", "本页仅为摘要，以第 1 页的签署合约为准。", "Ringkasan sahaja. Perjanjian di halaman 1 diguna pakai."],
+  rentPer: ["Monthly rent", "每月租金", "Sewa bulanan"], rentTerm: ["Rent for the whole term", "整个租期的租金", "Sewa sepanjang tempoh"], secDep: ["Deposits", "押金", "Deposit"], heldBy: ["Held by", "保管方", "Dipegang oleh"], depTotal: ["Total deposits", "押金总额", "Jumlah deposit"], refundWhen: ["Refund", "退还", "Pulangan"], rDep: ["At the end, after outstanding rent or charges", "期满扣除欠租及费用后退还", "Pada akhir tempoh, selepas tunggakan"], rDepX: ["Forfeited on early exit without the Owner's written consent", "未经屋主书面同意提前终止则没收", "Dilucuthak jika tamat awal tanpa kebenaran bertulis Pemilik"], rItem: ["When the item is returned", "交还物品后退还", "Apabila barang dipulangkan"],
+  secItems: ["Items", "物品", "Barang"], handed: ["Issued", "已交付", "Diserahkan"], returned: ["Returned", "已归还", "Dipulangkan"], secContact: ["Contact", "联络", "Hubungi"], secEnd: ["End of Term", "到期", "Tamat Tempoh"], remindOn: ["Discuss renewal from", "可开始谈续租", "Bincang pembaharuan mulai"], secHow: ["How to Pay", "怎么付款", "Cara Bayar"], firstPay: ["Pay first", "首期要付", "Bayaran pertama"], dueDay: ["Due every month", "每月付款日", "Perlu dibayar setiap bulan"], dayN: [n => `Day ${n}`, n => `${n} 日`, n => `${n} hari bulan`], graceN: [n => `${n} days`, n => `${n} 天`, n => `${n} hari`], moveOut: ["When You Leave", "退租时", "Semasa Keluar"], mo1: ["Move your vehicle out of the bay", "把车移出车位", "Alihkan kenderaan dari petak"], mo2: ["Return the RFID and access card", "交还 RFID 和门禁卡", "Pulangkan RFID dan kad akses"], mo3: ["Settle any outstanding rent or charges", "付清欠租和费用", "Jelaskan tunggakan sewa atau caj"], secRentLog: ["Rent Collection", "收租表", "Kutipan Sewa"], refunded: ["Refunded on", "退还日期", "Tarikh dipulangkan"], secPeople: ["People", "双方联络", "Pihak Terlibat"], collectedBy: ["Collected by", "代收", "Dikutip oleh"]
+};
+Object.entries(MORE4).forEach(([k, v]) => ["en", "zh", "bm"].forEach((l, i) => I18N[l][k] = v[i]));
+const MORE4_TIPS = {
+  tipAccount: ["Printed on new contracts and on drafts nobody has signed. Stays on this device, except that signing links show it to the signer.", "会印在新合约和未签的草稿上。资料只存在此设备；签字链接会让签字人看到。", "Dicetak pada kontrak baharu dan draf yang belum ditandatangani. Disimpan pada peranti ini; penandatangan boleh melihatnya pada pautan."],
+  tipInitial: ["Advance rental and rental deposit follow the monthly rent until you change them.", "预付租金和租金押金会跟着月租，直到你自己修改。", "Sewa pendahuluan dan deposit mengikut sewa bulanan sehingga anda mengubahnya."],
+  tipParties: ["On signing links, IC numbers show only the last 4 characters and phone numbers are left out. Phones are printed only on the company copy.", "签字链接里，身份证号只显示末 4 位，也不含电话。电话只印在公司联。", "Pada pautan, nombor IC hanya menunjukkan 4 aksara akhir tanpa nombor telefon. Telefon hanya dicetak pada salinan syarikat."],
+  tipExport: ["Page 1 is the same agreement for everyone. Page 2 is different for the owner, the tenant and the company.", "第 1 页是相同的合约，第 2 页屋主、租客、公司各不相同。", "Halaman 1 sama untuk semua. Halaman 2 berbeza bagi pemilik, penyewa dan syarikat."]
+};
+Object.entries(MORE4_TIPS).forEach(([k, v]) => ["en", "zh", "bm"].forEach((l, i) => I18N[l].tips[k] = v[i]));
+const ord = n => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+Object.assign(CLAUSES.en, {
+  p1: c => ["MANAGEMENT", `The Owner appoints ${c.coName || "the Company"}${c.coName && c.coShort ? ` (“${c.coShort}”)` : ""} to manage this car park, including collection of rental and deposits on the Owner's behalf.`],
+  p2: c => ["DEPOSITS", `Deposits shall be held by ${c.coShort || c.coName || "the Company"} on behalf of the Owner and are refundable upon expiry or termination of the tenancy, subject to settlement of outstanding rental or charges.` + (+c.rfidDep > 0 || +c.cardDep > 0 ? " RFID and Access Card deposits are refundable upon return of the respective items." : "")],
+  p3: () => ["USE", "The car park is for private vehicle parking only and shall not be used for any other purpose."],
+  p4: (c, m) => ["EARLY TERMINATION", `If the Tenant terminates this Agreement before the expiry date without the Owner's written consent, the Rental Deposit${+c.deposit > 0 ? ` of ${m(c.deposit)}` : ""} shall be forfeited.` + (+c.rfidDep > 0 || +c.cardDep > 0 ? ` ${[+c.rfidDep > 0 && `The RFID Deposit of ${m(c.rfidDep)}`, +c.cardDep > 0 && `${+c.rfidDep > 0 ? "the" : "The"} Access Card Deposit of ${m(c.cardDep)}`].filter(Boolean).join(" and ")} ${+c.rfidDep > 0 && +c.cardDep > 0 ? "are" : "is"} refundable upon return of the respective items, subject to any outstanding charges.` : "")],
+  p5: (c, m) => ["LATE PAYMENT", `Monthly rental is due ${c.payDay ? `on the ${ord(+c.payDay)} day of each month` : "each month"}${+c.graceDays > 0 ? ` with ${c.graceDays} days grace period` : ""}.` + (+c.lateFix > 0 ? ` A fixed late payment fee of ${m(c.lateFix)} will be imposed for payment after ${+c.graceDays > 0 ? "the grace period" : "the due date"}.` : "")]
+});
+Object.assign(CLAUSES.zh, {
+  p1: c => ["管理", `屋主委任${c.coName || "本公司"}${c.coName && c.coShort ? `（“${c.coShort}”）` : ""}管理此车位，包括代屋主收取租金和押金。`],
+  p2: c => ["押金", `押金由${c.coShort || c.coName || "本公司"}代屋主保管，租约期满或终止后，在结清欠租或费用的前提下退还。` + (+c.rfidDep > 0 || +c.cardDep > 0 ? "RFID 与门禁卡押金在交还相应物品后退还。" : "")],
+  p3: () => ["用途", "此车位仅供停放私家车，不得作其他用途。"],
+  p4: (c, m) => ["提前终止", `租客若未经屋主书面同意而在到期日前终止合约，租金押金${+c.deposit > 0 ? ` ${m(c.deposit)} ` : ""}将被没收。` + (+c.rfidDep > 0 || +c.cardDep > 0 ? `${[+c.rfidDep > 0 && `RFID 押金 ${m(c.rfidDep)}`, +c.cardDep > 0 && `门禁卡押金 ${m(c.cardDep)}`].filter(Boolean).join("及")} 在交还相应物品后可退还，但须扣除未清费用。` : "")],
+  p5: (c, m) => ["迟付", `租金须于每月${c.payDay ? ` ${c.payDay} 日` : ""}支付${+c.graceDays > 0 ? `，宽限 ${c.graceDays} 天` : ""}。` + (+c.lateFix > 0 ? `${+c.graceDays > 0 ? "宽限期" : "付款日"}后付款，须付固定迟付费 ${m(c.lateFix)}。` : "")]
+});
+Object.assign(CLAUSES.bm, {
+  p1: c => ["PENGURUSAN", `Pemilik melantik ${c.coName || "Syarikat"}${c.coName && c.coShort ? ` (“${c.coShort}”)` : ""} untuk mengurus petak ini, termasuk mengutip sewa dan deposit bagi pihak Pemilik.`],
+  p2: c => ["DEPOSIT", `Deposit dipegang oleh ${c.coShort || c.coName || "Syarikat"} bagi pihak Pemilik dan dipulangkan apabila sewaan tamat atau ditamatkan, tertakluk kepada penjelasan tunggakan sewa atau caj.` + (+c.rfidDep > 0 || +c.cardDep > 0 ? " Deposit RFID dan kad akses dipulangkan apabila barang berkenaan dikembalikan." : "")],
+  p3: () => ["KEGUNAAN", "Petak ini hanya untuk letak kenderaan persendirian dan tidak boleh digunakan bagi tujuan lain."],
+  p4: (c, m) => ["PENAMATAN AWAL", `Jika Penyewa menamatkan Perjanjian ini sebelum tarikh tamat tanpa kebenaran bertulis Pemilik, Deposit Sewa${+c.deposit > 0 ? ` sebanyak ${m(c.deposit)}` : ""} akan dilucuthak.` + (+c.rfidDep > 0 || +c.cardDep > 0 ? ` ${[+c.rfidDep > 0 && `Deposit RFID ${m(c.rfidDep)}`, +c.cardDep > 0 && `Deposit Kad Akses ${m(c.cardDep)}`].filter(Boolean).join(" dan ")} dipulangkan apabila barang berkenaan dikembalikan, tertakluk kepada caj tertunggak.` : "")],
+  p5: (c, m) => ["BAYARAN LEWAT", `Sewa bulanan perlu dibayar ${c.payDay ? `pada ${c.payDay} hari bulan setiap bulan` : "setiap bulan"}${+c.graceDays > 0 ? ` dengan tempoh tangguh ${c.graceDays} hari` : ""}.` + (+c.lateFix > 0 ? ` Denda tetap ${m(c.lateFix)} dikenakan bagi bayaran selepas ${+c.graceDays > 0 ? "tempoh tangguh" : "tarikh akhir"}.` : "")]
+});
+
 const APPS_SCRIPT = `// SignFlow: Extensions > Apps Script in a Google Sheet, paste, then
 // Deploy > New deployment > Web app > Execute as: Me, Access: Anyone.
 function doPost(e) {
@@ -639,8 +727,11 @@ function reply(o) {
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const KEY = "signflow_v2", ROLES = ["owner", "tenant", "agent"];
-const FIELDS = ["no", "place", "addr", "lotNo", "cur", "monthlyRent", "deposit", "startDate", "months", "endDate", "ownerName", "ownerPhone", "tenantName", "tenantPhone", "plate", "model", "bank", "acct", "payDay", "noticeDays", "refundDays", "lateFee", "cards", "cardFee", "extraTerms"];
-const IDS = ["ownerId", "tenantId"], BUILTIN = ["c1", "c2", "c3", "c4"], HEX = /^[a-f0-9]{32}$/;
+const CO = ["coName", "coShort", "coReg", "agentName", "coPhone", "ren", "payName", "bank", "acct", "remark"];
+const F3 = ["no", "place", "addr", "lotNo", "cur", "monthlyRent", "deposit", "startDate", "months", "endDate", "ownerName", "ownerPhone", "tenantName", "tenantPhone", "plate", "model", "bank", "acct", "payDay", "noticeDays", "refundDays", "lateFee", "cards", "cardFee", "extraTerms"];
+const FIELDS = [...F3, "level", "signDate", "rfidNo", "cardNo", "advance", "rfidDep", "cardDep", "graceDays", "lateFix", ...CO.filter(k => !F3.includes(k))];
+const FP_FIELDS = FIELDS.filter(f => !/Phone$/.test(f) || f === "coPhone"); // party phones are not part of the signed page
+const IDS = ["ownerId", "tenantId"], LEGACY = ["c1", "c2", "c3", "c4"], STD = ["p1", "p2", "p3", "p4", "p5"], BUILTIN = [...LEGACY, ...STD], HEX = /^[a-f0-9]{32}$/;
 const T = () => I18N[S.lang];
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const rid = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
@@ -670,7 +761,8 @@ function hash(str, seed = 0) { // cyrb53: change detection and casual-peek prote
 // ID numbers travel masked, so a salted digest stands in for them when detecting changes
 const idh = c => c.idh || hash(c.salt + "|" + c.ownerId + "|" + c.tenantId);
 const onTerms = c => c.terms.filter(x => x.on);
-const fp = c => hash(JSON.stringify([3, FIELDS.map(f => String(c[f] ?? "")), onTerms(c).map(x => [x.id, x.title || "", x.text || ""]), idh(c)]));
+const fp = c => hash(JSON.stringify([4, FP_FIELDS.map(f => String(c[f] ?? "")), onTerms(c).map(x => [x.id, x.title || "", x.text || ""]), idh(c)]));
+const fp3 = c => hash(JSON.stringify([3, F3.map(f => String(c[f] ?? "")), onTerms(c).map(x => [x.id, x.title || "", x.text || ""]), idh(c)]));
 const mask = v => v ? "••••" + String(v).slice(-4) : "";
 const termText = (c, x) => x.title || x.text ? [x.title, x.text] : CLAUSES[S.lang][x.id](c, v => money(c, v));
 const addMonths = (s, n) => { const [y, m, d] = s.split("-").map(Number), last = new Date(Date.UTC(y, m + n, 0)).getUTCDate(); return new Date(Date.UTC(y, m - 1 + n, Math.min(d, last))).toISOString().slice(0, 10); };
@@ -713,7 +805,7 @@ const autoNo = id => `SF-${today().replace(/-/g, "")}-${id.slice(0, 4).toUpperCa
 function blank() {
   const s = today(), id = rid(), c = { id, salt: rid(), at: Date.now() };
   [...FIELDS, ...IDS].forEach(f => c[f] = "");
-  return Object.assign(c, { no: autoNo(id), cur: "RM", startDate: s, months: 12, endDate: calcEnd(s, 12), payDay: "1", noticeDays: "30", refundDays: "14", cards: "1", terms: BUILTIN.map(id => ({ id, on: true, title: "", text: "" })), sigs: {}, reqs: {}, pays: {} });
+  return Object.assign(c, { no: autoNo(id), cur: "RM", startDate: s, months: 12, endDate: calcEnd(s, 12), signDate: s, payDay: "1", graceDays: "5", lateFix: "20", ...Object.fromEntries(CO.map(k => [k, S?.[k] || ""])), cl: {}, docLang: "", terms: STD.map(id => ({ id, on: true, title: "", text: "" })), sigs: {}, reqs: {}, pays: {} });
 }
 // Every stored, restored or older contract passes through here
 function norm(x) {
@@ -722,25 +814,28 @@ function norm(x) {
   c.id = x.id; c.at = +x.at || 0; if (HEX.test(x.salt)) c.salt = x.salt; c.no = autoNo(x.id);
   [...FIELDS, ...IDS].forEach(f => { if (f in x) c[f] = str(x[f]); else if (f !== "no") c[f] = ""; });
   if (!["RM", "S$"].includes(c.cur)) c.cur = "RM";
-  if (old) c.terms = BUILTIN.map(id => ({ id, on: !!x.clauses?.[id], title: "", text: "" }));
+  if (old) c.terms = LEGACY.map(id => ({ id, on: !!x.clauses?.[id], title: "", text: "" }));
   else {
     c.terms = x.terms.slice(0, 40).filter(t => t && (BUILTIN.includes(t.id) || (/^u[a-f0-9]{8}$/.test(t.id) && (t.title || t.text)))).map(t => ({ id: t.id, on: !!t.on, title: str(t.title, 80), text: str(t.text, 1000) }));
-    BUILTIN.forEach(id => { if (!c.terms.some(t => t.id === id)) c.terms.push({ id, on: false, title: "", text: "" }); });
   }
+  if (I18N[x.docLang]) c.docLang = x.docLang;
+  ["OWNER", "TENANT", "COMPANY"].forEach(r => { if (I18N[x.cl?.[r]]) c.cl[r] = x.cl[r]; });
+  const v3 = !old && !("level" in x), was3 = v3 && fp3(c), up = v => v3 && v === was3 ? fp(c) : str(v, 40);
   const F2 = ["lotNo", "cur", "monthlyRent", "deposit", "startDate", "months", "endDate", "ownerName", "ownerPhone", "tenantName", "tenantPhone", "extraTerms"];
   const oldFp = old && hash(JSON.stringify([...F2.map(f => String(x[f] ?? "")), ["c1", "c2", "c3"].map(k => !!x.clauses?.[k])]));
   ROLES.forEach(r => {
     const g = x.sigs?.[r], ink = cleanInk(g?.ink), q = x.reqs?.[r];
-    if (ink) c.sigs[r] = { ink, fp: old && g.fp === oldFp ? fp(c) : str(g.fp, 40), at: +g.at || 0, name: str(g.name, 80), remote: !!g.remote };
-    if (!old && q && HEX.test(q.rid)) c.reqs[r] = { rid: q.rid, fp: str(q.fp, 40), at: +q.at || 0, exp: +q.exp || 0 };
+    if (ink) c.sigs[r] = { ink, fp: old && g.fp === oldFp ? fp(c) : up(g.fp), at: +g.at || 0, name: str(g.name, 80), remote: !!g.remote };
+    if (!old && q && HEX.test(q.rid)) c.reqs[r] = { rid: q.rid, fp: up(q.fp), at: +q.at || 0, exp: +q.exp || 0 };
   });
   Object.entries(x.pays || {}).forEach(([k, p]) => { if (/^\d{1,3}$/.test(k) && p && isDate(str(p.date)) && +p.amt > 0) c.pays[k] = { date: str(p.date, 10), amt: String(+p.amt), how: str(p.how, 40) }; });
-  return c;
+  return isBlank(c) && c.terms.some(t => LEGACY.includes(t.id)) ? Object.assign(blank(), { id: c.id, no: c.no, at: c.at }) : c;
 }
 function load() {
-  const c = blank(), d = { lang: guessLang(), step: 1, id: c.id, contracts: { [c.id]: c }, agentName: "", email: "", webhook: "", linkDays: "7", pin: null, preset: null, queue: [], fails: 0, until: 0 };
+  const c = blank(), d = { lang: guessLang(), step: 1, id: c.id, contracts: { [c.id]: c }, ...Object.fromEntries(CO.map(k => [k, ""])), stamp: "", email: "", webhook: "", linkDays: "7", pin: null, preset: null, queue: [], fails: 0, until: 0 };
   try {
     const x = JSON.parse(localStorage.getItem(KEY));
+    if (x && !/^data:image\/png;base64,[\w+/=]+$/.test(x.stamp || "")) x.stamp = "";
     if (x && x.contracts && x.contracts[x.id]) {
       const all = {}; Object.values(x.contracts).map(norm).forEach(k => k && (all[k.id] = k));
       if (all[x.id]) return { ...d, ...x, contracts: all };
@@ -751,7 +846,7 @@ function load() {
 let S;
 const C = () => S.contracts[S.id];
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast(T().tFull); } }
-const isBlank = c => !["place", "addr", "lotNo", "monthlyRent", "deposit", "ownerName", "ownerPhone", "ownerId", "tenantName", "tenantPhone", "tenantId", "plate", "model", "bank", "acct", "extraTerms"].some(k => c[k]) && !Object.keys(c.sigs).length;
+const isBlank = c => !["place", "addr", "lotNo", "monthlyRent", "deposit", "ownerName", "ownerPhone", "ownerId", "tenantName", "tenantPhone", "tenantId", "plate", "model", "rfidNo", "cardNo", "extraTerms"].some(k => c[k]) && !Object.keys(c.sigs).length;
 
 /* ---------- vector ink ---------- */
 // ink = { h, s: [[x0, y0, dx, dy, ...]] } in a 1000-unit wide box
@@ -847,6 +942,7 @@ const ICONS = {
   car: ["#007aff", '<path d="M4 16v-3.500l2-5.500h12l2 5.500V16zM4 12.500h16M6.500 16v2.500M17.500 16v2.500"/>'], cal: ["#ff3b30", '<rect x="4" y="5.500" width="16" height="14.500" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/>'],
   home: ["#34a853", '<path d="M4 11.500 12 5l8 6.500M6.500 10v9.500h11V10"/>'], user: ["#af52de", '<circle cx="12" cy="8.500" r="3.700"/><path d="M5 20c.6-4 3.400-6 7-6s6.400 2 7 6"/>'],
   sliders: ["#8e8e93", '<path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2.500"/><circle cx="9" cy="16" r="2.500"/>'], doc: ["#f08c00", '<path d="M6.500 3.500h7L18 8v12.500H6.500zM9.500 12h5M9.500 16h5"/>'],
+  coin: ["#34a853", '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.500 10.300c.4-1.200 4.600-1.200 4.600.4 0 1.800-4.200.9-4.200 2.700 0 1.500 4.200 1.500 4.600.2"/>'], brief: ["#5a4bb8", '<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V5.500h6V8M4 13h16"/>'],
   note: ["#c99700", '<path d="M5 6h14M5 11h14M5 16h8"/>'], pen: ["#5856d6", '<path d="m5 19 1-4L16 5l3 3L9 18z"/>']
 };
 $$("[data-i]").forEach(e => { const [c, p] = ICONS[e.dataset.i]; e.className = "ic"; e.style.background = c; e.innerHTML = svg(p); });
@@ -858,6 +954,11 @@ function render() {
   $$("[data-f]").forEach(e => { const v = String(c[e.dataset.f] ?? ""); if (e.value !== v) e.value = v; });
   $$("[data-s]").forEach(e => { if (e !== document.activeElement || e.tagName === "SELECT") e.value = S[e.dataset.s]; });
   $$("[data-cur]").forEach(e => e.textContent = c.cur);
+  $$("[data-leg]").forEach(e => e.hidden = !c.terms.some(x => LEGACY.includes(x.id)));
+  $$("[data-who]").forEach(e => e.textContent = recipient(c, e.dataset.who) || "");
+  $("#sumInitial").textContent = money(c, initialSum(c));
+  $("#stampThumb").hidden = $("#stampDel").hidden = !S.stamp; if (S.stamp) $("#stampThumb").src = S.stamp; $("#stampAdd").style.marginLeft = S.stamp ? "" : "auto";
+  $("#zIn").ariaLabel = t.zoomIn; $("#zOut").ariaLabel = t.zoomOut;
   $$("[data-more]").forEach(b => { const box = $("#" + b.dataset.more), full = [...box.querySelectorAll("[data-f]")].some(e => e.dataset.f !== "no" && c[e.dataset.f]), open = full || moreOpen.has(b.dataset.more); b.hidden = full; box.hidden = !open; b.classList.toggle("open", open); b.ariaExpanded = open; });
   $$("[data-p]").forEach(e => e.hidden = +e.dataset.p !== S.step);
   $$("[data-step]").forEach(e => { const n = +e.dataset.step; e.classList.toggle("on", n <= S.step); n === S.step ? e.setAttribute("aria-current", "step") : e.removeAttribute("aria-current"); });
@@ -906,7 +1007,7 @@ function recordMenu(id) {
 }
 function renew(c) {
   const n = norm(structuredClone(c)), b = blank();
-  Object.assign(n, { id: b.id, salt: b.salt, no: b.no, at: Date.now(), sigs: {}, reqs: {}, pays: {} });
+  Object.assign(n, { id: b.id, salt: b.salt, no: b.no, at: Date.now(), sigs: {}, reqs: {}, pays: {}, docLang: "", signDate: b.signDate, ...Object.fromEntries(CO.map(k => [k, S[k] || n[k]])) });
   n.startDate = isDate(c.endDate) ? addDays(c.endDate, 1) : b.startDate; n.endDate = calcEnd(n.startDate, n.months);
   S.contracts[n.id] = n; S.id = n.id; clearBad(); goto(1); toast(T().tRenewed);
 }
@@ -940,10 +1041,12 @@ function problems(c) {
   if (!isDate(c.endDate) || c.endDate < c.startDate) bad.push("endDate");
   const whole = (f, lo, hi) => { if (c[f] !== "" && !(Number.isInteger(+c[f]) && +c[f] >= lo && +c[f] <= hi)) bad.push(f); };
   whole("payDay", 1, 28); whole("noticeDays", 0, 365); whole("refundDays", 0, 365); whole("cards", 0, 99);
-  ["lateFee", "cardFee"].forEach(f => { if (c[f] !== "" && !(Number(c[f]) >= 0)) bad.push(f); });
+  whole("graceDays", 0, 31);
+  if (c.signDate !== "" && !isDate(c.signDate)) bad.push("signDate");
+  ["lateFee", "cardFee", "lateFix", "advance", "rfidDep", "cardDep"].forEach(f => { if (c[f] !== "" && !(Number(c[f]) >= 0)) bad.push(f); });
   return bad;
 }
-const stepOf = f => +$(`[data-f="${f}"]`).closest("[data-p]").dataset.p;
+const stepOf = f => +($(`[data-f="${f}"]`)?.closest("[data-p]").dataset.p || 1);
 function ready(step) {
   const bad = problems(C()).filter(f => !step || stepOf(f) <= step);
   $$("[data-f]").forEach(e => { if (e.dataset.f !== "cur") e.closest(".row")?.classList.toggle("bad", bad.includes(e.dataset.f)); });
@@ -956,7 +1059,7 @@ function ready(step) {
   return false;
 }
 function newContract() {
-  if (!isBlank(C())) { const p = C(), c = blank(); ["cur", "payDay", "noticeDays", "refundDays", "lateFee", "cardFee"].forEach(f => c[f] = p[f]); c.terms = structuredClone(p.terms); S.contracts[c.id] = c; S.id = c.id; }
+  if (!isBlank(C())) { const p = C(), c = blank(); c.cur = p.cur; c.place = ""; if (p.terms.some(x => STD.includes(x.id))) { ["payDay", "graceDays", "lateFix", "rfidDep", "cardDep"].forEach(f => c[f] = p[f]); c.terms = structuredClone(p.terms); } S.contracts[c.id] = c; S.id = c.id; }
   moreOpen.clear();
   clearBad(); goto(1);
 }
@@ -969,13 +1072,15 @@ function signRow(r) {
   openPad({
     title: t["sig" + r[0].toUpperCase() + r.slice(1)], ink: sigState(c, r) === "ok" ? s.ink : null, allowEmpty: !!s,
     preset: r === "agent" && S.preset, send: r !== "agent" && (() => sendLink(r)), req: c.reqs[r], revoke: () => revokeLink(r),
-    onDone: ink => { if (ink) { c.sigs[r] = { ink, fp: fp(c), at: Date.now() }; delete c.reqs[r]; } else delete c.sigs[r]; save(); render(); if (ink) toast(t.tSaved); }
+    onDone: ink => { if (ink && !active(c)) c.docLang = S.lang; if (ink) { c.sigs[r] = { ink, fp: fp(c), at: Date.now() }; delete c.reqs[r]; } else delete c.sigs[r]; save(); render(); if (ink) toast(t.tSaved); }
   });
 }
 function sendLink(r) {
   if (!ready()) return;
-  const c = C(), t = T(), exp = Date.now() + (+S.linkDays || 7) * 864e5, q = { v: 3, cid: c.id, rid: rid(), role: r, lang: S.lang, exp, idh: idh(c), ownerId: mask(c.ownerId), tenantId: mask(c.tenantId), terms: onTerms(c).map(x => x.title || x.text ? { id: x.id, title: x.title, text: x.text } : { id: x.id }) };
-  FIELDS.forEach(f => q[f] = c[f]);
+  const c = C(), t = T(), exp = Date.now() + (+S.linkDays || 7) * 864e5;
+  if (!active(c)) c.docLang = S.lang;
+  const q = { v: 4, cid: c.id, rid: rid(), role: r, lang: docLang(c), exp, idh: idh(c), ownerId: mask(c.ownerId), tenantId: mask(c.tenantId), terms: onTerms(c).map(x => x.title || x.text ? { id: x.id, title: x.title, text: x.text } : { id: x.id }) };
+  FP_FIELDS.forEach(f => { if (c[f] !== "") q[f] = c[f]; });
   if (relayOk(S.webhook)) q.hook = S.webhook;
   const prev = c.reqs[r]; if (prev) tellRevoked(prev.rid);
   c.reqs[r] = { rid: q.rid, fp: fp(c), at: Date.now(), exp };
@@ -997,7 +1102,7 @@ function openShare(title, msg, url, phone, note = "") {
 }
 function applyReply(o) { // returns "" on success, else an i18n key
   const ink = cleanInk(o?.ink);
-  if (!o || o.v !== 3 || !["owner", "tenant"].includes(o.role) || !ink) return "tBadReply";
+  if (!o || ![3, 4].includes(o.v) || !["owner", "tenant"].includes(o.role) || !ink) return "tBadReply";
   const c = Object.hasOwn(S.contracts, o.cid) ? S.contracts[o.cid] : null, q = c?.reqs[o.role];
   if (!c || !q || q.rid !== o.rid) return "tOtherReply";
   if (o.fp !== q.fp || o.fp !== fp(c)) return "tStaleReply";
@@ -1040,11 +1145,12 @@ function startSigner() {
   let q = null, ink = null, agreed = false, done = null, reply = "", name = "", bad = "badLink";
   try {
     const x = dec(location.hash.slice(6));
-    if (x.v === 3 && ["owner", "tenant"].includes(x.role) && HEX.test(x.rid) && HEX.test(x.cid) && Array.isArray(x.terms)) {
+    if ([3, 4].includes(x.v) && ["owner", "tenant"].includes(x.role) && HEX.test(x.rid) && HEX.test(x.cid) && Array.isArray(x.terms)) {
       q = { cid: x.cid, rid: x.rid, role: x.role, exp: +x.exp || 0, idh: String(x.idh || "-").slice(0, 40), hook: relayOk(String(x.hook || "")) ? x.hook : "" };
       IDS.forEach(f => q[f] = String(x[f] ?? "").slice(0, 8));
       q.terms = x.terms.slice(0, 40).filter(k => k && (BUILTIN.includes(k.id) || k.title || k.text)).map(k => ({ id: String(k.id).slice(0, 9), on: true, title: String(k.title || "").slice(0, 80), text: String(k.text || "").slice(0, 1000) }));
-      FIELDS.forEach(f => q[f] = String(x[f] ?? "").slice(0, 1500));
+      q.lang = I18N[x.lang] ? x.lang : "en";
+      FIELDS.forEach(f => q[f] = /^(owner|tenant)Phone$/.test(f) ? "" : String(x[f] ?? "").slice(0, 1500));
       if (I18N[x.lang]) S.lang = x.lang;
       if (problems(q).length) q = null;
       else if (q.exp < Date.now()) { q = null; bad = "expired"; }
@@ -1060,10 +1166,14 @@ function startSigner() {
     }
     const row = (l, v) => v === "" ? "" : `<div class="row"><span>${l}</span><span class="val">${esc(v)}</span></div>`;
     b.innerHTML = `<h1>${t.contract}</h1>
-      <div class="cap"><h2>${t.secLot}</h2></div><div class="list">${row(t.lotNo, q.lotNo)}${row(t.place, q.place)}${row(t.addr, q.addr)}${row(t.no, q.no)}</div>
-      <div class="cap"><h2>${t.secRent}</h2></div><div class="list">${row(t.monthlyRent, money(q, q.monthlyRent))}${row(t.deposit, money(q, q.deposit))}${row(t.startDate, fmtDate(q.startDate))}${row(t.endDate, fmtDate(q.endDate))}</div>
-      <div class="cap"><h2>${t.owner}</h2></div><div class="list">${row(t.name, q.ownerName)}${row(t.phone, q.ownerPhone)}${row(t.idNo, q.ownerId)}${row(t.bank, q.bank)}${row(t.acct, q.acct)}</div>
-      <div class="cap"><h2>${t.tenant}</h2></div><div class="list">${row(t.name, q.tenantName)}${row(t.phone, q.tenantPhone)}${row(t.idNo, q.tenantId)}${row(t.plate, q.plate)}${row(t.model, q.model)}</div>
+      ${S.lang !== q.lang ? `<div class="note">${t.transNote(t.langNames[q.lang])}</div>` : ""}
+      <div class="cap"><h2>${t.secLot}</h2></div><div class="list">${row(t.lotNo, q.lotNo)}${row(t.level, q.level)}${row(t.place, q.place)}${row(t.addr, q.addr)}${row(t.no, q.no)}${row(t.signDate, q.signDate && fmtDate(q.signDate))}</div>
+      <div class="cap"><h2>${t.secRent}</h2></div><div class="list">${row(t.monthlyRent, money(q, q.monthlyRent))}${row(t.startDate, fmtDate(q.startDate))}${row(t.endDate, fmtDate(q.endDate))}</div>
+      ${initial(q).length ? `<div class="cap"><h2>${t.secInitial}</h2></div><div class="list">${initial(q).map(k => row(t[k], money(q, q[k]))).join("")}${initial(q).some(k => k !== "deposit") ? row(t.total, money(q, initialSum(q))) : ""}</div>` : ""}
+      <div class="cap"><h2>${t.owner}</h2></div><div class="list">${row(t.name, q.ownerName)}${row(t.idNo, q.ownerId)}</div>
+      <div class="cap"><h2>${t.tenant}</h2></div><div class="list">${row(t.name, q.tenantName)}${row(t.idNo, q.tenantId)}${row(t.plate, q.plate)}${row(t.model, q.model)}${row(t.rfidNo, q.rfidNo)}${row(t.cardNo, q.cardNo)}</div>
+      ${q.coName || q.agentName ? `<div class="cap"><h2>${t.company}</h2></div><div class="list">${row(t.coName, q.coName)}${row(t.coReg, q.coReg)}${row(t.lblAgent, q.agentName)}${row(t.phone, q.coPhone)}${row(t.ren, q.ren)}</div>` : ""}
+      ${q.acct ? `<div class="cap"><h2>${t.setPayee}</h2></div><div class="list">${row(t.payName, q.payName)}${row(t.bank, q.bank)}${row(t.acct, q.acct)}${row(t.remark, q.remark)}</div>` : ""}
       <div class="cap"><h2>${t.secTerms}</h2></div><div class="list">${q.terms.map(x => { const [h, p] = termText(q, x); return `<div class="row term"><span>${esc(h)}<small style="white-space:pre-wrap">${esc(p)}</small></span></div>`; }).join("")}${q.extraTerms ? `<div class="row term"><span>${t.extraTerms}<small style="white-space:pre-wrap">${esc(q.extraTerms)}</small></span></div>` : ""}</div>
       <div class="cap"><h2>${t.signHere}</h2></div><div class="list"><button class="row nav" id="sSign"><span>${t[q.role]}</span>${ink ? `<span class="thumb">${inkSvg(ink)}</span>` : `<span class="val">${t.tapSign}</span>`}</button>
       <label class="row"><span>${t.name}</span><input id="sName" maxlength="80" autocomplete="name" placeholder="${t.typeName}" value="${esc(name)}"></label>
@@ -1077,7 +1187,7 @@ function startSigner() {
   $("#bSubmit").onclick = async () => {
     if (!ink || !agreed || !name.trim()) return;
     if (q.exp < Date.now()) { q = null; bad = "expired"; return paint(); }
-    const o = { kind: "sign", v: 3, name: name.trim(), cid: q.cid, rid: q.rid, role: q.role, fp: fp(q), at: Date.now(), ink };
+    const o = { kind: "sign", v: 4, name: name.trim(), cid: q.cid, rid: q.rid, role: q.role, fp: fp(q), at: Date.now(), ink };
     reply = `${pageUrl()}#return=${enc(o)}`;
     let sent = false;
     if (q.hook) {
@@ -1092,11 +1202,12 @@ function startSigner() {
 }
 
 /* ---------- PDF ---------- */
-function paginate(blocks, foot) {
+function paginate(blocks, foot, draft) {
   const host = $("#paper"); host.innerHTML = ""; let body;
   const page = () => { const p = document.createElement("div"); p.className = "pg"; p.innerHTML = `<div class="body"></div><div class="pf"><span>${esc(foot)}</span><span></span></div>`; host.append(p); body = p.firstChild; };
   page();
   for (const h of blocks) {
+    if (h === PB) { page(); continue; }
     const w = document.createElement("template"); w.innerHTML = h; const el = w.content.firstElementChild; body.append(el);
     if (body.scrollHeight > body.clientHeight + 1 && body.children.length > 1) {
       el.remove(); const last = body.lastElementChild, head = last.tagName === "H2" && body.children.length > 1 ? last : null;
@@ -1104,38 +1215,123 @@ function paginate(blocks, foot) {
     }
   }
   const all = [...host.children]; all.forEach((p, i) => p.querySelector(".pf span:last-child").textContent = `${i + 1} / ${all.length}`);
+  if (draft) all.forEach(p => p.insertAdjacentHTML("beforeend", `<div class="wm">${T().draft}</div>`));
 }
 const kvRows = list => { const a = list.filter(x => x[1] !== "" && x[1] != null).map(([l, v]) => `<div><span>${l}</span><b>${esc(v)}</b></div>`), out = []; for (let i = 0; i < a.length; i += 2) out.push(`<div class="kv">${a[i]}${a[i + 1] || ""}</div>`); return out; };
 const lines = s => s.split("\n").map(x => `<div class="ln">${esc(x) || "&nbsp;"}</div>`);
-function contractBlocks(role) {
-  const t = T(), c = C(), names = { owner: c.ownerName, tenant: c.tenantName, agent: S.agentName }, tl = onTerms(c);
-  return [`<h1>${t.contract}</h1>`, `<div class="copy">${t["copy" + role]} · ${esc(c.no)}</div>`,
-    `<h2>${t.secLot}</h2>`, ...kvRows([[t.lotNo, c.lotNo], [t.place, c.place]]), ...(c.addr ? [`<div class="kv" style="grid-template-columns:1fr"><div><span>${t.addr}</span><b>${esc(c.addr)}</b></div></div>`] : []),
-    `<h2>${t.secRent}</h2>`, ...kvRows([[t.startDate, fmtDate(c.startDate)], [t.endDate, fmtDate(c.endDate)], [t.monthlyRent, money(c, c.monthlyRent)], [t.deposit, money(c, c.deposit)], [t.months, c.months]]),
-    `<h2>${t.owner}</h2>`, ...kvRows([[t.name, c.ownerName], [t.phone, c.ownerPhone], [t.idNo, c.ownerId], [t.bank, c.bank], [t.acct, c.acct]]),
-    `<h2>${t.tenant}</h2>`, ...kvRows([[t.name, c.tenantName], [t.phone, c.tenantPhone], [t.idNo, c.tenantId], [t.plate, c.plate], [t.model, c.model]]),
-    ...(tl.length ? [`<h2>${t.secTerms}</h2>`] : []), ...tl.map((x, i) => { const [h, b] = termText(c, x); return `<div><b>${i + 1}. ${esc(h)}</b><div style="white-space:pre-wrap">${esc(b)}</div></div>`; }),
-    ...(c.extraTerms.trim() ? [`<h2>${t.extraTerms}</h2>`, ...lines(c.extraTerms.trim())] : []),
-    `<div class="sg">${ROLES.map(r => { const s = sigState(c, r) === "ok" ? c.sigs[r] : null; return `<div><div class="box">${s ? inkSvg(s.ink) : ""}</div><b>${t[r]}</b><small>${esc(s?.name || names[r])}&nbsp;</small><small>${s ? `${t.signed} ${fmtDay(s.at)}` : ""}</small></div>`; }).join("")}</div>`];
-}
-function preview(blocks, name, foot) {
-  if (inApp || typeof window.print !== "function") return ask(T().openBrowser, T().ok, false, true);
-  paginate(blocks, foot); document.documentElement.classList.toggle("ios", isIos);
-  if (isIos) paginate(blocks, foot);
-  const t = T(), g = isIos ? t.gIos : isAndroid ? t.gAnd : [];
-  $("#pvGuide").hidden = !g.length; $("#pvGuide").innerHTML = g.map((x, i) => `<div class="row"><span>${i + 1}</span><span>${x}</span></div>`).join("");
-  $("#pvGo").onclick = () => { $("#preview").close(); doPrint(name); };
-  if (!$("#preview").open) $("#preview").showModal(); $("#preview").scrollTop = 0;
-  const box = $("#pvPages"); box.innerHTML = "";
-  for (const p of $("#paper").children) {
-    const w = document.createElement("div"); w.className = "pvw"; w.append(p.cloneNode(true)); box.append(w);
-    const k = box.clientWidth / w.firstChild.offsetWidth; w.style.width = box.clientWidth + "px"; w.style.height = w.firstChild.offsetHeight * k + "px"; w.firstChild.style.transform = `scale(${k})`;
-  }
-}
 const isIos = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const isAndroid = /Android/.test(navigator.userAgent);
 const inApp = /MicroMessenger|FBAN|FBAV|Instagram|Line\/|; wv\)/.test(navigator.userAgent);
-function exportPdf(role) { if (ready()) preview(contractBlocks(role), baseName(C(), role), C().no); }
+/* ---------- three copies ---------- */
+const PB = "<hr>", ROLE3 = { OWNER: ["owner", "#1f8a4c"], TENANT: ["tenant", "#0a66d6"], COMPANY: ["agent", "#5a4bb8"] };
+function withLang(l, fn) { const was = S.lang; S.lang = l; try { return fn(); } finally { S.lang = was; } }
+const active = c => ROLES.some(r => ["ok", "wait"].includes(sigState(c, r)));
+const docLang = c => active(c) && I18N[c.docLang] ? c.docLang : S.lang;
+const initial = c => ["advance", "deposit", "rfidDep", "cardDep"].filter(k => +c[k] > 0);
+const initialSum = c => initial(c).reduce((n, k) => n + Math.round(+c[k] * 100), 0) / 100;
+const deposits = c => initial(c).filter(k => k !== "advance");
+const recipient = (c, role) => role === "OWNER" ? c.ownerName : role === "TENANT" ? c.tenantName : c.coName || c.agentName;
+const band = (c, role) => `<div class="rb" style="background:${ROLE3[role][1]}"><b>${T()["copy" + role]}</b><span>${esc(recipient(c, role))}</span></div>`;
+const vehicle = c => [c.plate, c.model && `(${c.model})`].filter(Boolean).join(" ");
+const items = c => [["rfidNo", "rfidDep"], ["cardNo", "cardDep"]].filter(([a, b]) => c[a] || +c[b] > 0);
+const ld = (l, v) => v === "" || v == null ? "" : `<div class="ld"><span>${l}</span><b>${esc(v)}</b></div>`;
+const wide = h => h.replace('class="kv"', 'class="kv" style="grid-template-columns:1fr"');
+function table(heads, rows, last) {
+  return `<table class="tb"><thead><tr>${heads.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r, i) => `<tr class="${last && i === rows.length - 1 ? "tot" : ""}">${r.map(x => `<td>${esc(x) || "&nbsp;"}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+// Long tables break between rows: one block per row keeps them inside A4 pages
+const tableRows = (heads, rows) => [table(heads, []), ...rows.map(r => table(heads, [r]).replace('class="tb"', 'class="tb cont"').replace(/<thead>.*<\/thead>/, ""))];
+function agreementBlocks(role) { // identical for every copy, apart from the band
+  const t = T(), c = C(), tl = onTerms(c), ini = initial(c), full = ini.some(k => k !== "deposit");
+  const rows = [[t.monthlyRent, money(c, c.monthlyRent)], ...ini.map(k => [t[k], money(c, c[k])]), ...(full ? [[t.total, money(c, initialSum(c))]] : [])];
+  const sig = r => { const s = sigState(c, r) === "ok" ? c.sigs[r] : null, nm = s?.name || { owner: c.ownerName, tenant: c.tenantName, agent: c.agentName || S.agentName }[r]; return `<div><b class="hd">${r === "agent" && c.coName ? `${t.pBehalf}<br>${esc(c.coName)}` : r === "owner" ? t.pOwner : r === "tenant" ? t.pTenant : t.agent}</b><div class="box">${s ? inkSvg(s.ink) : ""}${s && r === "agent" && c.coName && S.stamp ? `<img class="stamp" src="${S.stamp}" alt="">` : ""}</div>${ld(t.name, nm || "—")}${ld(t.date, s ? fmtDay(s.at) : "—")}${r === "agent" ? ld(t.phone, c.coPhone) + ld(t.ren, c.ren) + ld(t.coReg, c.coReg) : ""}</div>`; };
+  return [band(c, role), `<h1 class="ct">${t.pTitle}</h1>`, `<div class="cs">${esc([c.place, c.addr].filter(Boolean).join(" · "))}</div>`,
+    `<h2>${t.pParties}</h2>`,
+    `<div class="two"><div>${ld(t.signDate, c.signDate ? fmtDate(c.signDate) : "")}</div><div>${ld(t.pPeriod, `${fmtDate(c.startDate)} – ${fmtDate(c.endDate)}`)}</div></div>`,
+    `<div class="two"><div><b class="hd">${t.pOwner}</b>${ld(t.name, c.ownerName)}${ld(t.idNo, c.ownerId)}${ld(t.lotNo, c.lotNo)}${ld(t.level, c.level)}</div><div><b class="hd">${t.pTenant}</b>${ld(t.name, c.tenantName)}${ld(t.idNo, c.tenantId)}${ld(t.pVehicle, vehicle(c))}${ld(t.rfidNo, c.rfidNo)}${ld(t.cardNo, c.cardNo)}</div></div>`,
+    `<h2>${t.pPay}</h2>`,
+    `<div class="two"><div>${table([t.pItem, t.pAmount], rows, full)}</div><div>${c.acct ? `<b class="hd">${t.pAcct}</b>${ld(t.payName, c.payName)}${ld(t.bank, c.bank)}${ld(t.acct, c.acct)}${ld(t.remark, c.remark)}` : ""}</div></div>`,
+    ...(tl.length ? [`<h2>${t.secTerms}</h2>`] : []),
+    ...tl.map((x, i) => { const [h, b] = termText(c, x); return `<div class="cl"><b>${i + 1}. ${esc(h)}</b>&ensp;<span>${esc(b)}</span></div>`; }),
+    ...(c.extraTerms.trim() ? [`<h2>${t.extraTerms}</h2>`, ...lines(c.extraTerms.trim())] : []),
+    `<div class="sg">${["owner", "tenant", "agent"].map(sig).join("")}</div>`];
+}
+function contactRows(c) { const t = T(); return kvRows([[t.company, c.coName], [t.lblAgent, c.agentName || S.agentName], [t.phone, c.coPhone], [t.ren, c.ren]]); }
+function lateRows(c) { const t = T(); return [[t.dueDay, c.payDay ? t.dayN(c.payDay) : ""], ...(c.terms.some(x => x.id === "p5" && x.on && !x.title && !x.text) ? [[t.graceDays.replace(/\s*[(（].*$/, ""), +c.graceDays > 0 ? t.graceN(c.graceDays) : ""], [t.lateFix, +c.lateFix > 0 ? money(c, c.lateFix) : ""]] : [])]; }
+// Refund wording is shown only while the matching standard clauses are in the contract unedited
+const std = (c, id) => c.terms.some(x => x.id === id && x.on && !x.title && !x.text);
+const refundText = (c, k) => { const t = T(); return k === "deposit" ? [std(c, "p2") && t.rDep, std(c, "p4") && t.rDepX].filter(Boolean).join("; ") : std(c, "p2") ? t.rItem : ""; };
+function summaryBlocks(role) {
+  const t = T(), c = C(), per = periods(c), dep = deposits(c), depSum = dep.reduce((n, k) => n + Math.round(+c[k] * 100), 0) / 100;
+  const head = [band(c, role), `<h1>${t["s2" + role]}</h1>`, `<div class="copy">${esc([c.lotNo, c.level, c.place, c.no].filter(Boolean).join(" · "))}</div>`];
+  const held = std(c, "p2") ? c.coName || c.coShort : "", remind = isDate(c.endDate) ? addDays(c.endDate, -30) : "";
+  const end = [`<h2>${t.secEnd}</h2>`, ...kvRows([[t.endDate, fmtDate(c.endDate)], [t.remindOn, remind && fmtDate(remind)]])];
+  const note = `<div class="nt">${t.s2Note}</div>`, it = items(c);
+  const contact = contactRows(c); if (contact.length) contact.unshift(`<h2>${t.secContact}</h2>`);
+  if (role === "OWNER") return [...head,
+    `<div class="hi">${t.rentPer}<b>${esc(money(c, c.monthlyRent))}</b></div>`,
+    ...kvRows([[t.pPeriod, `${fmtDate(c.startDate)} – ${fmtDate(c.endDate)}`], [t.rentTerm, per.length ? money(c, Math.round(+c.monthlyRent * 100) * per.length / 100) : ""]]),
+    `<h2>${t.pTenant}</h2>`, ...kvRows([[t.name, c.tenantName], [t.pVehicle, vehicle(c)], [t.rfidNo, c.rfidNo], [t.cardNo, c.cardNo], ...lateRows(c)]),
+    ...(dep.length ? [`<h2>${t.secDep}</h2>`, table([t.pItem, t.pAmount], [...dep.map(k => [t[k], money(c, c[k])]), [t.depTotal, money(c, depSum)]], true), ...kvRows([[t.heldBy, held]]).map(wide)] : []),
+    ...contact, ...end, note];
+  if (role === "TENANT") return [...head,
+    ...(initial(c).length ? [`<div class="hi">${t.firstPay}<b>${esc(money(c, initialSum(c)))}</b></div>`, table([t.pItem, t.pAmount], [...initial(c).map(k => [t[k], money(c, c[k])]), [t.total, money(c, initialSum(c))]], true)] : []),
+    `<h2>${t.secHow}</h2>`, ...kvRows([[t.rentPer, money(c, c.monthlyRent)], ...lateRows(c)]), ...kvRows([[t.payName, c.payName], [t.bank, c.bank], [t.acct, c.acct], [t.remark, c.remark]]),
+    ...(dep.length ? [`<h2>${t.secDep}</h2>`, table([t.pItem, t.pAmount, t.refundWhen], dep.map(k => [t[k], money(c, c[k]), refundText(c, k)]))] : []),
+    ...(it.length ? [`<h2>${t.secItems}</h2>`, table([t.pItem, t.handed, t.returned], it.map(([a]) => [`${t[a]}: ${c[a] || ""}`, "☐", "☐"]))] : []),
+    ...contact, `<h2>${t.moveOut}</h2>`, ...[t.mo1, ...(it.length ? [t.mo2] : []), t.mo3].map((x, i) => `<div class="ln">${i + 1}. ${x}</div>`),
+    ...end, note];
+  return [...head,
+    `<h2>${t.secPeople}</h2>`, ...kvRows([[t.owner, c.ownerName], [t.phone, c.ownerPhone]]), ...kvRows([[t.idNo, c.ownerId]]), ...kvRows([[t.tenant, c.tenantName], [t.phone, c.tenantPhone], [t.idNo, c.tenantId], [t.pVehicle, vehicle(c)]]),
+    ...(initial(c).length ? [`<h2>${t.secInitial}</h2>`, table([t.pItem, t.pAmount, t.payDate], [...initial(c).map(k => [t[k], money(c, c[k]), ""]), [t.total, money(c, initialSum(c)), ""]], true)] : []),
+    ...(dep.length ? [`<h2>${t.secDep}</h2>`, table([t.pItem, t.pAmount, t.refunded], dep.map(k => [t[k], money(c, c[k]), ""]))] : []),
+    ...(it.length ? [`<h2>${t.secItems}</h2>`, table([t.pItem, t.handed, t.returned], it.map(([a]) => [`${t[a]}: ${c[a] || ""}`, "☐", "☐"]))] : []),
+    `<h2>${t.setPayee}</h2>`, ...kvRows([[t.payName, c.payName], [t.bank, c.bank], [t.acct, c.acct], [t.remark, c.remark], ...lateRows(c)]),
+    `<h2>${t.secRentLog}</h2>`, ...tableRows(["#", t.period, t.due, t.pAmount, t.paid], per.map(p => { const x = c.pays[p.i]; return [String(p.i + 1), `${fmtDate(p.a)} – ${fmtDate(p.z)}`, fmtDate(p.due), money(c, x ? x.amt : c.monthlyRent), x ? fmtDate(x.date) : ""]; })),
+    ...end, note];
+}
+function preview(blocks, name, foot, opt) {
+  if (inApp || typeof window.print !== "function") return ask(T().openBrowser, T().ok, false, true);
+  const root = document.documentElement; root.classList.toggle("ios", isIos);
+  // Shrink a little, only if needed, so the agreement and the summary each stay on one page
+  for (const fs of opt ? [9.6, 9.2, 8.8, 8.4, 8] : [9.6]) { root.style.setProperty("--fs", fs + "pt"); paginate(blocks, foot, opt?.draft); if ($("#paper").children.length <= 2) break; }
+  if (opt && $("#paper").children.length > 2) { root.style.setProperty("--fs", "9.2pt"); paginate(blocks, foot, opt.draft); }
+  const t = T(), g = isIos ? t.gIos : isAndroid ? t.gAnd : [], d = $("#preview");
+  $("#pvGuide").hidden = !g.length; $("#pvGuide").innerHTML = g.map((x, i) => `<div class="row"><span>${i + 1}</span><span>${x}</span></div>`).join("");
+  $("#pvOpts").hidden = !opt;
+  if (opt) {
+    const c = C(), r = ROLE3[opt.role][0], phone = r === "agent" ? "" : c[r + "Phone"], dl = docLang(c);
+    $("#pvOpts").innerHTML = `<div class="row"><span>${t.page2Lang}</span><span class="seg val">${[["en", "EN"], ["zh", "中文"], ["bm", "BM"]].map(([k, n]) => `<button data-cl="${k}" aria-pressed="${k === opt.lang}">${n}</button>`).join("")}</span></div>` + (opt.draft || r === "agent" ? "" : `<button class="row act nav" id="pvWa"><span>${t.sendTo(t[r])} · WhatsApp</span><span class="val"></span></button>`);
+    $("#pvNote").textContent = [opt.draft ? t.draftNote : r === "agent" ? "" : t.attach, dl !== opt.lang ? t.docLangNote(t.langNames[dl]) : ""].filter(Boolean).join(" ");
+    $$("[data-cl]").forEach(b => b.onclick = () => { c.cl = { ...c.cl, [opt.role]: b.dataset.cl }; save(); exportPdf(opt.role); });
+    const w = $("#pvWa"); if (w) w.onclick = () => open(`https://wa.me/${String(phone || "").startsWith("+") ? phone.replace(/\D/g, "") : ""}?text=${encodeURIComponent(withLang(opt.lang, () => `${T().msgHi(recipient(c, opt.role))} ${T().msgCopy(c.lotNo, T()["copy" + opt.role])}`))}`, "_blank", "noopener");
+  }
+  $("#pvNote").hidden = !opt || !$("#pvNote").textContent;
+  $("#pvGo").onclick = () => { d.close(); doPrint(name); };
+  if (!d.open) { zoom = 1; d.showModal(); d.scrollTop = 0; }
+  drawPages();
+}
+let zoom = 1;
+function drawPages() {
+  const box = $("#pvPages"), W = box.clientWidth * zoom; box.innerHTML = "";
+  for (const p of $("#paper").children) {
+    const w = document.createElement("div"); w.className = "pvw"; w.append(p.cloneNode(true)); box.append(w);
+    const k = W / w.firstChild.offsetWidth; w.style.width = W + "px"; w.style.height = w.firstChild.offsetHeight * k + "px"; w.firstChild.style.transform = `scale(${k})`;
+  }
+  $("#zOut").disabled = zoom <= 1; $("#zIn").disabled = zoom >= 3;
+}
+function exportPdf(role) {
+  if (!ready()) return;
+  const c = C(), l = I18N[c.cl?.[role]] ? c.cl[role] : S.lang;
+  preview([...withLang(docLang(c), () => agreementBlocks(role)), PB, ...withLang(l, () => summaryBlocks(role))], baseName(c, role), c.no, { role, lang: l, draft: !signed(c) });
+}
+async function loadStamp(file) {
+  try {
+    const im = await createImageBitmap(file), k = Math.min(1, 360 / Math.max(im.width, im.height)), cv = document.createElement("canvas");
+    cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+    S.stamp = cv.toDataURL("image/png"); save(); render();
+  } catch { toast(T().tBadFile); }
+}
 function doPrint(name) {
   const old = "签契 · SignFlow"; document.title = name; // the title becomes the PDF file name
   const restore = () => { document.title = old; removeEventListener("pointerdown", restore); };
@@ -1173,7 +1369,7 @@ function receipt(i) {
   const t = T(), c = C(), x = c.pays[i], p = periods(c)[i], n = p2(+i + 1), rno = `${c.no || "SF"}-R${n}`;
   $("#rent").close();
   preview([`<h1>${t.receiptT}</h1>`, `<div class="copy">${esc(rno)}</div>`, `<div class="big">${esc(money(c, x.amt))}</div>`,
-    `<h2>${t.paid}</h2>`, ...kvRows([[t.payDate, fmtDate(x.date)], [t.method, x.how], [t.from, c.tenantName], [t.to, c.ownerName], [t.lotNo, c.lotNo], [t.place, c.place], [t.plate, c.plate], [t.no, c.no]]),
+    `<h2>${t.paid}</h2>`, ...kvRows([[t.payDate, fmtDate(x.date)], [t.method, x.how], [t.from, c.tenantName], [t.to, c.ownerName], [t.collectedBy, c.coName], [t.lotNo, c.lotNo], [t.place, c.place], [t.plate, c.plate], [t.no, c.no]]),
     ...kvRows(p ? [[t.period, `${fmtDate(p.a)} – ${fmtDate(p.z)}`]] : []).map(h => h.replace('class="kv"', 'class="kv" style="grid-template-columns:1fr"'))], baseName(c, `RECEIPT-${n}`), rno);
 }
 
@@ -1184,7 +1380,7 @@ function download(text, type, name) {
 }
 function exportAll() {
   const list = Object.values(S.contracts).filter(c => !isBlank(c));
-  download(JSON.stringify({ app: "signflow", v: 3, contracts: list, agentName: S.agentName, email: S.email, webhook: S.webhook, preset: S.preset }), "application/json", baseName({ lotNo: "ALL", ownerName: "ALL", tenantName: "ALL" }, "BACKUP") + ".json");
+  download(JSON.stringify({ app: "signflow", v: 3, contracts: list, ...Object.fromEntries(CO.map(k => [k, S[k]])), stamp: S.stamp, email: S.email, webhook: S.webhook, preset: S.preset }), "application/json", baseName({ lotNo: "ALL", ownerName: "ALL", tenantName: "ALL" }, "BACKUP") + ".json");
   toast(T().tExported);
 }
 async function importAll(file) {
@@ -1193,7 +1389,8 @@ async function importAll(file) {
   if (!await ask(T().qRestore(list.length), T().restore)) return;
   let n = 0; list.forEach(c => { const have = S.contracts[c.id]; if (!have || have.at < c.at) { S.contracts[c.id] = c; n++; } });
   const str = v => String(v ?? "").slice(0, 300);
-  S.agentName ||= str(x.agentName); S.email ||= str(x.email); if (!S.webhook && relayOk(str(x.webhook))) S.webhook = str(x.webhook); S.preset ||= cleanInk(x.preset);
+  CO.forEach(k => S[k] ||= str(x[k])); if (!S.stamp && typeof x.stamp === "string" && x.stamp.length < 1e6 && /^data:image\/png;base64,[\w+/=]+$/.test(x.stamp)) S.stamp = x.stamp;
+  S.email ||= str(x.email); if (!S.webhook && relayOk(str(x.webhook))) S.webhook = str(x.webhook); S.preset ||= cleanInk(x.preset);
   save(); render(); toast(T().tRestored(n));
 }
 
@@ -1210,7 +1407,7 @@ function ics() {
 function backup() {
   if (!ready()) return;
   const c = C(), o = { kind: "backup", id: c.id, qid: rid(), fileName: baseName(c, "BACKUP"), agentName: S.agentName, email: S.email, createdAt: new Date().toISOString() };
-  FIELDS.forEach(f => o[f] = c[f]);
+  ["no", "place", "lotNo", "cur", "monthlyRent", "deposit", "startDate", "months", "endDate", "ownerName", "ownerPhone", "tenantName", "tenantPhone", "plate"].forEach(f => o[f] = c[f]);
   S.queue = [...S.queue.filter(q => q.id !== c.id), o]; save(); render(); flush(false);
 }
 let flushing = false;
@@ -1285,6 +1482,7 @@ document.addEventListener("click", async e => {
   if (D.m) { const c = C(); c.months = Math.min(120, Math.max(1, (parseInt(c.months, 10) || 12) + +D.m)); c.endDate = calcEnd(c.startDate, c.months); c.at = Date.now(); save(); return render(); }
   if (D.sig) return signRow(D.sig);
   if (D.pdf) return exportPdf(D.pdf);
+  if (b.id === "zIn" || b.id === "zOut") { zoom = Math.min(3, Math.max(1, zoom + (b.id === "zIn" ? .5 : -.5))); return drawPages(); }
   if (D.open) { S.id = D.open; $("#records").close(); clearBad(); moreOpen.clear(); return goto(signed(C()) ? 3 : 1); }
   if (D.rec) return recordMenu(D.rec);
   if (D.filter) { filter = D.filter; return renderRecords(); }
@@ -1304,6 +1502,8 @@ document.addEventListener("click", async e => {
     case "ics": return ics();
     case "sync": return backup();
     case "rent": return openRent();
+    case "stampAdd": $("#stampFile").value = ""; return $("#stampFile").click();
+    case "stampDel": S.stamp = ""; save(); return render();
     case "addTerm": return openTerm(null);
     case "exportAll": return exportAll();
     case "importAll": $("#restoreFile").value = ""; return $("#restoreFile").click();
@@ -1314,22 +1514,30 @@ document.addEventListener("click", async e => {
   else if (b.id === "pasteOk") { if (importReply($("#pasteText").value)) $("#paste").close(); }
   else if (b.id === "bSample") {
     const s = today();
-    Object.assign(C(), { lotNo: "B1-042", cur: "RM", monthlyRent: "180", deposit: "360", startDate: s, months: 12, endDate: calcEnd(s, 12), ownerName: "Tan Wei Ming", ownerPhone: "+60123456789", tenantName: "Lim Jia Hao", tenantPhone: "+6591234567", place: "Sunrise Residence", plate: "ABC 1234", extraTerms: t.sampleNote });
+    Object.assign(C(), { lotNo: "B1-042", cur: "RM", monthlyRent: "180", advance: "180", deposit: "180", rfidDep: "150", cardDep: "150", level: "B1", rfidNo: "0012345678", cardNo: "042", ownerId: "800101-01-1234", tenantId: "900202-14-5678", model: "Myvi", startDate: s, months: 12, endDate: calcEnd(s, 12), ownerName: "Tan Wei Ming", ownerPhone: "+60123456789", tenantName: "Lim Jia Hao", tenantPhone: "+6591234567", place: "Sunrise Residence", plate: "ABC 1234", extraTerms: "" });
     clearBad(); save(); render(); toast(t.tSample);
   }
 });
 document.addEventListener("input", e => {
   const { f, s, c } = e.target.dataset, k = C();
   if (f) {
+    if (f === "monthlyRent") ["advance", "deposit"].forEach(x => { if (k[x] === "" || k[x] === k.monthlyRent) { k[x] = e.target.value; $(`[data-f="${x}"]`).value = k[x]; } });
     k[f] = e.target.value; k.at = Date.now(); e.target.closest(".row")?.classList.remove("bad");
     if (f === "cur") $$("[data-cur]").forEach(x => x.textContent = k.cur);
     if (f === "startDate" || f === "months") { k.endDate = calcEnd(k.startDate, k.months); $('[data-f="endDate"]').value = k.endDate; }
+    $("#sumInitial").textContent = money(k, initialSum(k));
     $("#bSample").hidden = S.step !== 1 || !isBlank(k); save(); drawName();
-  } else if (s) { S[s] = e.target.value.trim(); save(); }
+  } else if (s) {
+    S[s] = e.target.value.trim();
+    // company details reach contracts nobody has signed or been asked to sign
+    if (CO.includes(s)) Object.values(S.contracts).forEach(x => { if (!Object.keys(x.sigs).length && !Object.keys(x.reqs).length) x[s] = S[s]; });
+    save();
+  }
   else if (c) { k.terms.find(x => x.id === c).on = e.target.checked; k.at = Date.now(); save(); }
 });
 document.addEventListener("change", e => {
-  if (e.target.id === "pinOn") { if (e.target.checked) Lock.open("set"); else { S.pin = null; save(); render(); toast(T().tPinOff); } }
+  if (e.target.id === "stampFile") { if (e.target.files[0]) loadStamp(e.target.files[0]); }
+  else if (e.target.id === "pinOn") { if (e.target.checked) Lock.open("set"); else { S.pin = null; save(); render(); toast(T().tPinOff); } }
   else if (e.target.id === "restoreFile") { if (e.target.files[0]) importAll(e.target.files[0]); }
   else if (e.target.closest("[data-p='2']") && e.target.dataset.f) render();
   else if (e.target.dataset.s === "webhook") { if (S.webhook && !relayOk(S.webhook) && !/^https:\/\//.test(S.webhook)) toast(T().tUrl); render(); }
