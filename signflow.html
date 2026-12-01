@@ -632,6 +632,7 @@ const CLAUSES = {
 };
 
 const MORE4 = {
+  byAdvance: ["Paid by advance", "预付抵付", "Dari sewa pendahuluan"], nextDue: ["Next rent due", "下一次付租", "Sewa seterusnya"],
   level: ["Level", "楼层", "Aras"], signDate: ["Agreement Date", "签约日期", "Tarikh Perjanjian"], rfidNo: ["RFID No.", "RFID 号码", "No. RFID"], cardNo: ["Access Card No.", "门禁卡号码", "No. Kad Akses"],
   secInitial: ["Initial Payment", "首期付款", "Bayaran Awal"], advance: ["Advance Rental", "预付租金", "Sewa Pendahuluan"], deposit: ["Rental Deposit", "租金押金", "Deposit Sewa"], rfidDep: ["RFID Deposit", "RFID 押金", "Deposit RFID"], cardDep: ["Access Card Deposit", "门禁卡押金", "Deposit Kad Akses"], total: ["Total Initial Payment", "首期总额", "Jumlah Bayaran Awal"],
   graceDays: ["Grace period (days)", "宽限（天）", "Tempoh tangguh (hari)"], lateFix: ["Late payment fee", "迟付费（每次）", "Denda lewat (setiap kali)"],
@@ -655,6 +656,7 @@ const MORE4_TIPS = {
 Object.entries(MORE4_TIPS).forEach(([k, v]) => ["en", "zh", "bm"].forEach((l, i) => I18N[l].tips[k] = v[i]));
 const ord = n => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
 Object.assign(CLAUSES.en, {
+  p6: () => ["ADVANCE RENTAL", "Advance Rental, where paid, is applied to the rental of the first month."],
   p1: c => ["MANAGEMENT", `The Owner appoints ${c.coName || "the Company"}${c.coName && c.coShort ? ` (“${c.coShort}”)` : ""} to manage this car park, including collection of rental and deposits on the Owner's behalf.`],
   p2: c => ["DEPOSITS", `Deposits shall be held by ${c.coShort || c.coName || "the Company"} on behalf of the Owner and are refundable upon expiry or termination of the tenancy, subject to settlement of outstanding rental or charges.` + (+c.rfidDep > 0 || +c.cardDep > 0 ? " RFID and Access Card deposits are refundable upon return of the respective items." : "")],
   p3: () => ["USE", "The car park is for private vehicle parking only and shall not be used for any other purpose."],
@@ -662,6 +664,7 @@ Object.assign(CLAUSES.en, {
   p5: (c, m) => ["LATE PAYMENT", `Monthly rental is due ${c.payDay ? `on the ${ord(+c.payDay)} day of each month` : "each month"}${+c.graceDays > 0 ? ` with ${c.graceDays} days grace period` : ""}.` + (+c.lateFix > 0 ? ` A fixed late payment fee of ${m(c.lateFix)} will be imposed for payment after ${+c.graceDays > 0 ? "the grace period" : "the due date"}.` : "")]
 });
 Object.assign(CLAUSES.zh, {
+  p6: () => ["预付租金", "预付租金（如有支付）用于抵付第 1 个月的租金。"],
   p1: c => ["管理", `屋主委任${c.coName || "本公司"}${c.coName && c.coShort ? `（“${c.coShort}”）` : ""}管理此车位，包括代屋主收取租金和押金。`],
   p2: c => ["押金", `押金由${c.coShort || c.coName || "本公司"}代屋主保管，租约期满或终止后，在结清欠租或费用的前提下退还。` + (+c.rfidDep > 0 || +c.cardDep > 0 ? "RFID 与门禁卡押金在交还相应物品后退还。" : "")],
   p3: () => ["用途", "此车位仅供停放私家车，不得作其他用途。"],
@@ -669,6 +672,7 @@ Object.assign(CLAUSES.zh, {
   p5: (c, m) => ["迟付", `租金须于每月${c.payDay ? ` ${c.payDay} 日` : ""}支付${+c.graceDays > 0 ? `，宽限 ${c.graceDays} 天` : ""}。` + (+c.lateFix > 0 ? `${+c.graceDays > 0 ? "宽限期" : "付款日"}后付款，须付固定迟付费 ${m(c.lateFix)}。` : "")]
 });
 Object.assign(CLAUSES.bm, {
+  p6: () => ["SEWA PENDAHULUAN", "Sewa Pendahuluan, jika dibayar, digunakan untuk sewa bulan pertama."],
   p1: c => ["PENGURUSAN", `Pemilik melantik ${c.coName || "Syarikat"}${c.coName && c.coShort ? ` (“${c.coShort}”)` : ""} untuk mengurus petak ini, termasuk mengutip sewa dan deposit bagi pihak Pemilik.`],
   p2: c => ["DEPOSIT", `Deposit dipegang oleh ${c.coShort || c.coName || "Syarikat"} bagi pihak Pemilik dan dipulangkan apabila sewaan tamat atau ditamatkan, tertakluk kepada penjelasan tunggakan sewa atau caj.` + (+c.rfidDep > 0 || +c.cardDep > 0 ? " Deposit RFID dan kad akses dipulangkan apabila barang berkenaan dikembalikan." : "")],
   p3: () => ["KEGUNAAN", "Petak ini hanya untuk letak kenderaan persendirian dan tidak boleh digunakan bagi tujuan lain."],
@@ -731,7 +735,7 @@ const CO = ["coName", "coShort", "coReg", "agentName", "coPhone", "ren", "payNam
 const F3 = ["no", "place", "addr", "lotNo", "cur", "monthlyRent", "deposit", "startDate", "months", "endDate", "ownerName", "ownerPhone", "tenantName", "tenantPhone", "plate", "model", "bank", "acct", "payDay", "noticeDays", "refundDays", "lateFee", "cards", "cardFee", "extraTerms"];
 const FIELDS = [...F3, "level", "signDate", "rfidNo", "cardNo", "advance", "rfidDep", "cardDep", "graceDays", "lateFix", ...CO.filter(k => !F3.includes(k))];
 const FP_FIELDS = FIELDS.filter(f => !/Phone$/.test(f) || f === "coPhone"); // party phones are not part of the signed page
-const IDS = ["ownerId", "tenantId"], LEGACY = ["c1", "c2", "c3", "c4"], STD = ["p1", "p2", "p3", "p4", "p5"], BUILTIN = [...LEGACY, ...STD], HEX = /^[a-f0-9]{32}$/;
+const IDS = ["ownerId", "tenantId"], LEGACY = ["c1", "c2", "c3", "c4"], STD = ["p1", "p2", "p3", "p4", "p5", "p6"], BUILTIN = [...LEGACY, ...STD], HEX = /^[a-f0-9]{32}$/;
 const T = () => I18N[S.lang];
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const rid = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
@@ -805,7 +809,7 @@ const autoNo = id => `SF-${today().replace(/-/g, "")}-${id.slice(0, 4).toUpperCa
 function blank() {
   const s = today(), id = rid(), c = { id, salt: rid(), at: Date.now() };
   [...FIELDS, ...IDS].forEach(f => c[f] = "");
-  return Object.assign(c, { no: autoNo(id), cur: "RM", startDate: s, months: 12, endDate: calcEnd(s, 12), signDate: s, payDay: "1", graceDays: "5", lateFix: "20", ...Object.fromEntries(CO.map(k => [k, S?.[k] || ""])), cl: {}, docLang: "", terms: STD.map(id => ({ id, on: true, title: "", text: "" })), sigs: {}, reqs: {}, pays: {} });
+  return Object.assign(c, { no: autoNo(id), cur: "RM", startDate: s, months: 12, endDate: calcEnd(s, 12), signDate: s, payDay: "1", graceDays: "5", lateFix: "20", rfidDep: "150", ...Object.fromEntries(CO.map(k => [k, S?.[k] || ""])), cl: {}, docLang: "", terms: STD.map(id => ({ id, on: true, title: "", text: "" })), sigs: {}, reqs: {}, pays: {} });
 }
 // Every stored, restored or older contract passes through here
 function norm(x) {
@@ -829,7 +833,8 @@ function norm(x) {
     if (!old && q && HEX.test(q.rid)) c.reqs[r] = { rid: q.rid, fp: up(q.fp), at: +q.at || 0, exp: +q.exp || 0 };
   });
   Object.entries(x.pays || {}).forEach(([k, p]) => { if (/^\d{1,3}$/.test(k) && p && isDate(str(p.date)) && +p.amt > 0) c.pays[k] = { date: str(p.date, 10), amt: String(+p.amt), how: str(p.how, 40) }; });
-  return isBlank(c) && c.terms.some(t => LEGACY.includes(t.id)) ? Object.assign(blank(), { id: c.id, no: c.no, at: c.at }) : c;
+  // an empty draft has nothing to keep, so it takes the current defaults
+  return isBlank(c) && !c.terms.some(t => t.id === "p6" || t.title || t.text) ? Object.assign(blank(), { id: c.id, no: c.no, at: c.at }, Object.fromEntries(CO.map(k => [k, c[k]]))) : c;
 }
 function load() {
   const c = blank(), d = { lang: guessLang(), step: 1, id: c.id, contracts: { [c.id]: c }, ...Object.fromEntries(CO.map(k => [k, ""])), stamp: "", email: "", webhook: "", linkDays: "7", pin: null, preset: null, queue: [], fails: 0, until: 0 };
@@ -972,7 +977,7 @@ function render() {
   $("#sigRows").innerHTML = `<div class="sigs2">${ROLES.map(r => { const k = sigState(c, r); return `<button class="sigcard" data-sig="${r}"><b>${t[r]}</b><span class="st ${k === "exp" ? "warn" : k}">${stText(k)}</span><span class="area ${k === "ok" ? "" : "none"}">${k === "ok" ? inkSvg(c.sigs[r].ink) : svg(ICONS.pen[1])}</span></button>`; }).join("")}</div>`;
   $("#replyRows").hidden = !["owner", "tenant"].some(r => ["wait", "exp"].includes(sigState(c, r))); $("#rCheck").hidden = !relayOk(S.webhook);
   $("#qCount").textContent = S.queue.length ? t.qText(S.queue.length) : "";
-  $("#rentCount").textContent = `${Object.keys(c.pays).length}/${c.months || 0}`;
+  $("#rentCount").textContent = `${Object.keys(c.pays).length + covered(c, 0)}/${c.months || 0}`;
   $("#rStamp").hidden = c.cur !== "RM";
   $("#pinOn").checked = !!S.pin; $("#rPin").hidden = !S.pin;
   $("#presetThumb").innerHTML = inkSvg(S.preset);
@@ -1059,7 +1064,7 @@ function ready(step) {
   return false;
 }
 function newContract() {
-  if (!isBlank(C())) { const p = C(), c = blank(); c.cur = p.cur; c.place = ""; if (p.terms.some(x => STD.includes(x.id))) { ["payDay", "graceDays", "lateFix", "rfidDep", "cardDep"].forEach(f => c[f] = p[f]); c.terms = structuredClone(p.terms); } S.contracts[c.id] = c; S.id = c.id; }
+  if (!isBlank(C())) { const p = C(), c = blank(); c.cur = p.cur; c.place = ""; if (p.terms.some(x => STD.includes(x.id))) { ["payDay", "graceDays", "lateFix", "cardDep"].forEach(f => c[f] = p[f]); c.terms = structuredClone(p.terms); if (!c.terms.some(x => x.id === "p6")) c.terms.push({ id: "p6", on: true, title: "", text: "" }); } S.contracts[c.id] = c; S.id = c.id; }
   moreOpen.clear();
   clearBad(); goto(1);
 }
@@ -1276,7 +1281,7 @@ function summaryBlocks(role) {
     ...contact, ...end, note];
   if (role === "TENANT") return [...head,
     ...(initial(c).length ? [`<div class="hi">${t.firstPay}<b>${esc(money(c, initialSum(c)))}</b></div>`, table([t.pItem, t.pAmount], [...initial(c).map(k => [t[k], money(c, c[k])]), [t.total, money(c, initialSum(c))]], true)] : []),
-    `<h2>${t.secHow}</h2>`, ...kvRows([[t.rentPer, money(c, c.monthlyRent)], ...lateRows(c)]), ...kvRows([[t.payName, c.payName], [t.bank, c.bank], [t.acct, c.acct], [t.remark, c.remark]]),
+    `<h2>${t.secHow}</h2>`, ...kvRows([[t.rentPer, money(c, c.monthlyRent)], ...lateRows(c), [t.nextDue, covered(c, 0) && per[1] ? fmtDate(per[1].due) : ""]]), ...kvRows([[t.payName, c.payName], [t.bank, c.bank], [t.acct, c.acct], [t.remark, c.remark]]),
     ...(dep.length ? [`<h2>${t.secDep}</h2>`, table([t.pItem, t.pAmount, t.refundWhen], dep.map(k => [t[k], money(c, c[k]), refundText(c, k)]))] : []),
     ...(it.length ? [`<h2>${t.secItems}</h2>`, table([t.pItem, t.handed, t.returned], it.map(([a]) => [`${t[a]}: ${c[a] || ""}`, "☐", "☐"]))] : []),
     ...contact, `<h2>${t.moveOut}</h2>`, ...[t.mo1, ...(it.length ? [t.mo2] : []), t.mo3].map((x, i) => `<div class="ln">${i + 1}. ${x}</div>`),
@@ -1287,7 +1292,7 @@ function summaryBlocks(role) {
     ...(dep.length ? [`<h2>${t.secDep}</h2>`, table([t.pItem, t.pAmount, t.refunded], dep.map(k => [t[k], money(c, c[k]), ""]))] : []),
     ...(it.length ? [`<h2>${t.secItems}</h2>`, table([t.pItem, t.handed, t.returned], it.map(([a]) => [`${t[a]}: ${c[a] || ""}`, "☐", "☐"]))] : []),
     `<h2>${t.setPayee}</h2>`, ...kvRows([[t.payName, c.payName], [t.bank, c.bank], [t.acct, c.acct], [t.remark, c.remark], ...lateRows(c)]),
-    `<h2>${t.secRentLog}</h2>`, ...tableRows(["#", t.period, t.due, t.pAmount, t.paid], per.map(p => { const x = c.pays[p.i]; return [String(p.i + 1), `${fmtDate(p.a)} – ${fmtDate(p.z)}`, fmtDate(p.due), money(c, x ? x.amt : c.monthlyRent), x ? fmtDate(x.date) : ""]; })),
+    `<h2>${t.secRentLog}</h2>`, ...tableRows(["#", t.period, t.due, t.pAmount, t.paid], per.map(p => { const x = c.pays[p.i]; return [String(p.i + 1), `${fmtDate(p.a)} – ${fmtDate(p.z)}`, fmtDate(p.due), money(c, x ? x.amt : c.monthlyRent), x ? fmtDate(x.date) : covered(c, p.i) ? t.byAdvance : ""]; })),
     ...end, note];
 }
 function preview(blocks, name, foot, opt) {
@@ -1349,10 +1354,12 @@ function periods(c) {
   }
   return out;
 }
+// Advance rental covers month 1 when the contract says so and it is a full month
+const covered = (c, i) => +i === 0 && !c.pays[0] && std(c, "p6") && +c.advance > 0 && +c.advance >= +c.monthlyRent;
 function openRent() { if (!ready()) return; renderRent(); $("#rent").showModal(); }
 function renderRent() {
   const t = T(), c = C(), d = today();
-  $("#rentList").innerHTML = `<div class="list">${periods(c).map(p => { const x = c.pays[p.i], late = !x && p.due < d; return `<button class="row sub nav" data-pay="${p.i}"><span>${fmtDate(p.a)} – ${fmtDate(p.z)}<small>${x ? `${t.paid} ${fmtDate(x.date)}` : `${t.due} ${fmtDate(p.due)}`}</small></span><span class="val ${x ? "ok" : late ? "warn" : ""}">${x ? money(c, x.amt) : late ? t.overdue : t.unpaid}</span></button>`; }).join("")}</div>`;
+  $("#rentList").innerHTML = `<div class="list">${periods(c).map(p => { const x = c.pays[p.i], cov = covered(c, p.i), late = !x && !cov && p.due < d; return `<button class="row sub nav" data-pay="${p.i}"><span>${fmtDate(p.a)} – ${fmtDate(p.z)}<small>${x ? `${t.paid} ${fmtDate(x.date)}` : cov ? t.byAdvance : `${t.due} ${fmtDate(p.due)}`}</small></span><span class="val ${x || cov ? "ok" : late ? "warn" : ""}">${x ? money(c, x.amt) : cov ? money(c, c.monthlyRent) : late ? t.overdue : t.unpaid}</span></button>`; }).join("")}</div>`;
 }
 function payRow(i) {
   const t = T(), c = C(), x = c.pays[i];
