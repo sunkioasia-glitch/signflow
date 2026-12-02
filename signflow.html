@@ -1042,10 +1042,45 @@ async function encZ(o) { // falls back to the plain form where the browser canno
   const raw = new TextEncoder().encode(JSON.stringify(o));
   try { if (!window.CompressionStream) throw 0; const z = await pipe(raw, new CompressionStream("deflate-raw")); return z.length < raw.length ? "z." + b64u(z) : b64u(raw); } catch { return b64u(raw); }
 }
+// Small raw-deflate decoder for phones whose browser has no DecompressionStream (e.g. iPhone before iOS 16.4)
+function inflateRaw(src) {
+  let pos = 0, bit = 0; const out = [];
+  const bits = n => { let v = 0; for (let i = 0; i < n; i++) { if (pos >= src.length) throw 0; v |= ((src[pos] >> bit) & 1) << i; if (++bit === 8) { bit = 0; pos++; } } return v; };
+  const build = lens => { const count = new Uint16Array(16), sym = new Uint16Array(lens.length), offs = new Uint16Array(16); lens.forEach(l => count[l]++); count[0] = 0; for (let i = 1; i < 16; i++) offs[i] = offs[i - 1] + count[i - 1]; lens.forEach((l, k) => { if (l) sym[offs[l]++] = k; }); return { count, sym }; };
+  const decode = h => { let code = 0, first = 0, index = 0; for (let len = 1; len < 16; len++) { code |= bits(1); const c = h.count[len]; if (code - c < first) return h.sym[index + (code - first)]; index += c; first = (first + c) << 1; code <<= 1; } throw 0; };
+  const LB = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258], LE = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+  const DB = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577], DE = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+  let last;
+  do {
+    last = bits(1); const type = bits(2);
+    if (type === 0) { if (bit) { bit = 0; pos++; } const len = src[pos] | src[pos + 1] << 8; pos += 4; if (pos + len > src.length) throw 0; for (let i = 0; i < len; i++) out.push(src[pos++]); continue; }
+    let lh, dh;
+    if (type === 1) { lh = build(Array.from({ length: 288 }, (_, i) => i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8)); dh = build(Array(30).fill(5)); }
+    else if (type === 2) {
+      const nl = bits(5) + 257, nd = bits(5) + 1, nc = bits(4) + 4, ORD = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15], cl = Array(19).fill(0);
+      for (let i = 0; i < nc; i++) cl[ORD[i]] = bits(3);
+      const ch = build(cl), l = [];
+      while (l.length < nl + nd) { const k = decode(ch); if (k < 16) l.push(k); else { let r, v = 0; if (k === 16) { if (!l.length) throw 0; v = l[l.length - 1]; r = 3 + bits(2); } else if (k === 17) r = 3 + bits(3); else r = 11 + bits(7); while (r--) l.push(v); } }
+      lh = build(l.slice(0, nl)); dh = build(l.slice(nl, nl + nd));
+    } else throw 0;
+    for (;;) {
+      const k = decode(lh); if (k < 256) { out.push(k); continue; } if (k === 256) break;
+      const len = LB[k - 257] + bits(LE[k - 257]), d = decode(dh), dist = DB[d] + bits(DE[d]); if (dist > out.length || out.length > 4e6) throw 0;
+      for (let i = 0; i < len; i++) out.push(out[out.length - dist]);
+    }
+  } while (!last);
+  return new Uint8Array(out);
+}
 async function unzipHash(tag) { // "#sign=z.…" → the plain form the signer page reads
   const z = location.hash.slice(tag.length + 4); // after "#sign=z."
-  try { const u = await pipe(Uint8Array.from(atob(z.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)), new DecompressionStream("deflate-raw")); history.replaceState(null, "", "#" + tag + "=" + b64u(u)); }
-  catch { history.replaceState(null, "", "#" + tag + "=x"); }
+  let u = null;
+  try {
+    const raw = Uint8Array.from(atob(z.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+    try { if (!window.DecompressionStream) throw 0; u = await Promise.race([pipe(raw, new DecompressionStream("deflate-raw")), new Promise((_, no) => setTimeout(no, 3000))]); } // never wait forever
+    catch { u = inflateRaw(raw); }
+    JSON.parse(new TextDecoder().decode(u));
+  } catch { u = null; }
+  history.replaceState(null, "", "#" + tag + "=" + (u ? b64u(u) : "x"));
 }
 const dec = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))));
 const token = (s, max = 24) => Array.from((s || "").trim().replace(/[^\p{L}\p{N}_-]+/gu, "_")).slice(0, max).join("").replace(/^_+|_+$/g, "") || "NA";
