@@ -269,6 +269,27 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
 .pg .nt { color: #666; font-size: 8.5pt; padding-top: 3mm; }
 .pg .wm { position: absolute; inset: 0; display: grid; place-items: center; font-size: 100pt; font-weight: 800; color: rgba(0,0,0,.07); transform: rotate(-32deg); pointer-events: none; white-space: nowrap; }
 .ios .pg { padding: 4mm 15mm 14mm; }
+/* ---- v17: quiet invoice look ---- */
+.pg { color: #1d1d1f; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif; line-height: 1.42; padding: 13mm 16mm 16mm; letter-spacing: 0; }
+.pg .pf { left: 16mm; right: 16mm; bottom: 8mm; color: #86868b; font-size: 7.5pt; border-top: .2mm solid #d2d2d7; padding-top: 1.6mm; }
+.pg .dh { display: flex; justify-content: space-between; align-items: flex-start; gap: 8mm; padding-bottom: 4mm; margin-bottom: 4mm !important; border-bottom: .2mm solid #d2d2d7; }
+.pg .dh b { display: block; font-size: 1.2em; font-weight: 600; letter-spacing: -.01em; } .pg .dh small { display: block; color: #86868b; font-size: .82em; margin-top: .5mm; }
+.pg .dh > div:last-child { text-align: right; flex: none; max-width: 55%; } .pg .dh > div:last-child b { font-size: 1.75em; font-weight: 600; }
+.pg .facts { display: flex; flex-wrap: wrap; gap: 2mm 10mm; margin-bottom: 1.5mm !important; }
+.pg .facts span { display: block; color: #86868b; font-size: .8em; } .pg .facts b { display: block; font-weight: 500; }
+.pg h2 { font-size: .8em; font-weight: 600; color: #86868b; text-transform: uppercase; letter-spacing: .05em; padding-top: 1.1em; padding-bottom: .5mm; border-bottom: .2mm solid #d2d2d7; margin-bottom: .5em !important; }
+.pg .hd { font-weight: 600; }
+.pg .ld, .pg .kv div { border-bottom: 0; padding: .14em 0; } .pg .ld span, .pg .kv span { color: #86868b; } .pg .ld b, .pg .kv b { font-weight: 500; }
+.pg .tb th, .pg .tb td { border: 0; border-bottom: .2mm solid #e8e8ed; padding: .22em 1.5mm .22em 0; } .pg .tb th { background: none; color: #86868b; font-weight: 500; font-size: .85em; border-bottom-color: #d2d2d7; }
+.pg .tb :is(th, td):last-child { text-align: right; padding-right: 0; } .pg .tb .tot td { font-weight: 600; border-top: .25mm solid #1d1d1f; border-bottom: 0; }
+.pg .cl { text-align: left; font-size: .94em; } .pg .cl b { font-weight: 600; }
+.pg .sg { gap: 8mm; padding-top: 1em; } .pg .sg .hd { min-height: 3em; font-size: .9em; } .pg .box { height: 16mm; border-bottom: .25mm solid #1d1d1f; } .pg .stamp { max-height: 17mm; max-width: 22mm; }
+.pg .hi { background: none; border-radius: 0; padding: 0 0 2mm; border-bottom: .2mm solid #d2d2d7; } .pg .hi b { font-size: 20pt; font-weight: 600; }
+.pg .big { font-size: 26pt; font-weight: 600; letter-spacing: -.02em; margin: 1mm 0 2mm !important; }
+.pg .nt { color: #86868b; font-size: .8em; }
+.pg .qr { gap: 4mm; } .pg .qr img { width: 22mm; height: 22mm; } .pg .qr small { color: #86868b; font-size: .9em; }
+.pg .wm { color: rgba(0,0,0,.05); font-weight: 700; }
+.pg .ln { color: #1d1d1f; }
 
 /* ---- first-use introduction ---- */
 #pvOpts .row { flex-wrap: wrap; }
@@ -1912,6 +1933,9 @@ const initial = c => ["advance", "deposit", "rfidDep", "cardDep"].filter(k => +c
 const initialSum = c => initial(c).reduce((n, k) => n + Math.round(+c[k] * 100), 0) / 100;
 const deposits = c => initial(c).filter(k => k !== "advance");
 const recipient = (c, role) => role === "OWNER" ? c.ownerName : role === "TENANT" ? c.tenantName : c.coName || c.agentName;
+const coLine = c => [c.coReg, c.coPhone, c.ren].filter(Boolean).join(" · ");
+const docHead = (c, title, sub) => `<div class="dh"><div><b>${esc(c.coName || c.coShort || "")}</b><small>${esc(coLine(c))}</small></div><div><b>${title}</b><small>${esc(sub)}</small></div></div>`;
+const facts = list => { const a = list.filter(x => x[1] !== "" && x[1] != null); return `<div class="facts">${a.map(([l, v]) => `<div><span>${l}</span><b>${esc(v)}</b></div>`).join("")}</div>`; };
 const band = (c, role) => `<div class="rb" style="background:${ROLE3[role][1]}"><b>${T()["copy" + role]}</b><span>${esc(recipient(c, role))}</span></div>`;
 const vehicle = c => [c.plate, c.model && `(${c.model})`].filter(Boolean).join(" ");
 const items = c => [["rfidNo", "rfidDep"], ["cardNo", "cardDep"]].filter(([a, b]) => c[a] || +c[b] > 0);
@@ -1926,12 +1950,12 @@ function agreementBlocks(role) { // identical for every copy, apart from the ban
   const t = T(), c = C(), tl = onTerms(c), ini = initial(c), full = ini.some(k => k !== "deposit");
   const rows = [[t.monthlyRent, money(c, c.monthlyRent)], ...ini.map(k => [t[k], money(c, c[k])]), ...(full ? [[t.total, money(c, initialSum(c))]] : [])];
   const sig = r => { const s = sigState(c, r) === "ok" ? c.sigs[r] : null, nm = s?.name || { owner: c.ownerName, tenant: c.tenantName, agent: c.agentName || S.agentName }[r]; return `<div><b class="hd">${r === "agent" && c.coName ? `${t.pBehalf}<br>${esc(c.coName)}` : r === "owner" ? t.pOwner : r === "tenant" ? t.pTenant : t.agent}</b><div class="box">${s ? inkSvg(s.ink) : ""}${s && r === "agent" && c.coName && S.stamp ? `<img class="stamp" src="${S.stamp}" alt="">` : ""}</div>${ld(t.name, nm || "—")}${ld(t.date, s ? fmtDay(s.at) : "—")}${s?.ink.r ? ld(t.sigType, t.photoSig) : ""}${r === "agent" ? ld(t.phone, c.coPhone) + ld(t.ren, c.ren) + ld(t.coReg, c.coReg) : ""}</div>`; };
-  return [band(c, role), `<h1 class="ct">${t.pTitle}</h1>`, `<div class="cs">${esc([c.place, c.addr].filter(Boolean).join(" · "))}</div>`,
+  return [docHead(c, t.pTitle, [T()["copy" + role], c.no].filter(Boolean).join(" · ")),
+    facts([[t.lotNo, [c.lotNo, c.level].filter(Boolean).join(" · ")], [t.place, [c.place, c.addr].filter(Boolean).join(", ")], [t.pPeriod, `${fmtDate(c.startDate)} – ${fmtDate(c.endDate)}`], [t.signDate, c.signDate ? fmtDate(c.signDate) : ""]]),
     `<h2>${t.pParties}</h2>`,
-    `<div class="two"><div>${ld(t.signDate, c.signDate ? fmtDate(c.signDate) : "")}</div><div>${ld(t.pPeriod, `${fmtDate(c.startDate)} – ${fmtDate(c.endDate)}`)}</div></div>`,
-    `<div class="two"><div><b class="hd">${t.pOwner}</b>${ld(t.name, c.ownerName)}${ld(t.idNo, c.ownerId)}${ld(t.unitNo, c.ownerUnit)}${ld(t.lotNo, c.lotNo)}${ld(t.level, c.level)}</div><div><b class="hd">${t.pTenant}</b>${ld(t.name, c.tenantName)}${ld(t.idNo, c.tenantId)}${ld(t.unitNo, c.tenantUnit)}${ld(t.pVehicle, vehicle(c))}${ld(t.rfidNo, c.rfidNo)}${ld(t.cardNo, c.cardNo)}</div></div>`,
+    `<div class="two"><div><b class="hd">${t.pOwner}</b>${ld(t.name, c.ownerName)}${ld(t.idNo, c.ownerId)}${ld(t.unitNo, c.ownerUnit)}</div><div><b class="hd">${t.pTenant}</b>${ld(t.name, c.tenantName)}${ld(t.idNo, c.tenantId)}${ld(t.unitNo, c.tenantUnit)}${ld(t.pVehicle, vehicle(c))}${ld(t.rfidNo, c.rfidNo)}${ld(t.cardNo, c.cardNo)}</div></div>`,
     `<h2>${t.pPay}</h2>`,
-    `<div class="two"><div>${table([t.pItem, t.pAmount], rows, full)}</div><div>${(() => { const p = payee(c); return p.acct ? `<b class="hd">${p.owner ? t.ownerAcctT : t.pAcct}</b>${ld(t.payName, p.name)}${ld(t.bank, p.bank)}${ld(t.acct, p.acct)}${ld(t.remark, p.remark)}` : ""; })()}</div></div>`,
+    (() => { const p = payee(c); return p.acct ? `<div class="two"><div>${table([t.pItem, t.pAmount], rows, full)}</div><div><b class="hd">${p.owner ? t.ownerAcctT : t.pAcct}</b>${ld(t.payName, p.name)}${ld(t.bank, p.bank)}${ld(t.acct, p.acct)}${ld(t.remark, p.remark)}</div></div>` : table([t.pItem, t.pAmount], rows, full); })(),
     ...(tl.length ? [`<h2>${t.secTerms}</h2>`] : []),
     ...tl.map((x, i) => { const [h, b] = termText(c, x); return `<div class="cl"><b>${i + 1}. ${esc(h)}</b>&ensp;<span>${esc(b)}</span></div>`; }),
     ...(c.extraTerms.trim() ? [`<h2>${t.extraTerms}</h2>`, ...lines(c.extraTerms.trim())] : []),
@@ -1944,18 +1968,25 @@ const std = (c, id) => c.terms.some(x => x.id === id && x.on && !x.title && !x.t
 const refundText = (c, k) => { const t = T(); return k === "deposit" ? [std(c, "p2") && t.rDep, std(c, "p4") && t.rDepX].filter(Boolean).join("; ") : std(c, "p2") ? t.rItem : ""; };
 function summaryBlocks(role) {
   const t = T(), c = C(), per = periods(c), dep = deposits(c), depSum = dep.reduce((n, k) => n + Math.round(+c[k] * 100), 0) / 100;
-  const head = [band(c, role), `<h1>${t["s2" + role]}</h1>`, `<div class="copy">${esc([c.lotNo, c.level, c.place, c.no].filter(Boolean).join(" · "))}</div>`];
+  const head = [docHead(c, t["s2" + role], [t["copy" + role], c.no].filter(Boolean).join(" · ")), facts([[t.lotNo, [c.lotNo, c.level].filter(Boolean).join(" · ")], [t.place, c.place], [t.pPeriod, `${fmtDate(c.startDate)} – ${fmtDate(c.endDate)}`]])];
   const held = !std(c, "p2") ? "" : c.payTo === "owner" ? c.ownerName : c.coName || c.coShort, remind = isDate(c.endDate) ? addDays(c.endDate, -30) : "";
   const end = [`<h2>${t.secEnd}</h2>`, ...kvRows([[t.endDate, fmtDate(c.endDate)], [t.remindOn, remind && fmtDate(remind)]])];
   const note = `<div class="nt">${t.s2Note}</div>`, it = items(c);
   const contact = contactRows(c); if (contact.length) contact.unshift(`<h2>${t.secContact}</h2>`);
-  if (role === "OWNER") return [...head,
+  if (role === "OWNER") return [`<h2>${t.s2OWNER}</h2>`,
+    facts([[t.rentPer, money(c, c.monthlyRent)], [t.rentTerm, per.length ? money(c, Math.round(+c.monthlyRent * 100) * per.length / 100) : ""], [t.depTotal, dep.length ? money(c, depSum) : ""], [t.heldBy, held], [t.remindOn, remind && fmtDate(remind)]]),
+    ...(c.payTo === "owner" ? [`<div class="ln">${t.paidToYou}${c.ownerBank || c.ownerAcct ? ": " + esc([c.ownerBank, c.ownerAcct].filter(Boolean).join(" ")) : ""}</div>`] : [])];
+  if (role === "TENANT") return [`<h2>${t.s2TENANT}</h2>`,
+    facts([[t.firstPay, initial(c).length ? money(c, initialSum(c)) : ""], [t.rentPer, money(c, c.monthlyRent)], ...lateRows(c), [t.nextDue, covered(c, 0) && per[1] ? fmtDate(per[1].due) : ""]]),
+    ...(() => { const p = payee(c); return p.qr ? [`<div class="qr"><img src="${p.qr}" alt=""><div><b>${t.scanPay}</b><small>${esc([p.name, p.bank, p.acct].filter(Boolean).join(" · "))}</small></div></div>`] : []; })(),
+    `<div class="ln"><b>${t.moveOut}</b>&ensp;${[t.mo1, ...(it.length ? [t.mo2] : []), t.mo3].map((x, i) => `${i + 1}. ${x}`).join("&ensp;")}</div>`];
+  if (role === "OLD_OWNER") return [...head,
     `<div class="hi">${t.rentPer}<b>${esc(money(c, c.monthlyRent))}</b></div>`, ...(c.payTo === "owner" ? [`<div class="ln">${t.paidToYou}</div>`, ...kvRows([[t.bank, c.ownerBank], [t.acct, c.ownerAcct]])] : []),
     ...kvRows([[t.pPeriod, `${fmtDate(c.startDate)} – ${fmtDate(c.endDate)}`], [t.rentTerm, per.length ? money(c, Math.round(+c.monthlyRent * 100) * per.length / 100) : ""]]),
     `<h2>${t.pTenant}</h2>`, ...kvRows([[t.name, c.tenantName], [t.pVehicle, vehicle(c)], [t.rfidNo, c.rfidNo], [t.cardNo, c.cardNo], ...lateRows(c)]),
     ...(dep.length ? [`<h2>${t.secDep}</h2>`, table([t.pItem, t.pAmount], [...dep.map(k => [t[k], money(c, c[k])]), [t.depTotal, money(c, depSum)]], true), ...kvRows([[t.heldBy, held]]).map(wide)] : []),
     ...contact, ...end, note];
-  if (role === "TENANT") return [...head,
+  if (role === "OLD_TENANT") return [...head,
     ...(initial(c).length ? [`<div class="hi">${t.firstPay}<b>${esc(money(c, initialSum(c)))}</b></div>`, table([t.pItem, t.pAmount], [...initial(c).map(k => [t[k], money(c, c[k])]), [t.total, money(c, initialSum(c))]], true)] : []),
     `<h2>${t.secHow}</h2>`, ...kvRows([[t.rentPer, money(c, c.monthlyRent)], ...lateRows(c), [t.nextDue, covered(c, 0) && per[1] ? fmtDate(per[1].due) : ""]]), ...(() => { const p = payee(c), rows = kvRows([[t.payName, p.name], [t.bank, p.bank], [t.acct, p.acct], [t.remark, p.remark]]); return p.qr ? [`<div class="qr"><img src="${p.qr}" alt=""><div><b>${t.scanPay}</b>${rows.join("")}</div></div>`] : rows; })(),
     ...(dep.length ? [`<h2>${t.secDep}</h2>`, table([t.pItem, t.pAmount, t.refundWhen], dep.map(k => [t[k], money(c, c[k]), refundText(c, k)]))] : []),
@@ -1964,8 +1995,7 @@ function summaryBlocks(role) {
     ...end, note];
   return [...head,
     `<h2>${t.secPeople}</h2>`, ...kvRows([[t.owner, c.ownerName], [t.phone, c.ownerPhone]]), ...kvRows([[t.idNo, c.ownerId], [t.lblEmail, c.ownerEmail]]), ...kvRows([[t.tenant, c.tenantName], [t.phone, c.tenantPhone], [t.idNo, c.tenantId], [t.unitNo, c.tenantUnit], [t.lblEmail, c.tenantEmail], [t.pVehicle, vehicle(c)]]),
-    ...(initial(c).length ? [`<h2>${t.secInitial}</h2>`, table([t.pItem, t.pAmount, t.payDate], [...initial(c).map(k => [t[k], money(c, c[k]), ""]), [t.total, money(c, initialSum(c)), ""]], true)] : []),
-    ...(dep.length ? [`<h2>${t.secDep}</h2>`, table([t.pItem, t.pAmount, t.refunded], dep.map(k => [t[k], money(c, c[k]), ""]))] : []),
+    ...(initial(c).length ? [`<h2>${t.secInitial}</h2>`, table([t.pItem, t.pAmount, t.payDate, t.refunded], [...initial(c).map(k => [t[k], money(c, c[k]), c.initPaid ? fmtDate(c.initPaid.date) : "", k === "advance" ? "—" : ""]), [t.total, money(c, initialSum(c)), "", ""]], true)] : []),
     ...(it.length ? [`<h2>${t.secItems}</h2>`, table([t.pItem, t.handed, t.returned], it.map(([a]) => [`${t[a]}: ${c[a] || ""}`, "☐", "☐"]))] : []),
     `<h2>${t.setPayee}</h2>`, ...(() => { const p = payee(c); return kvRows([[t.payTo, p.owner ? t.owner : t.company], [t.payName, p.name], [t.bank, p.bank], [t.acct, p.acct], [t.remark, p.remark], ...lateRows(c)]); })(),
     `<h2>${t.secRentLog}</h2>`, ...tableRows(["#", t.period, t.due, t.pAmount, t.paid], per.map(p => { const x = c.pays[p.i]; return [String(p.i + 1), `${fmtDate(p.a)} – ${fmtDate(p.z)}`, fmtDate(p.due), money(c, x ? x.amt : c.monthlyRent), x ? fmtDate(x.date) : covered(c, p.i) ? t.byAdvance : ""]; })),
@@ -1974,9 +2004,10 @@ function summaryBlocks(role) {
 let pvJob = 0, pvFile = null;
 function layout(blocks, foot, opt, ios) {
   const root = document.documentElement; root.classList.toggle("ios", ios);
-  // Shrink a little, only if needed, so the agreement and the summary each stay on one page
-  for (const fs of opt ? [9.6, 9.2, 8.8, 8.4, 8] : [9.6]) { root.style.setProperty("--fs", fs + "pt"); paginate(blocks, foot, opt?.draft); if ($("#paper").children.length <= 2) break; }
-  if (opt && $("#paper").children.length > 2) { root.style.setProperty("--fs", "9.2pt"); paginate(blocks, foot, opt.draft); }
+  // Shrink a little, only if needed: owner and tenant copies on one page, the company copy on two
+  const want = opt?.role === "COMPANY" ? 2 : 1;
+  for (const fs of opt ? [9.4, 9, 8.6, 8.3, 8] : [9.4]) { root.style.setProperty("--fs", fs + "pt"); paginate(blocks, foot, opt?.draft); if ($("#paper").children.length <= want) break; }
+  if (opt && $("#paper").children.length > want) { root.style.setProperty("--fs", "9pt"); paginate(blocks, foot, opt.draft); }
 }
 function preview(blocks, name, foot, opt) {
   if (inApp || typeof window.print !== "function") return ask(T().openBrowser, T().ok, false, true);
@@ -2017,7 +2048,7 @@ function drawPages() {
 function exportPdf(role) {
   if (!ready()) return;
   const c = C(), l = I18N[c.cl?.[role]] ? c.cl[role] : S.lang;
-  preview([...withLang(docLang(c), () => agreementBlocks(role)), PB, ...withLang(l, () => summaryBlocks(role))], baseName(c, role), c.no, { role, lang: l, draft: !signed(c) });
+  preview([...withLang(docLang(c), () => agreementBlocks(role)), ...(role === "COMPANY" ? [PB] : []), ...withLang(l, () => summaryBlocks(role))], baseName(c, role), c.no, { role, lang: l, draft: !signed(c) });
 }
 let qrTarget = "owner";
 async function loadQr(file) { // kept sharp and small enough for the device and the backup
@@ -2104,7 +2135,7 @@ function record(c, i, v) {
 }
 function receiptBlocks(c, i, x) {
   const t = T(), p = i === "init" ? null : periods(c)[i], n = i === "init" ? "00" : p2(+i + 1), rno = `${c.no || "SF"}-R${n}`;
-  return [rno, n, [`<h1>${t.receiptT}</h1>`, `<div class="copy">${esc(rno)}</div>`, `<div class="big">${esc(money(c, x.amt))}</div>`,
+  return [rno, n, [docHead(c, t.receiptT, rno), `<div class="big">${esc(money(c, x.amt))}</div>`,
     `<h2>${t.paid}</h2>`, ...kvRows([[t.payDate, fmtDate(x.date)], [t.method, x.how], [t.from, c.tenantName], [t.to, c.ownerName], [t.collectedBy, c.payTo === "owner" ? "" : c.coName], [t.lotNo, c.lotNo], [t.place, c.place], [t.plate, c.plate], [t.no, c.no]]),
     ...kvRows([[t.period, p ? `${fmtDate(p.a)} – ${fmtDate(p.z)}` : t.secInitial]]).map(wide)]];
 }
@@ -2117,7 +2148,7 @@ function statement() {
   const dueRows = [...(s.init ? [[t.secInitial, fmtDate(c.startDate), m(s.init)]] : []), ...periods(c).filter(p => p.due <= d && !covered(c, p.i)).map(p => [`${t.rentPer} ${fmtDate(p.a)}`, fmtDate(p.due), money(c, c.monthlyRent)])];
   const gotRows = [...(c.initPaid ? [[fmtDate(c.initPaid.date), t.secInitial, money(c, c.initPaid.amt), c.initPaid.how]] : []), ...Object.entries(c.pays).sort((a, b) => a[0] - b[0]).map(([i, x]) => [fmtDate(x.date), `${t.rentPer} ${fmtDate(periods(c)[i]?.a || "")}`, money(c, x.amt), x.how])];
   $("#rent").close();
-  preview([`<h1>${t.statementT}</h1>`, `<div class="copy">${esc([c.lotNo, c.place, c.no].filter(Boolean).join(" · "))} · ${t.asOf} ${fmtDate(d)}</div>`,
+  preview([docHead(c, t.statementT, `${t.asOf} ${fmtDate(d)}`), facts([[t.lotNo, c.lotNo], [t.place, c.place], [t.no, c.no]]),
     ...kvRows([[t.tenant, c.tenantName], [t.owner, c.ownerName]]),
     `<div class="hi">${s.owe >= 0 ? t.balance : t.credit}<b>${esc(m(Math.abs(s.owe)))}</b></div>`,
     ...kvRows([[t.dueSoFar, m(s.due)], [t.received, m(s.got)], [t.depHeld, m(s.dep)]]),
@@ -2146,7 +2177,7 @@ function openMoveout() {
 }
 function refundReceipt() {
   const t = T(), c = C(), x = c.closed, s = stmt(c), rno = `${c.no || "SF"}-RF`;
-  preview([`<h1>${t.refundT}</h1>`, `<div class="copy">${esc(rno)}</div>`, `<div class="big">${esc(money(c, x.refund))}</div>`,
+  preview([docHead(c, t.refundT, rno), `<div class="big">${esc(money(c, x.refund))}</div>`,
     ...kvRows([[t.moDate, fmtDate(x.date)], [t.method, x.how], [t.to, c.tenantName], [t.from, c.payTo === "owner" ? c.ownerName : c.coName || c.ownerName], [t.lotNo, c.lotNo], [t.no, c.no]]),
     `<h2>${t.secDep}</h2>`, table([t.pItem, t.pAmount], [...deposits(c).map(k => [t[k], money(c, c[k])]), [t.depTotal, money(c, unc(s.dep))]], true),
     ...kvRows([[t.rfidNo, c.rfidNo ? `${c.rfidNo} · ${x.rfid ? t.returned : t.notReturned}` : ""], [t.cardNo, c.cardNo ? `${c.cardNo} · ${x.card ? t.returned : t.notReturned}` : ""], [t.deduct, +x.deduct ? money(c, x.deduct) : ""], [t.reason, x.reason], [t.balance, s.owe > 0 ? money(c, unc(s.owe)) : ""]]),
