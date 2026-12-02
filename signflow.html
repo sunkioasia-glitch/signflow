@@ -1038,7 +1038,7 @@ const addMonths = (s, n) => { const [y, m, d] = s.split("-").map(Number), last =
 const enc = o => { let s = ""; new TextEncoder().encode(JSON.stringify(o)).forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
 const dec = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))));
 const token = (s, max = 24) => Array.from((s || "").trim().replace(/[^\p{L}\p{N}_-]+/gu, "_")).slice(0, max).join("").replace(/^_+|_+$/g, "") || "NA";
-const baseName = (c, tag) => [c.lotNo, c.ownerName, c.tenantName, tag].map(v => token(v)).join("_") + "_" + today();
+const baseName = (c, tag) => `${token(c.lotNo, 16)}-${tag}-${today().slice(2).replace(/-/g, "")}`; // e.g. B1-042-OWNER-261202
 const pageUrl = () => location.href.split("#")[0];
 const relayOk = u => /^https:\/\/script\.google\.com\/\S+$/.test(u) || (location.hostname === "localhost" && /^http:\/\/localhost(:\d+)?\//.test(u));
 
@@ -2064,7 +2064,7 @@ function receiptBlocks(c, i, x) {
 }
 function receipt(i) {
   const c = C(), [rno, n, blocks] = receiptBlocks(c, i, payOf(c, i));
-  $("#rent").close(); preview(blocks, baseName(c, `RECEIPT-${n}`), rno);
+  $("#rent").close(); preview(blocks, baseName(c, `RECEIPT${n}`), rno);
 }
 function statement() {
   const t = T(), c = C(), s = stmt(c), d = c.closed && c.closed.date < today() ? c.closed.date : today(), m = v => money(c, unc(v));
