@@ -181,7 +181,7 @@ i.ic svg { width: 18px; height: 18px; }
 .sum dt { font-size: 13px; opacity: .82; } .sum dd { margin: 0; font-weight: 600; font-size: 16px; }
 .sum .pill { position: absolute; right: 18px; top: 20px; background: rgba(255,255,255,.2); color: #fff; }
 .pill { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 13px; font-weight: 600; background: var(--fill); color: var(--muted); white-space: nowrap; }
-.pill.active { color: var(--ok); } .pill.ending, .pill.pending { color: var(--orange); }
+.pill.active { color: var(--ok); } .pill.drafts { color: var(--link); } .pill.ending, .pill.pending { color: var(--orange); }
 .sigs2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .sigcard { background: var(--card); border-radius: 16px; padding: 12px 14px; text-align: left; min-height: 142px; display: flex; flex-direction: column; }
 .sigcard:last-child { grid-column: 1 / -1; min-height: 112px; }
@@ -260,8 +260,8 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
 .pg .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 9mm; } .pg .hd { display: block; margin-bottom: .6mm; }
 .pg .ld { display: flex; gap: 3mm; justify-content: space-between; border-bottom: .2mm solid #ddd; padding: .22em 0; } .pg .ld span { color: #555; flex: none; } .pg .ld b { font-weight: 600; text-align: right; min-width: 0; }
 .pg .tb { width: 100%; border-collapse: collapse; } .pg .tb th, .pg .tb td { border: .25mm solid #999; padding: .2em 2mm; text-align: left; } .pg .tb th { background: #f0f0f3; -webkit-print-color-adjust: exact; print-color-adjust: exact; } .pg .tb .tot td { font-weight: 700; }
-.pg .tb.cont { margin-top: calc(-.36em - .25mm); } .pg .kv div { padding: .26em 0; } .pg .tb:has(th:nth-child(5)), .pg .tb.cont { table-layout: fixed; } .pg .tb th:nth-child(5):nth-last-child(1) { width: 20%; }
-.pg .tb:has(th:nth-child(5)) th:first-child, .pg .tb.cont td:first-child { width: 8%; } .pg .tb:has(th:nth-child(5)) th:nth-child(2), .pg .tb.cont td:nth-child(2) { width: 36%; } .pg .tb.cont td:nth-child(5) { width: 20%; }
+.pg .tb.cont { margin-top: calc(-.36em - .25mm); } .pg .kv div { padding: .26em 0; } .pg .tb.fx { table-layout: fixed; } .pg .tb th:nth-child(5):nth-last-child(1) { width: 20%; }
+.pg .tb.fx:has(:nth-child(5)) :is(th, td):first-child { width: 8%; } .pg .tb.fx:has(:nth-child(5)) :is(th, td):nth-child(2) { width: 36%; } .pg .tb.fx:has(:nth-child(5)) :is(th, td):nth-child(5) { width: 20%; } .pg .tb.fx:has(:nth-child(4)):not(:has(:nth-child(5))) :is(th, td):nth-child(2) { width: 38%; }
 .pg .cl { text-align: justify; } .pg .cl span { white-space: pre-wrap; }
 .pg .sg { gap: 7mm; padding-top: .8em; } .pg .sg > div { display: flex; flex-direction: column; } .pg .sg .hd { min-height: 4.2em; } .pg .box { height: 16mm; position: relative; }
 .pg .stamp { position: absolute; right: 0; bottom: 0; max-height: 25mm; max-width: 30mm; mix-blend-mode: multiply; }
@@ -759,7 +759,7 @@ const MORE4 = {
   pwNote: ["At least 8 characters. It is never sent to Google. If you forget it, the Google backup cannot be opened.", "至少 8 位。密码不会传到 Google，忘了就无法打开 Google 备份。", "Sekurang-kurangnya 8 aksara. Tidak dihantar ke Google. Jika terlupa, sandaran tidak boleh dibuka."], pwRestoreNote: ["Enter the backup password used on the other device.", "输入另一部设备设定的备份密码。", "Masukkan kata laluan sandaran peranti lain."], tPw8: ["Use at least 8 characters", "至少 8 位", "Sekurang-kurangnya 8 aksara"], tPwSet: ["Password set. Copy the script again.", "密码已设定，请重新复制脚本。", "Kata laluan ditetapkan. Salin skrip semula."], tPwWrong: ["Wrong password", "密码不正确", "Kata laluan salah"], tNet: ["Could not reach the script", "连不上脚本", "Skrip tidak dapat dihubungi"], tAuth: ["Script and password do not match. Copy the script again.", "脚本与密码不符，请重新复制脚本。", "Skrip dan kata laluan tidak sepadan. Salin skrip semula."], tSecure: ["Open the https page to use this", "请用 https 网址打开", "Buka laman https untuk ini"], tNeedUrl: ["Enter the script URL first", "请先填脚本网址", "Isi URL skrip dahulu"], tNeedPw: ["Set a backup password first", "请先设定备份密码", "Tetapkan kata laluan sandaran dahulu"],
   gNote: ["Deleting a contract here does not delete its Google backup.", "在这里删除合约，不会删除 Google 上的备份。", "Memadam kontrak di sini tidak memadam sandaran Google."],
   gList: [["Set a backup password here.", "Tap Copy Apps Script.", "Make a new Google Sheet. Open Extensions, then Apps Script.", "Replace everything with the copied script and save.", "Deploy, New deployment, Web app. Execute as: Me. Access: Anyone.", "Copy the web app URL and paste it in Script URL here.", "For expiry emails: in Apps Script choose setup, press Run, allow it, then turn on Email before expiry here."], ["在这里设定备份密码。", "点「复制脚本代码」。", "新建 Google 表格，打开 扩展程序 → Apps Script。", "清空原有内容，贴上脚本，保存。", "部署 → 新建部署 → 网页应用；执行身份：我；访问权限：任何人。", "复制网页应用网址，贴到这里的「脚本网址」。", "要 Email 提醒：在 Apps Script 选 setup，点运行并允许，再回来打开「到期前 Email 提醒」。"], ["Tetapkan kata laluan sandaran di sini.", "Ketik Salin Apps Script.", "Buat Google Sheet baharu. Buka Extensions, kemudian Apps Script.", "Ganti semua dengan skrip yang disalin dan simpan.", "Deploy, New deployment, Web app. Execute as: Me. Access: Anyone.", "Salin URL web app dan tampal pada URL skrip di sini.", "Untuk emel: dalam Apps Script pilih setup, tekan Run, benarkan, kemudian hidupkan Emel sebelum tamat di sini."]],
-  skip: ["Skip", "跳过", "Langkau"], contBtn: ["Continue", "继续", "Teruskan"], startBtn: ["Get started", "开始使用", "Mula guna"], tryBtn: ["Try with a sample", "用示例试一遍", "Cuba dengan contoh"], introAgain: ["How to use", "使用介绍", "Cara guna"],
+  drafts: ["Drafts", "草稿", "Draf"], tSavedDraft: ["Saved as a draft. Find it in the contract list.", "已存成草稿，可在合约列表找到。", "Disimpan sebagai draf. Cari dalam senarai kontrak."], skip: ["Skip", "跳过", "Langkau"], contBtn: ["Continue", "继续", "Teruskan"], startBtn: ["Get started", "开始使用", "Mula guna"], tryBtn: ["Try with a sample", "用示例试一遍", "Cuba dengan contoh"], introAgain: ["How to use", "使用介绍", "Cara guna"],
   i1: ["Welcome", "欢迎使用", "Selamat datang"], i1a: ["Fill in the details", "填资料", "Isi butiran"], i1b: ["Car park, rent, owner and tenant.", "车位、租金、屋主和租客。", "Petak, sewa, pemilik dan penyewa."], i1c: ["Check the terms", "看条款", "Semak terma"], i1d: ["Switch clauses on or off, or edit them.", "条款可开关，也可修改。", "Hidupkan, matikan atau ubah klausa."], i1e: ["Sign and save", "签名与存 PDF", "Tandatangan dan simpan"], i1f: ["Everyone gets their own copy.", "每个人都有自己的一份。", "Setiap pihak mendapat salinan sendiri."],
   i2: ["Two Ways to Sign", "两种签名方式", "Dua Cara Tandatangan"], i2a: ["In person", "当面签", "Bersemuka"], i2b: ["Tap a name and sign with a finger.", "点名字，用手指签。", "Ketik nama dan tandatangan dengan jari."], i2c: ["By link", "发链接签", "Melalui pautan"], i2d: ["Send by WhatsApp. They read, sign and send a reply back.", "用 WhatsApp 发送，对方看完、签名、发回传给你。", "Hantar melalui WhatsApp. Mereka baca, tandatangan dan hantar balasan."], i2e: ["Open the reply here", "在这里打开回传", "Buka balasan di sini"], i2f: ["Use the same phone and browser that sent the link.", "要用发出链接的同一部手机和浏览器。", "Guna telefon dan pelayar yang sama."],
   i3: ["Three Copies", "三份合约", "Tiga Salinan"], i3b: ["Rent, deposits and who to contact.", "租金、押金和联络人。", "Sewa, deposit dan pegawai dihubungi."], i3d: ["What to pay, how to pay, how to get deposits back.", "付多少、怎么付、押金怎么退。", "Berapa, cara bayar dan pulangan deposit."], i3f: ["Contacts, deposits and rent collection.", "双方联络、押金和收租表。", "Hubungan, deposit dan kutipan sewa."],
@@ -1427,7 +1427,7 @@ function labels() {
 const sigState = (c, r) => { const s = c.sigs[r], q = c.reqs[r]; return s && s.fp === fp(c) ? "ok" : q ? (q.fp !== fp(c) ? "warn" : q.exp && q.exp < Date.now() ? "exp" : "wait") : s ? "warn" : ""; };
 const stText = k => T()[{ ok: "stSigned", warn: "stStale", wait: "stWait", exp: "stExpired", "": "stNone" }[k]];
 const signed = c => sigState(c, "owner") === "ok" && sigState(c, "tenant") === "ok";
-const status = c => { const d = today(); return c.closed ? "closed" : !signed(c) ? "pending" : c.endDate < d ? "ended" : c.endDate <= addDays(d, 30) ? "ending" : "active"; };
+const status = c => { const d = today(); return c.closed ? "closed" : !signed(c) ? (Object.keys(c.sigs).length || Object.keys(c.reqs).length ? "pending" : "drafts") : c.endDate < d ? "ended" : c.endDate <= addDays(d, 30) ? "ending" : "active"; };
 const svg = p => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const ICONS = {
   car: ["#007aff", '<path d="M4 16v-3.500l2-5.500h12l2 5.500V16zM4 12.500h16M6.500 16v2.500M17.500 16v2.500"/>'], cal: ["#ff3b30", '<rect x="4" y="5.500" width="16" height="14.500" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/>'],
@@ -1486,7 +1486,7 @@ function renderRecords() {
   const t = T(), q = $("#find").value.trim().toLowerCase();
   const mt = monthTotals(), mm = v => `${S.contracts[S.id]?.cur || "RM"} ${unc(v).toLocaleString("en", { minimumFractionDigits: 2 })}`;
   $("#monthBox").innerHTML = mt.due ? `<div class="sum mini" style="margin-bottom:10px"><dl><div><dt>${t.monthDue}</dt><dd>${mm(mt.due)}</dd></div><div><dt>${t.monthGot}</dt><dd>${mm(mt.got)}</dd></div><div><dt>${t.monthLeft}</dt><dd>${mm(mt.left)}</dd></div></dl></div>` : "";
-  $("#filters").innerHTML = ["all", "pending", "active", "ending", "overdue", "ended"].map(k => `<button data-filter="${k}" aria-pressed="${k === filter}">${t[k]}</button>`).join("");
+  $("#filters").innerHTML = ["all", "drafts", "pending", "active", "ending", "overdue", "ended"].map(k => `<button data-filter="${k}" aria-pressed="${k === filter}">${t[k]}</button>`).join("");
   const all = Object.values(S.contracts).filter(c => !isBlank(c) && (filter === "all" || (filter === "overdue" ? overdue(c) : filter === "ended" ? ["ended", "closed"].includes(status(c)) : status(c) === filter)) && [c.lotNo, c.place, c.no, c.ownerName, c.tenantName, c.plate].join(" ").toLowerCase().includes(q)).sort((a, b) => b.at - a.at);
   $("#recordList").innerHTML = all.length ? `<div class="list">${all.map(c => { const k = status(c); return `<div class="row rec"><button data-open="${c.id}">${esc(c.lotNo || t.untitled)}<small>${esc([c.ownerName, c.tenantName].filter(Boolean).join(" · "))}</small></button><span class="pill ${k}">${t[k]}</span><button class="dotsBtn" data-rec="${c.id}" aria-label="${t.more}">${svg('<circle cx="5.500" cy="12" r=".9"/><circle cx="12" cy="12" r=".9"/><circle cx="18.500" cy="12" r=".9"/>')}</button></div>`; }).join("")}</div>` : `<div class="empty">—</div>`;
 }
@@ -1565,6 +1565,7 @@ function ready(step) {
   return false;
 }
 function newContract() {
+  if (!isBlank(C()) && !signed(C())) toast(T().tSavedDraft);
   if (!isBlank(C())) { const p = C(), c = blank(); c.cur = p.cur; c.place = ""; if (p.terms.some(x => STD.includes(x.id))) { ["payDay", "graceDays", "lateFix", "cardDep"].forEach(f => c[f] = p[f]); c.terms = structuredClone(p.terms); if (!c.terms.some(x => x.id === "p6")) c.terms.push({ id: "p6", on: true, title: "", text: "" }); } S.contracts[c.id] = c; S.id = c.id; }
   moreOpen.clear();
   clearBad(); goto(1);
@@ -1749,7 +1750,7 @@ function table(heads, rows, last) {
   return `<table class="tb"><thead><tr>${heads.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r, i) => `<tr class="${last && i === rows.length - 1 ? "tot" : ""}">${r.map(x => `<td>${esc(x) || "&nbsp;"}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
 // Long tables break between rows: one block per row keeps them inside A4 pages
-const tableRows = (heads, rows) => [table(heads, []), ...rows.map(r => table(heads, [r]).replace('class="tb"', 'class="tb cont"').replace(/<thead>.*<\/thead>/, ""))];
+const tableRows = (heads, rows) => [table(heads, []).replace('class="tb"', 'class="tb fx"'), ...rows.map(r => table(heads, [r]).replace('class="tb"', 'class="tb fx cont"').replace(/<thead>.*<\/thead>/, ""))];
 function agreementBlocks(role) { // identical for every copy, apart from the band
   const t = T(), c = C(), tl = onTerms(c), ini = initial(c), full = ini.some(k => k !== "deposit");
   const rows = [[t.monthlyRent, money(c, c.monthlyRent)], ...ini.map(k => [t[k], money(c, c[k])]), ...(full ? [[t.total, money(c, initialSum(c))]] : [])];
@@ -2072,7 +2073,7 @@ function inboxAct(box, ok) {
 const dueSoon = c => live(c) ? periods(c).filter(p => !c.pays[p.i] && !covered(c, p.i) && p.due <= addDays(today(), 3) && addDays(p.due, +c.graceDays || 0) >= addDays(today(), -60)) : [];
 function openDues() {
   const t = T(), list = realContracts().map(c => [c, dueSoon(c), stmt(c)]).filter(([, d, s]) => d.length || s.late.length);
-  $("#duesList").innerHTML = list.length ? `<div class="list">${list.map(([c, d, s]) => `<button class="row nav" data-dun="${c.id}"><span>${esc(c.lotNo)} · ${esc(c.tenantName)}<small>${d.length ? `${t.due} ${fmtDate(d[0].due)}` : ""}${s.late.length ? ` · ${t.overdue} ${s.late.length}` : ""}</small></span><span class="val">${esc(money(c, unc(Math.max(cents(c.monthlyRent), s.owe))))}</span></button>`).join("")}</div>` : `<div class="empty">—</div>`;
+  $("#duesList").innerHTML = list.length ? `<div class="list">${list.map(([c, d, s]) => `<button class="row sub nav" data-dun="${c.id}"><span>${esc(c.lotNo)} · ${esc(c.tenantName)}<small>${d.length ? `${t.due} ${fmtDate(d[0].due)}` : ""}${s.late.length ? ` · ${t.overdue} ${s.late.length}` : ""}</small></span><span class="val">${esc(money(c, unc(Math.max(cents(c.monthlyRent), s.owe))))}</span></button>`).join("")}</div>` : `<div class="empty">—</div>`;
   $("#dues").showModal();
 }
 function dun(id) {
