@@ -669,7 +669,7 @@ en: {
   tSample: "Sample filled in", tPin: "Passcode on", tPinOff: "Passcode off", tPinWrong: "Wrong passcode", tPinDiff: "Passcodes differ", tWait: n => `Try again in ${n}s`,
   tCopied: "Copied", tCopyFail: "Could not copy", tSaved: "Signature saved", tMissing: "Please complete the red fields", tSynced: "Backed up", tQueued: "Saved to queue", tIcs: "Reminder ready", tNoReply: "No replies yet", tReplyIn: r => `${r} has signed`, tBadReply: "Not a valid reply", tOtherReply: "No matching contract here", tStaleReply: "Contract changed; send a new link", tFull: "Could not save on this device", tUrl: "URL must start with https://",
   qText: n => `${n} queued`, qDel: "Delete this contract?", qErase: "Forgot your passcode?\nUnlocking erases all contracts on this device.", erase: "Erase", qLocal: "This link only works on this device. Put the file on an https website first.",
-  msgSign: (lot) => `Please sign the car park lease for ${lot}:`, msgReply: (lot) => `Signed lease reply for ${lot}:`, icsSum: lot => `Car park lease ends: ${lot}`,
+  msgSign: (lot) => `Please sign: car park lease ${lot} 👇`, msgReply: (lot) => `Signed lease reply for ${lot}:`, icsSum: lot => `Car park lease ends: ${lot}`,
   tips: { tipLot: "The end date is worked out from the start date and months.", tipParties: "Used in the agreement and the PDF file name.", tipTerms: "Switch clauses on or off. Add your own notes below.", tipSign: "Tap a name to sign here, or to send a signing link. Editing the contract after signing means signing again.", tipExport: "On a phone, use Share or Save as PDF in the print preview.", tipAccount: "For your reference and backup records. The saved signature is reused in one tap.", tipPin: "Keeps onlookers out. It does not encrypt data, and client signing links stay open.", tipBackup: "Paste the script into Google Apps Script, deploy it as a web app for Anyone, then paste its URL here. Remote signatures then return by themselves." },
   sampleNote: "Access card #042 included."
 },
@@ -692,7 +692,7 @@ zh: {
   tSample: "已填入示例", tPin: "密码锁已开启", tPinOff: "密码锁已关闭", tPinWrong: "密码不正确", tPinDiff: "两次输入不同", tWait: n => `请在 ${n} 秒后再试`,
   tCopied: "已复制", tCopyFail: "无法复制", tSaved: "签名已保存", tMissing: "请填写红色栏位", tSynced: "备份完成", tQueued: "已加入队列", tIcs: "提醒已生成", tNoReply: "暂无回传", tReplyIn: r => `${r}已签名`, tBadReply: "回传内容无效", tOtherReply: "此设备没有对应合约", tStaleReply: "合约已更改，请重发链接", tFull: "无法保存到此设备", tUrl: "网址须以 https:// 开头",
   qText: n => `${n} 条待同步`, qDel: "删除这份合约？", qErase: "忘记密码？\n解锁会清除此设备上的所有合约。", erase: "清除", qLocal: "此链接只能在本机打开。请先把文件放到 https 网站上。",
-  msgSign: lot => `请签署 ${lot} 的车位租赁合约：`, msgReply: lot => `${lot} 合约已签，回传如下：`, icsSum: lot => `车位租约到期：${lot}`,
+  msgSign: lot => `请签名：${lot} 车位合约 👇`, msgReply: lot => `${lot} 合约已签，回传如下：`, icsSum: lot => `车位租约到期：${lot}`,
   tips: { tipLot: "到期日会按起租日与租期自动计算。", tipParties: "用于合约与导出文件名。", tipTerms: "开关常用条款，也可在下方补充。", tipSign: "点名字即可当面签名，或发送链接远程签字。签名后若改动合约，需要重签。", tipExport: "手机上，在打印预览里点分享或另存为 PDF。", tipAccount: "用于记录与备份。预设签名可一键套用。", tipPin: "防止旁人偷看，但不会加密数据；客户的签字链接不受影响。", tipBackup: "把脚本贴到 Google Apps Script，部署为所有人可访问的网络应用，再把网址贴到这里。之后远程签名会自动回传。" },
   sampleNote: "含门禁卡 #042。"
 },
@@ -715,7 +715,7 @@ bm: {
   tSample: "Contoh diisi", tPin: "Kod laluan dihidupkan", tPinOff: "Kod laluan dimatikan", tPinWrong: "Kod laluan salah", tPinDiff: "Kod laluan tidak sama", tWait: n => `Cuba lagi dalam ${n}s`,
   tCopied: "Disalin", tCopyFail: "Tidak dapat disalin", tSaved: "Tandatangan disimpan", tMissing: "Sila lengkapkan ruangan merah", tSynced: "Sandaran selesai", tQueued: "Dalam barisan", tIcs: "Peringatan sedia", tNoReply: "Belum ada balasan", tReplyIn: r => `${r} telah menandatangani`, tBadReply: "Balasan tidak sah", tOtherReply: "Tiada kontrak sepadan di sini", tStaleReply: "Kontrak berubah; hantar pautan baharu", tFull: "Tidak dapat disimpan pada peranti ini", tUrl: "URL mesti bermula dengan https://",
   qText: n => `${n} menunggu`, qDel: "Padam kontrak ini?", qErase: "Lupa kod laluan?\nMembuka kunci akan memadam semua kontrak pada peranti ini.", erase: "Padam", qLocal: "Pautan ini hanya berfungsi pada peranti ini. Letakkan fail di laman https dahulu.",
-  msgSign: lot => `Sila tandatangan sewaan petak ${lot}:`, msgReply: lot => `Balasan sewaan petak ${lot}:`, icsSum: lot => `Sewa petak tamat: ${lot}`,
+  msgSign: lot => `Sila tandatangan: sewaan petak ${lot} 👇`, msgReply: lot => `Balasan sewaan petak ${lot}:`, icsSum: lot => `Sewa petak tamat: ${lot}`,
   tips: { tipLot: "Tarikh tamat dikira daripada tarikh mula dan tempoh.", tipParties: "Digunakan dalam perjanjian dan nama fail PDF.", tipTerms: "Hidupkan atau matikan klausa. Tambah catatan di bawah.", tipSign: "Ketik nama untuk tandatangan di sini atau hantar pautan. Jika kontrak diubah, tandatangan semula diperlukan.", tipExport: "Pada telefon, guna Kongsi atau Simpan sebagai PDF dalam pratonton cetak.", tipAccount: "Untuk rujukan dan rekod sandaran. Tandatangan tersimpan boleh diguna semula.", tipPin: "Menghalang orang mengintai. Data tidak disulitkan, dan pautan pelanggan kekal terbuka.", tipBackup: "Tampal skrip dalam Google Apps Script, terbitkan sebagai aplikasi web untuk semua orang, kemudian tampal URL di sini. Tandatangan jauh akan kembali sendiri." },
   sampleNote: "Termasuk kad akses #042."
 }};
@@ -1036,6 +1036,17 @@ const mask = v => v ? "••••" + String(v).slice(-4) : "";
 const termText = (c, x) => x.title || x.text ? [x.title, x.text] : CLAUSES[S.lang][x.id](c, v => money(c, v));
 const addMonths = (s, n) => { const [y, m, d] = s.split("-").map(Number), last = new Date(Date.UTC(y, m + n, 0)).getUTCDate(); return new Date(Date.UTC(y, m - 1 + n, Math.min(d, last))).toISOString().slice(0, 10); };
 const enc = o => { let s = ""; new TextEncoder().encode(JSON.stringify(o)).forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const b64u = u8 => { let s = ""; u8.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const pipe = async (u8, st) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(st)).arrayBuffer());
+async function encZ(o) { // falls back to the plain form where the browser cannot compress
+  const raw = new TextEncoder().encode(JSON.stringify(o));
+  try { if (!window.CompressionStream) throw 0; const z = await pipe(raw, new CompressionStream("deflate-raw")); return z.length < raw.length ? "z." + b64u(z) : b64u(raw); } catch { return b64u(raw); }
+}
+async function unzipHash(tag) { // "#sign=z.…" → the plain form the signer page reads
+  const z = location.hash.slice(tag.length + 4); // after "#sign=z."
+  try { const u = await pipe(Uint8Array.from(atob(z.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)), new DecompressionStream("deflate-raw")); history.replaceState(null, "", "#" + tag + "=" + b64u(u)); }
+  catch { history.replaceState(null, "", "#" + tag + "=x"); }
+}
 const dec = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))));
 const token = (s, max = 24) => Array.from((s || "").trim().replace(/[^\p{L}\p{N}_-]+/gu, "_")).slice(0, max).join("").replace(/^_+|_+$/g, "") || "NA";
 const baseName = (c, tag) => `${token(c.lotNo, 16)}-${tag}-${today().slice(2).replace(/-/g, "")}`; // e.g. B1-042-OWNER-261202
@@ -1707,7 +1718,7 @@ function signRow(r) {
     onDone: ink => { if (ink && !active(c)) c.docLang = S.lang; if (ink) { c.sigs[r] = { ink, fp: fp(c), at: Date.now() }; delete c.reqs[r]; } else delete c.sigs[r]; save(); render(); if (ink) toast(t.tSaved); }
   });
 }
-function sendLink(r) {
+async function sendLink(r) {
   if (!ready()) return;
   const c = C(), t = T(), exp = Date.now() + (+S.linkDays || 7) * 864e5;
   if (!active(c)) c.docLang = S.lang;
@@ -1718,8 +1729,8 @@ function sendLink(r) {
   c.reqs[r] = { rid: q.rid, fp: fp(c), at: Date.now(), exp, ph: !!S.linkPhoto };
   if (S.linkPhoto) q.ph = 1; if (S.email) q.em = S.email;
   c.at = Date.now(); save(); render(); $("#pad").close();
-  const phone = c[r + "Phone"];
-  openShare(`${t.sendLink} · ${t[r]}`, t.msgSign(c.lotNo), `${pageUrl()}#sign=${enc(q)}`, phone, t.until(fmtDay(exp)), { to: c[r + "Email"], subject: t.mailSign(c.lotNo) });
+  const phone = c[r + "Phone"], link = `${pageUrl()}#sign=${await encZ(q)}`;
+  openShare(`${t.sendLink} · ${t[r]}`, t.msgSign(c.lotNo), link, phone, t.until(fmtDay(exp)), { to: c[r + "Email"], subject: t.mailSign(c.lotNo) });
 }
 // The local request is what decides; telling the script only lets the signer see it sooner
 const tellRevoked = id => { if (relayOk(S.webhook)) getJson(S.webhook, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ kind: "revoke", rid: id }) }).catch(() => {}); };
@@ -2556,7 +2567,7 @@ addEventListener("hashchange", () => { if (/^#(sign|return|pay|paid)=/.test(loca
 /* ---------- start ---------- */
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 navigator.storage?.persist?.().catch(() => {});
-if (location.hash.startsWith("#sign=")) startSigner();
+if (location.hash.startsWith("#sign=")) { signMode = true; (location.hash.startsWith("#sign=z.") ? unzipHash("sign") : Promise.resolve()).then(startSigner); }
 else if (location.hash.startsWith("#pay=")) startPayer();
 else if (Gate.needed()) { $("#app").hidden = false; render(); Gate.open(); }
 else {
