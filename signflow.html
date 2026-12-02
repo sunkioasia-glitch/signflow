@@ -293,6 +293,13 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
 #padLevel { background: var(--card); border-radius: 12px; margin-bottom: 8px; } #padLevel input { flex: 1; min-width: 0; accent-color: var(--blue); appearance: auto; -webkit-appearance: auto; height: 30px; }
 #stepList .row { align-items: flex-start; padding: 12px 16px; } #stepList .row > span:first-child { color: var(--link); font-weight: 600; min-width: 22px; }
 .padacts { flex-wrap: wrap; gap: 0 16px; }
+
+.qrThumb { height: 40px; width: 40px; object-fit: contain; margin-left: auto; background: #fff; border-radius: 6px; }
+#payToSeg button { min-width: 64px; }
+.pg .qr { display: flex; gap: 5mm; align-items: center; } .pg .qr img { width: 34mm; height: 34mm; object-fit: contain; flex: none; } .pg .qr > div { flex: 1; min-width: 0; }
+
+.sum.mini { padding: 16px 18px; margin-top: 0; } .sum.mini dl { margin: 0; } .sum.mini dd { font-size: 18px; }
+#inboxList .row select { margin-left: auto; max-width: 60%; }
 </style>
 </head>
 <body>
@@ -340,14 +347,26 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
 <label class="row"><span data-t="cardDep"></span><span class="amt"><b data-cur></b><input data-f="cardDep" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></span></label>
           <div class="row"><b data-t="total"></b><b class="val" id="sumInitial"></b></div>
         </div>
+        <div class="cap"><i data-i="bank"></i><h2 data-t="payTo"></h2><button class="tip" data-tip="tipPayTo"></button></div>
+        <div class="list">
+          <div class="row"><span data-t="payTo"></span><span class="seg val" id="payToSeg"><button data-payto="company" data-t="company"></button><button data-payto="owner" data-t="owner"></button></span></div>
+          <div id="ownerPay">
+            <label class="row"><span data-t="payName"></span><input data-f="ownerAcctName" maxlength="80" autocomplete="off"></label>
+            <label class="row"><span data-t="bank"></span><input data-f="ownerBank" maxlength="60" autocomplete="off"></label>
+            <label class="row"><span data-t="acct"></span><input data-f="ownerAcct" maxlength="40" inputmode="numeric" autocomplete="off"></label>
+            <div class="row"><span data-t="payQr"></span><img class="qrThumb" id="ownerQrThumb" alt="" hidden><button class="link" data-a="qrDel" data-q="owner" data-t="remove" style="color:var(--red);margin-left:auto"></button><button class="link" data-a="qrAdd" data-q="owner" data-t="upload"></button></div>
+          </div>
+          <button class="row nav" data-a="settings" id="coPay"><span data-t="coAcctUsed"></span><span class="val" id="coPayVal"></span></button>
+        </div>
       </div>
       <div>
         <div class="cap"><i data-i="home"></i><h2 data-t="owner"></h2><button class="tip" data-tip="tipParties"></button></div>
         <div class="list">
-          <label class="row"><span data-t="name"></span><input data-f="ownerName" maxlength="80" autocomplete="off" autocapitalize="words"></label>
+          <label class="row"><span data-t="name"></span><input data-f="ownerName" maxlength="80" autocomplete="off" autocapitalize="words" list="owners"><datalist id="owners"></datalist></label>
           <label class="row"><span data-t="phone"></span><input data-f="ownerPhone" type="tel" maxlength="30" autocomplete="off"></label>
           <label class="row"><span data-t="lblEmail"></span><input data-f="ownerEmail" type="email" maxlength="120" autocomplete="off"></label>
           <label class="row"><span data-t="idNo"></span><input data-f="ownerId" maxlength="30" autocomplete="off" autocapitalize="characters"></label>
+          <label class="row"><span data-t="unitNo"></span><input data-f="ownerUnit" maxlength="60" autocomplete="off" autocapitalize="characters"></label>
         </div>
         <div class="cap"><i data-i="user"></i><h2 data-t="tenant"></h2></div>
         <div class="list">
@@ -355,6 +374,7 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
           <label class="row"><span data-t="phone"></span><input data-f="tenantPhone" type="tel" maxlength="30" autocomplete="off"></label>
           <label class="row"><span data-t="lblEmail"></span><input data-f="tenantEmail" type="email" maxlength="120" autocomplete="off"></label>
           <label class="row"><span data-t="idNo"></span><input data-f="tenantId" maxlength="30" autocomplete="off" autocapitalize="characters"></label>
+          <label class="row"><span data-t="unitNo"></span><input data-f="tenantUnit" maxlength="60" autocomplete="off" autocapitalize="characters"></label>
           <label class="row"><span data-t="plate"></span><input data-f="plate" maxlength="20" autocomplete="off" autocapitalize="characters"></label>
           <label class="row"><span data-t="model"></span><input data-f="model" maxlength="40" autocomplete="off"></label>
 <label class="row"><span data-t="rfidNo"></span><input data-f="rfidNo" maxlength="40" autocomplete="off"></label>
@@ -407,6 +427,7 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
         <div class="cap"><i data-i="cal"></i><h2 data-t="secManage"></h2></div>
         <div class="list">
           <button class="row act nav" data-a="rent"><span data-t="rentLog"></span><span class="val" id="rentCount"></span></button>
+          <button class="row act nav" data-a="dues"><span data-t="duesT"></span><span class="val" id="duesCount"></span></button>
           <button class="row act" data-a="ics"><span data-t="downloadIcs"></span></button>
           <button class="row act" data-a="sync"><span data-t="syncBackup"></span><span class="val" id="qCount"></span></button>
           <button class="row act" data-a="stamp" id="rStamp"><span data-t="stamp"></span></button>
@@ -457,6 +478,7 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
       <label class="row"><span data-t="bank"></span><input data-s="bank" maxlength="60" autocomplete="off"></label>
       <label class="row"><span data-t="acct"></span><input data-s="acct" maxlength="40" inputmode="numeric" autocomplete="off"></label>
       <label class="row"><span data-t="remark"></span><input data-s="remark" maxlength="80" autocomplete="off"></label>
+      <div class="row"><span data-t="payQr"></span><img class="qrThumb" id="coQrThumb" alt="" hidden><button class="link" data-a="qrDel" data-q="co" data-t="remove" style="color:var(--red);margin-left:auto"></button><button class="link" data-a="qrAdd" data-q="co" data-t="upload"></button></div>
     </div>
     <div class="cap"><h2 data-t="setPin"></h2><button class="tip" data-tip="tipPin"></button></div>
     <div class="list">
@@ -469,13 +491,14 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
       <label class="row"><span data-t="linkDays"></span><select data-s="linkDays" id="linkDays"></select></label>
       <label class="row"><span data-t="linkPhoto"></span><input type="checkbox" role="switch" data-b="linkPhoto"></label>
     </div>
-    <div class="cap"><h2 data-t="gBackup"></h2><button class="tip" data-tip="tipVault"></button></div>
+    <div class="cap"><h2 data-t="gBackup"></h2><button class="tip" data-tip="tipVault"></button><button class="tip" data-tip="tipPayLog"></button></div>
     <div class="list">
       <button class="row act nav" data-a="gSteps"><span data-t="gSteps"></span><span class="val"></span></button>
       <button class="row nav" data-a="gPw"><span data-t="bkPw"></span><span class="val" id="gPwState"></span></button>
       <button class="row act" data-a="script"><span data-t="copyScript"></span></button>
       <button class="row" data-a="gNow" id="gNow"><span data-t="autoBk"></span><span class="val" id="gState"></span></button>
       <label class="row"><span data-t="mailRemind"></span><input type="checkbox" role="switch" data-b="mailRemind" id="mailRemind"></label>
+      <label class="row" id="payLogRow"><span data-t="payLog"></span><input type="checkbox" role="switch" data-b="payLog"></label>
       <button class="row act" data-a="gRestore"><span data-t="fromGoogle"></span></button>
     </div>
     <div class="cap"><h2 data-t="setData"></h2><button class="tip" data-tip="tipData"></button></div>
@@ -489,7 +512,7 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
 
 <dialog class="sheet" id="records">
   <header><button data-a="new" data-t="newC"></button><strong data-t="records"></strong><button data-close data-t="done"></button></header>
-  <div><input class="find" id="find" type="search" autocomplete="off"><div class="filters" id="filters"></div><div id="recordList" style="padding:0"></div></div>
+  <div><div id="monthBox"></div><input class="find" id="find" type="search" autocomplete="off"><div class="filters" id="filters"></div><div id="recordList" style="padding:0"></div></div>
 </dialog>
 
 <dialog class="sheet" id="share">
@@ -550,6 +573,35 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
   <div><div class="list" id="stepList"></div><div class="note" data-t="gNote"></div></div>
 </dialog>
 
+<dialog class="sheet" id="moveout">
+  <header><button data-close data-t="cancel"></button><strong data-t="moveout"></strong><button id="moOk" data-t="done"></button></header>
+  <div><div class="list">
+    <label class="row"><span data-t="moDate"></span><input id="moDate" type="date"></label>
+    <label class="row" id="moRfidRow"><span data-t="rfidBack"></span><input type="checkbox" role="switch" id="moRfid"></label>
+    <label class="row" id="moCardRow"><span data-t="cardBack"></span><input type="checkbox" role="switch" id="moCard"></label>
+    <label class="row"><span data-t="deduct"></span><input id="moDeduct" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label>
+    <label class="row"><span data-t="reason"></span><input id="moReason" maxlength="200" autocomplete="off"></label>
+    <label class="row"><b data-t="refundAmt"></b><input id="moRefund" type="number" min="0" step="any" inputmode="decimal"></label>
+    <label class="row"><span data-t="method"></span><input id="moHow" maxlength="60" autocomplete="off"></label>
+  </div><div class="note" id="moOwe"></div><div class="note" data-t="moNote"></div>
+  <div class="list gap"><button class="row act nav" id="moRefundPdf"><span data-t="refundT"></span><span class="val"></span></button><button class="row del" id="moDel"><span data-t="moUndo"></span></button></div></div>
+</dialog>
+
+<dialog class="sheet" id="inbox">
+  <header><span></span><strong data-t="inboxT"></strong><button data-close data-t="done"></button></header>
+  <div><div id="inboxList"></div><div class="list gap"><button class="row act" data-a="payCheck"><span data-t="check"></span></button><button class="row act" data-a="paste"><span data-t="pasteReply"></span></button></div></div>
+</dialog>
+
+<dialog class="sheet" id="dues">
+  <header><span></span><strong data-t="duesT"></strong><button data-close data-t="done"></button></header>
+  <div><div id="duesList"></div><div class="note" data-t="duesNote"></div></div>
+</dialog>
+
+<dialog class="sheet" id="imgView">
+  <header><span></span><strong data-t="viewSlip"></strong><button data-close data-t="done"></button></header>
+  <div><img id="imgBig" alt="" style="width:100%;border-radius:12px;background:#fff"></div>
+</dialog>
+
 <dialog id="intro" aria-labelledby="introTitle">
   <div class="itop"><div class="seg langs" role="group"></div><button class="link" id="introSkip" data-t="skip"></button></div>
   <div class="ibody"><div class="ipage" id="introPage"></div></div>
@@ -558,6 +610,7 @@ section.fwd { animation: fwd .28s cubic-bezier(.2,.8,.2,1); } section.bwd { anim
 
 <dialog id="menu"><div id="menuItems"></div><button class="btn" data-close data-t="cancel"></button></dialog>
 <input type="file" id="photoFile" accept="image/*" hidden>
+<input type="file" id="qrFile" accept="image/*" hidden>
 <input type="file" id="stampFile" accept="image/png,image/jpeg,image/webp" hidden>
 <input type="file" id="restoreFile" accept=".json,application/json" hidden>
 
@@ -691,6 +744,14 @@ const CLAUSES = {
 };
 
 const MORE4 = {
+  dueSoFar: ["Due so far", "应收至今", "Perlu dibayar setakat ini"], received: ["Received", "已收", "Diterima"], balance: ["Owing", "尚欠", "Tertunggak"], credit: ["Paid ahead", "多付", "Terlebih bayar"], depHeld: ["Deposits", "押金", "Deposit"], dueItems: ["Due", "应收项目", "Perlu dibayar"], asOf: ["as of", "截至", "setakat"], statementT: ["Statement of Account", "对账单", "Penyata Akaun"], statementBtn: ["Statement (PDF)", "对账单 (PDF)", "Penyata (PDF)"], lateNote: [n => `${n} month(s) paid after the grace period. Late fees are not added automatically.`, n => `有 ${n} 个月过了宽限期才付。迟付费不会自动加入。`, n => `${n} bulan dibayar selepas tempoh tangguh. Denda lewat tidak ditambah secara automatik.`],
+  payLinkBtn: ["Payment link for tenant", "发付款链接给租客", "Pautan bayaran untuk penyewa"], payNoRelay: ["Without the Google script, the tenant sends you a reply and the slip by WhatsApp.", "没设 Google 脚本时，租客会回传给你，转账截图请对方用 WhatsApp 发。", "Tanpa skrip Google, penyewa menghantar balasan dan slip melalui WhatsApp."], msgPay: [(n, l, a) => `Hi ${n}, use this link to pay the car park rent for ${l} (${a} a month) and send your payment slip:`, (n, l, a) => `${n}，您好，请用此链接支付 ${l} 车位租金（每月 ${a}）并上传转账凭证：`, (n, l, a) => `Salam ${n}, guna pautan ini untuk bayar sewa petak ${l} (${a} sebulan) dan hantar slip:`], tSignFirst: ["Both parties must sign first", "要双方签妥后才能发", "Kedua-dua pihak perlu tandatangan dahulu"],
+  payRent: ["Pay Rent", "付租金", "Bayar Sewa"], iPaid: ["I Have Paid", "我已付款", "Saya Telah Bayar"], payRef: ["Reference", "参考号 / 备注", "Rujukan"], slip: ["Payment slip", "转账凭证", "Slip bayaran"], change: ["Change", "更换", "Tukar"], slipByWa: ["Please send your payment slip by WhatsApp as well.", "转账截图请另外用 WhatsApp 发给我们。", "Sila hantar slip bayaran melalui WhatsApp juga."], sendPay: ["Send payment details", "提交付款资料", "Hantar butiran bayaran"], paySent: ["Your payment details were sent. We will confirm soon.", "付款资料已送出，我们会尽快确认。", "Butiran bayaran telah dihantar. Kami akan sahkan."], payBack: ["Send the reply to finish.", "请把回传发给我们，即可完成。", "Hantar balasan untuk selesai."], msgPaid: [l => `Rent paid: ${l}`, l => `已付租金：${l}`, l => `Sewa dibayar: ${l}`],
+  inboxT: ["Payments to Confirm", "待确认付款", "Bayaran Untuk Disahkan"], applyTo: ["Record as", "记为", "Rekod sebagai"], confirmPay: ["Confirm", "确认", "Sahkan"], viewSlip: ["Payment slip", "查看凭证", "Lihat slip"], tNewPay: [n => `${n} payment(s) to confirm`, n => `${n} 笔付款待确认`, n => `${n} bayaran untuk disahkan`], tNoSlot: ["Nothing left to record", "没有可记入的项目", "Tiada item untuk direkod"], tNoImg: ["Image not on this device", "此设备没有这张图片", "Imej tiada pada peranti ini"], alPay: [n => `${n} payment(s) to confirm`, n => `${n} 笔付款待确认`, n => `${n} bayaran untuk disahkan`],
+  duesT: ["Rent to Collect", "催租", "Kutip Sewa"], duesNote: ["Due within 3 days or overdue. Tap to message the tenant.", "3 天内到期或已逾期。点一下就能发 WhatsApp 给租客。", "Perlu dibayar dalam 3 hari atau tertunggak. Ketik untuk menghantar mesej."], alDue: [n => `${n} rent payment(s) due soon`, n => `${n} 份 3 天内要收租`, n => `${n} sewa perlu dikutip`], msgDun: [(l, a, d) => `A reminder that the car park rent for ${l} is ${a}${d ? `, due on ${d}` : ""}. Please pay to:`, (l, a, d) => `提醒您，${l} 车位租金 ${a}${d ? `，请于 ${d} 前` : ""}付款至：`, (l, a, d) => `Peringatan: sewa petak ${l} ialah ${a}${d ? `, perlu dibayar pada ${d}` : ""}. Sila bayar kepada:`],
+  moveout: ["Move-out settlement", "退租结算", "Penyelesaian keluar"], moveoutDone: ["Moved out", "已退租", "Telah keluar"], moDate: ["Move-out date", "退租日期", "Tarikh keluar"], rfidBack: ["RFID returned", "RFID 已交还", "RFID dipulangkan"], cardBack: ["Access card returned", "门禁卡已交还", "Kad akses dipulangkan"], deduct: ["Deductions", "扣款", "Potongan"], reason: ["Reason", "原因", "Sebab"], refundAmt: ["Deposit refund", "退押金", "Pulangan deposit"], moNote: ["The refund is suggested from deposits, minus deductions, rent owing and items not returned. You can change it.", "退押金会按押金减扣款、欠租和未交还物品先算好，可自己修改。", "Pulangan dicadang daripada deposit, tolak potongan, tunggakan dan barang tidak dipulangkan. Boleh diubah."], moOwe: [a => `Rent owing: ${a}`, a => `尚欠租金：${a}`, a => `Tunggakan sewa: ${a}`], moUndo: ["Undo move-out", "取消退租", "Batal keluar"], refundT: ["Deposit Refund Receipt", "退押金收据", "Resit Pulangan Deposit"], notReturned: ["Not returned", "未交还", "Belum dipulangkan"], tClosed: ["Contract closed", "合约已结束", "Kontrak ditutup"], closed: ["Moved out", "已退租", "Telah keluar"],
+  monthDue: ["This month", "本月应收", "Bulan ini"], monthGot: ["Received", "已收", "Diterima"], monthLeft: ["Still to collect", "未收", "Belum dikutip"], payLog: ["Payment log in Google Sheet", "付款明细记到 Google 表格", "Log bayaran dalam Google Sheet"], tOwnerFill: ["Owner details filled in", "已带入屋主资料", "Butiran pemilik diisi"],
+  unitNo: ["Unit / House No.", "门牌 / 单位", "No. Unit / Rumah"], payTo: ["Rent paid to", "租金付给", "Sewa dibayar kepada"], payQr: ["Payment QR", "收款 QR", "QR Bayaran"], coAcctUsed: ["Company account in Settings", "用设置里的公司账号", "Akaun syarikat dalam Tetapan"], ownerAcctT: ["OWNER'S ACCOUNT", "屋主收款账号", "AKAUN PEMILIK"], scanPay: ["Scan to pay", "扫码付款", "Imbas untuk bayar"], paidToYou: ["Rent and deposits are paid straight to your account.", "租金和押金直接付入你的账号。", "Sewa dan deposit dibayar terus ke akaun anda."], tNoAcct: ["Add the owner's account or QR", "请填屋主账号或上传 QR", "Isi akaun pemilik atau QR"],
   photoUp: ["Upload photo", "上传照片", "Muat naik foto"], photoLevel: ["Darkness", "深浅", "Ketebalan"], tNoSig: ["No signature found in this photo", "照片里找不到签名", "Tiada tandatangan dalam foto"], sigType: ["Method", "方式", "Kaedah"], drawn: ["Drawn", "手写", "Ditulis"], photoSig: ["Photo", "照片", "Foto"], linkPhoto: ["Allow photo signature on links", "链接可用照片签名", "Benarkan foto pada pautan"], tPhotoNo: ["Photo signatures are not allowed for this link", "此链接不接受照片签名", "Tandatangan foto tidak dibenarkan"],
   sharePdf: ["Share PDF file", "分享 PDF 文件", "Kongsi fail PDF"], preparing: ["Preparing…", "准备中…", "Menyediakan…"], tShareDown: ["Saved. Attach it in WhatsApp or email.", "已下载，请在 WhatsApp 或邮件里附上。", "Disimpan. Lampirkan di WhatsApp atau emel."], mailSign: [l => `Please sign: car park ${l}`, l => `请签署：${l} 车位合约`, l => `Sila tandatangan: petak ${l}`], mailReply: [l => `Signed: car park ${l}`, l => `已签署：${l} 车位合约`, l => `Ditandatangani: petak ${l}`],
   alEnding: [n => `${n} ending within 30 days`, n => `${n} 份 30 天内到期`, n => `${n} tamat dalam 30 hari`], alOverdue: [n => `${n} with overdue rent`, n => `${n} 份租金逾期`, n => `${n} sewa tertunggak`], alUnsaved: [n => `${n} not backed up`, n => `${n} 份还没备份`, n => `${n} belum disandarkan`], alHide: ["Hide for today", "今天不再显示", "Sembunyikan hari ini"],
@@ -719,6 +780,8 @@ const MORE4 = {
 };
 Object.entries(MORE4).forEach(([k, v]) => ["en", "zh", "bm"].forEach((l, i) => I18N[l][k] = v[i]));
 const MORE4_TIPS = {
+  tipPayLog: ["Each confirmed payment also goes to a readable Payment Log sheet: date, lot, tenant, amount and method. This part is not encrypted.", "每笔确认的付款，会另外记到看得懂的「Payment Log」表：日期、车位、租客、金额、方式。这部分不加密。", "Setiap bayaran yang disahkan turut direkod dalam helaian Payment Log: tarikh, petak, penyewa, jumlah dan kaedah. Bahagian ini tidak disulitkan."],
+  tipPayTo: ["Choose who receives rent and deposits for this contract. The clauses and all three copies follow your choice.", "每份合约自己选租金和押金付给谁。条款和三份合约会跟着改。", "Pilih siapa menerima sewa dan deposit bagi kontrak ini. Klausa dan ketiga-tiga salinan akan mengikut."],
   tipVault: ["Contracts are encrypted here before they go to your own Google Sheet. Email reminders are the exception: lot, names and end date are stored unencrypted so Google can check the date.", "合约先在这里加密，再存到你自己的 Google 表格。Email 提醒例外：车位、姓名和到期日不加密，Google 才能检查日期。", "Kontrak disulitkan di sini sebelum ke Google Sheet anda. Kecuali peringatan emel: petak, nama dan tarikh tamat tidak disulitkan supaya Google boleh menyemak tarikh."],
   tipBackup: ["The script URL lets remote signatures return by themselves. Photo signatures are easier to misuse than drawn ones.", "填了脚本网址，远程签名会自动回传。照片签名比手写容易被冒用。", "URL skrip membolehkan tandatangan jauh kembali sendiri. Tandatangan foto lebih mudah disalah guna."],
   tipAccount: ["Printed on new contracts and on drafts nobody has signed. Stays on this device, except that signing links show it to the signer.", "会印在新合约和未签的草稿上。资料只存在此设备；签字链接会让签字人看到。", "Dicetak pada kontrak baharu dan draf yang belum ditandatangani. Disimpan pada peranti ini; penandatangan boleh melihatnya pada pautan."],
@@ -727,6 +790,7 @@ const MORE4_TIPS = {
   tipExport: ["Page 1 is the same agreement for everyone. Page 2 is different for the owner, the tenant and the company.", "第 1 页是相同的合约，第 2 页屋主、租客、公司各不相同。", "Halaman 1 sama untuk semua. Halaman 2 berbeza bagi pemilik, penyewa dan syarikat."]
 };
 Object.entries(MORE4_TIPS).forEach(([k, v]) => ["en", "zh", "bm"].forEach((l, i) => I18N[l].tips[k] = v[i]));
+queueMicrotask(() => ["en", "zh", "bm"].forEach(l => ["p1", "p2"].forEach(k => { const base = CLAUSES[l][k]; CLAUSES[l][k] = (c, m) => c.payTo === "owner" ? OWNERPAY[l][k](c) : base(c, m); })));
 const ord = n => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
 Object.assign(CLAUSES.en, {
   p6: () => ["ADVANCE RENTAL", "Advance Rental, where paid, is applied to the rental of the first month."],
@@ -744,6 +808,12 @@ Object.assign(CLAUSES.zh, {
   p4: (c, m) => ["提前终止", `租客若未经屋主书面同意而在到期日前终止合约，租金押金${+c.deposit > 0 ? ` ${m(c.deposit)} ` : ""}将被没收。` + (+c.rfidDep > 0 || +c.cardDep > 0 ? `${[+c.rfidDep > 0 && `RFID 押金 ${m(c.rfidDep)}`, +c.cardDep > 0 && `门禁卡押金 ${m(c.cardDep)}`].filter(Boolean).join("及")} 在交还相应物品后可退还，但须扣除未清费用。` : "")],
   p5: (c, m) => ["迟付", `租金须于每月${c.payDay ? ` ${c.payDay} 日` : ""}支付${+c.graceDays > 0 ? `，宽限 ${c.graceDays} 天` : ""}。` + (+c.lateFix > 0 ? `${+c.graceDays > 0 ? "宽限期" : "付款日"}后付款，须付固定迟付费 ${m(c.lateFix)}。` : "")]
 });
+// When rent goes straight to the owner, clauses 1 and 2 say so; everything else is unchanged
+const OWNERPAY = {
+  en: { p1: c => ["MANAGEMENT", `The Owner appoints ${c.coName ? c.coName + (c.coShort ? ` (“${c.coShort}”)` : "") : "the Company"} to manage this car park. Rental and deposits are paid directly to the Owner's account stated in this Agreement.`], p2: c => ["DEPOSITS", "Deposits shall be held by the Owner and are refundable upon expiry or termination of the tenancy, subject to settlement of outstanding rental or charges." + (+c.rfidDep > 0 || +c.cardDep > 0 ? " RFID and Access Card deposits are refundable upon return of the respective items." : "")] },
+  zh: { p1: c => ["管理", `屋主委任${c.coName ? c.coName + (c.coShort ? `（“${c.coShort}”）` : "") : "本公司"}管理此车位。租金和押金直接付入本合约所列的屋主账号。`], p2: c => ["押金", "押金由屋主保管，租约期满或终止后，在结清欠租或费用的前提下退还。" + (+c.rfidDep > 0 || +c.cardDep > 0 ? "RFID 与门禁卡押金在交还相应物品后退还。" : "")] },
+  bm: { p1: c => ["PENGURUSAN", `Pemilik melantik ${c.coName ? c.coName + (c.coShort ? ` (“${c.coShort}”)` : "") : "Syarikat"} untuk mengurus petak ini. Sewa dan deposit dibayar terus ke akaun Pemilik yang dinyatakan dalam Perjanjian ini.`], p2: c => ["DEPOSIT", "Deposit dipegang oleh Pemilik dan dipulangkan apabila sewaan tamat atau ditamatkan, tertakluk kepada penjelasan tunggakan sewa atau caj." + (+c.rfidDep > 0 || +c.cardDep > 0 ? " Deposit RFID dan kad akses dipulangkan apabila barang berkenaan dikembalikan." : "")] }
+};
 Object.assign(CLAUSES.bm, {
   p6: () => ["SEWA PENDAHULUAN", "Sewa Pendahuluan, jika dibayar, digunakan untuk sewa bulan pertama."],
   p1: c => ["PENGURUSAN", `Pemilik melantik ${c.coName || "Syarikat"}${c.coName && c.coShort ? ` (“${c.coShort}”)` : ""} untuk mengurus petak ini, termasuk mengutip sewa dan deposit bagi pihak Pemilik.`],
@@ -764,6 +834,8 @@ function doPost(e) {
   try {
     var raw = e.postData.contents, d = JSON.parse(raw);
     if (d.kind === "vault" || d.kind === "remind") return reply(authed(d.auth) ? (d.kind === "vault" ? vault(d) : remind(d)) : { ok: false, auth: false });
+    if (d.kind === "pay" && /^[a-f0-9]{32}$/.test(d.pid) && typeof d.data === "string" && d.data.length < 500000) return reply(inbox(d));
+    if (["payreg", "paylist", "paydel", "log"].indexOf(d.kind) >= 0) return reply(authed(d.auth) ? { payreg: payreg, paylist: paylist, paydel: paydel, log: logRows }[d.kind](d) : { ok: false, auth: false });
     if (raw.length > 45000) return reply({ ok: false });
     if (d.kind === "sign" && /^[a-f0-9]{32}$/.test(d.rid)) {
       if (find(d.rid).revoked) return reply({ ok: false, revoked: true });
@@ -783,6 +855,11 @@ function doPost(e) {
 }
 function doGet(e) {
   if (e.parameter.salt) return reply({ ok: true, salt: SALT });
+  if (/^[a-f0-9]{32}$/.test(String(e.parameter.qr || ""))) {
+    var p = sheet("PayLinks").getDataRange().getValues();
+    for (var k = p.length - 1; k >= 0; k--) if (String(p[k][0]) === e.parameter.qr) return reply({ ok: true, qr: p[k].slice(1).join("") });
+    return reply({ ok: true, qr: "" });
+  }
   var rid = String(e.parameter.rid || "");
   if (!/^[a-f0-9]{32}$/.test(rid)) return reply({ ok: false });
   return reply(find(rid));
@@ -815,6 +892,35 @@ function vault(d) {
   for (i = 0; i < d.data.length; i += 45000) row.push("'" + d.data.slice(i, i + 45000));
   s.appendRow(row);
   for (i = rows.length - 1; i >= 0; i--) if (String(rows[i][0]) === d.id) s.deleteRow(i + 1);
+  return { ok: true };
+}
+function chunks(id, data) { var row = ["'" + id, Date.now()]; for (var i = 0; i < data.length; i += 45000) row.push("'" + data.slice(i, i + 45000)); return row; }
+function inbox(d) { if (sheet("Inbox").getLastRow() > 2000) return { ok: false }; sheet("Inbox").appendRow(chunks(d.pid, d.data)); return { ok: true }; }
+function payreg(d) {
+  if (!/^[a-f0-9]{32}$/.test(d.pid) || typeof d.qr !== "string" || d.qr.length > 400000) return { ok: false };
+  var s = sheet("PayLinks"), rows = s.getDataRange().getValues(), row = ["'" + d.pid];
+  for (var i = 0; i < d.qr.length; i += 45000) row.push("'" + d.qr.slice(i, i + 45000));
+  s.appendRow(row);
+  for (i = rows.length - 1; i >= 0; i--) if (String(rows[i][0]) === d.pid) s.deleteRow(i + 1);
+  return { ok: true };
+}
+function paylist(d) {
+  var want = {}; (d.pids || []).forEach(function (p) { want[p] = 1; });
+  var rows = sheet("Inbox").getDataRange().getValues(), out = [];
+  for (var i = 0; i < rows.length; i++) if (want[String(rows[i][0])]) out.push({ pid: String(rows[i][0]), key: String(rows[i][0]) + ":" + rows[i][1], data: rows[i].slice(2).join("") });
+  return { ok: true, items: out };
+}
+function paydel(d) {
+  var gone = {}; (d.keys || []).forEach(function (k) { gone[k] = 1; });
+  var s = sheet("Inbox"), rows = s.getDataRange().getValues();
+  for (var i = rows.length - 1; i >= 0; i--) if (gone[String(rows[i][0]) + ":" + rows[i][1]]) s.deleteRow(i + 1);
+  return { ok: true };
+}
+function logRows(d) {
+  var keys = ["date", "contract", "lot", "place", "tenant", "owner", "item", "cur", "amount", "method", "paidTo", "id"], s = sheet("Payment Log"), seen = {};
+  if (!s.getLastRow()) s.appendRow(keys);
+  s.getDataRange().getValues().forEach(function (r) { seen[r[11]] = 1; });
+  (d.rows || []).slice(0, 200).forEach(function (r) { if (!seen[r.id]) s.appendRow(keys.map(function (k) { return k === "date" ? "'" + safe(r[k]) : safe(r[k]); })); });
   return { ok: true };
 }
 function remind(d) {
@@ -858,8 +964,9 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const KEY = "signflow_v2", ROLES = ["owner", "tenant", "agent"];
 const CO = ["coName", "coShort", "coReg", "agentName", "coPhone", "ren", "payName", "bank", "acct", "remark"];
 const F3 = ["no", "place", "addr", "lotNo", "cur", "monthlyRent", "deposit", "startDate", "months", "endDate", "ownerName", "ownerPhone", "tenantName", "tenantPhone", "plate", "model", "bank", "acct", "payDay", "noticeDays", "refundDays", "lateFee", "cards", "cardFee", "extraTerms"];
-const FIELDS = [...F3, "ownerEmail", "tenantEmail", "level", "signDate", "rfidNo", "cardNo", "advance", "rfidDep", "cardDep", "graceDays", "lateFix", ...CO.filter(k => !F3.includes(k))];
-const FP_FIELDS = FIELDS.filter(f => !/^(owner|tenant)(Phone|Email)$/.test(f)); // party phones and emails are not part of the signed page
+const NEWF = ["payTo", "ownerUnit", "ownerAcctName", "ownerBank", "ownerAcct", "tenantUnit"];
+const FIELDS = [...F3, ...NEWF, "ownerEmail", "tenantEmail", "level", "signDate", "rfidNo", "cardNo", "advance", "rfidDep", "cardDep", "graceDays", "lateFix", ...CO.filter(k => !F3.includes(k))];
+const FP_FIELDS = FIELDS.filter(f => !/^(owner|tenant)(Phone|Email)$/.test(f) && !NEWF.includes(f)); // party phones and emails are not part of the signed page
 const IDS = ["ownerId", "tenantId"], LEGACY = ["c1", "c2", "c3", "c4"], STD = ["p1", "p2", "p3", "p4", "p5", "p6"], BUILTIN = [...LEGACY, ...STD], HEX = /^[a-f0-9]{32}$/;
 const T = () => I18N[S.lang];
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -890,7 +997,7 @@ function hash(str, seed = 0) { // cyrb53: change detection and casual-peek prote
 // ID numbers travel masked, so a salted digest stands in for them when detecting changes
 const idh = c => c.idh || hash(c.salt + "|" + c.ownerId + "|" + c.tenantId);
 const onTerms = c => c.terms.filter(x => x.on);
-const fp = c => hash(JSON.stringify([4, FP_FIELDS.map(f => String(c[f] ?? "")), onTerms(c).map(x => [x.id, x.title || "", x.text || ""]), idh(c)]));
+const fp = c => { const x = NEWF.map(f => [f, String(c[f] ?? "")]).filter(([f, v]) => v && !(f === "payTo" && v === "company")); return hash(JSON.stringify([4, FP_FIELDS.map(f => String(c[f] ?? "")), onTerms(c).map(x => [x.id, x.title || "", x.text || ""]), idh(c), ...(x.length ? [x] : [])])); };
 const fp3 = c => hash(JSON.stringify([3, F3.map(f => String(c[f] ?? "")), onTerms(c).map(x => [x.id, x.title || "", x.text || ""]), idh(c)]));
 const mask = v => v ? "••••" + String(v).slice(-4) : "";
 const termText = (c, x) => x.title || x.text ? [x.title, x.text] : CLAUSES[S.lang][x.id](c, v => money(c, v));
@@ -934,7 +1041,7 @@ const autoNo = id => `SF-${today().replace(/-/g, "")}-${id.slice(0, 4).toUpperCa
 function blank() {
   const s = today(), id = rid(), c = { id, salt: rid(), at: Date.now() };
   [...FIELDS, ...IDS].forEach(f => c[f] = "");
-  return Object.assign(c, { no: autoNo(id), cur: "RM", startDate: s, months: 12, endDate: calcEnd(s, 12), signDate: s, payDay: "1", graceDays: "5", lateFix: "20", rfidDep: "150", ...Object.fromEntries(CO.map(k => [k, S?.[k] || ""])), cl: {}, docLang: "", terms: STD.map(id => ({ id, on: true, title: "", text: "" })), sigs: {}, reqs: {}, pays: {} });
+  return Object.assign(c, { no: autoNo(id), cur: "RM", startDate: s, months: 12, endDate: calcEnd(s, 12), signDate: s, payDay: "1", graceDays: "5", lateFix: "20", rfidDep: "150", payTo: "company", ownerQr: "", initPaid: null, closed: null, inbox: [], payLink: null, ...Object.fromEntries(CO.map(k => [k, S?.[k] || ""])), cl: {}, docLang: "", terms: STD.map(id => ({ id, on: true, title: "", text: "" })), sigs: {}, reqs: {}, pays: {} });
 }
 // Every stored, restored or older contract passes through here
 function norm(x) {
@@ -948,6 +1055,8 @@ function norm(x) {
     c.terms = x.terms.slice(0, 40).filter(t => t && (BUILTIN.includes(t.id) || (/^u[a-f0-9]{8}$/.test(t.id) && (t.title || t.text)))).map(t => ({ id: t.id, on: !!t.on, title: str(t.title, 80), text: str(t.text, 1000) }));
   }
   if (I18N[x.docLang]) c.docLang = x.docLang;
+  if (!["company", "owner", ""].includes(c.payTo)) c.payTo = "company";
+  c.ownerQr = QRIMG.test(x.ownerQr || "") && x.ownerQr.length < 400000 ? x.ownerQr : "";
   ["OWNER", "TENANT", "COMPANY"].forEach(r => { if (I18N[x.cl?.[r]]) c.cl[r] = x.cl[r]; });
   const v3 = !old && !("level" in x), was3 = v3 && fp3(c), up = v => v3 && v === was3 ? fp(c) : str(v, 40);
   const F2 = ["lotNo", "cur", "monthlyRent", "deposit", "startDate", "months", "endDate", "ownerName", "ownerPhone", "tenantName", "tenantPhone", "extraTerms"];
@@ -957,15 +1066,21 @@ function norm(x) {
     if (ink) c.sigs[r] = { ink, fp: old && g.fp === oldFp ? fp(c) : up(g.fp), at: +g.at || 0, name: str(g.name, 80), remote: !!g.remote };
     if (!old && q && HEX.test(q.rid)) c.reqs[r] = { rid: q.rid, fp: up(q.fp), at: +q.at || 0, exp: +q.exp || 0, ph: !!q.ph };
   });
-  Object.entries(x.pays || {}).forEach(([k, p]) => { if (/^\d{1,3}$/.test(k) && p && isDate(str(p.date)) && +p.amt > 0) c.pays[k] = { date: str(p.date, 10), amt: String(+p.amt), how: str(p.how, 40) }; });
+  Object.entries(x.pays || {}).forEach(([k, p]) => { if (/^\d{1,3}$/.test(k) && p && isDate(str(p.date)) && +p.amt > 0) c.pays[k] = { date: str(p.date, 10), amt: String(+p.amt), how: str(p.how, 80), ...(HEX.test(p.img) ? { img: p.img } : {}) }; });
+  const pay = p => p && isDate(str(p.date)) && +p.amt > 0 ? { date: str(p.date, 10), amt: String(+p.amt), how: str(p.how, 80), ...(HEX.test(p.img) ? { img: p.img } : {}) } : null;
+  c.initPaid = pay(x.initPaid);
+  c.closed = x.closed && isDate(str(x.closed.date)) ? { date: str(x.closed.date, 10), rfid: !!x.closed.rfid, card: !!x.closed.card, deduct: String(+x.closed.deduct || 0), reason: str(x.closed.reason, 200), refund: String(+x.closed.refund || 0), how: str(x.closed.how, 60) } : null;
+  c.inbox = Array.isArray(x.inbox) ? x.inbox.filter(i => i && HEX.test(i.id)).slice(0, 100).map(i => ({ id: i.id, amt: String(+i.amt || 0), date: isDate(str(i.date)) ? str(i.date, 10) : today(), ref: str(i.ref, 80), note: str(i.note, 200), name: str(i.name, 80), img: HEX.test(i.img) ? i.img : "", at: +i.at || 0 })) : [];
+  c.payLink = x.payLink && HEX.test(x.payLink.pid) ? { pid: x.payLink.pid, at: +x.payLink.at || 0 } : null;
   // an empty draft has nothing to keep, so it takes the current defaults
   return isBlank(c) && !c.terms.some(t => t.id === "p6" || t.title || t.text) ? Object.assign(blank(), { id: c.id, no: c.no, at: c.at }, Object.fromEntries(CO.map(k => [k, c[k]]))) : c;
 }
 function load() {
-  const c = blank(), d = { lang: guessLang(), step: 1, id: c.id, contracts: { [c.id]: c }, ...Object.fromEntries(CO.map(k => [k, ""])), stamp: "", vault: null, bk: {}, rm: {}, bkAt: 0, bkErr: "", linkPhoto: false, mailRemind: false, dis: "", email: "", webhook: "", linkDays: "7", pin: null, preset: null, queue: [], fails: 0, until: 0 };
+  const c = blank(), d = { lang: guessLang(), step: 1, id: c.id, contracts: { [c.id]: c }, ...Object.fromEntries(CO.map(k => [k, ""])), stamp: "", coQr: "", payKey: null, payLog: false, logQ: [], fbk: {}, vault: null, bk: {}, rm: {}, bkAt: 0, bkErr: "", linkPhoto: false, mailRemind: false, dis: "", email: "", webhook: "", linkDays: "7", pin: null, preset: null, queue: [], fails: 0, until: 0 };
   try {
     const x = JSON.parse(localStorage.getItem(KEY));
     if (x && !/^data:image\/png;base64,[\w+/=]+$/.test(x.stamp || "")) x.stamp = "";
+    if (x && !/^data:image\/png;base64,[\w+/=]+$/.test(x.coQr || "")) x.coQr = "";
     if (x && x.contracts && x.contracts[x.id]) {
       const all = {}; Object.values(x.contracts).map(norm).forEach(k => k && (all[k.id] = k));
       if (all[x.id]) return { ...d, ...x, contracts: all };
@@ -976,8 +1091,8 @@ function load() {
 let S;
 const C = () => S.contracts[S.id];
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast(T().tFull); } scheduleBackup(); }
-const PNG = /^data:image\/png;base64,[\w+/=]+$/;
-const isBlank = c => !["place", "addr", "lotNo", "monthlyRent", "deposit", "ownerName", "ownerPhone", "ownerId", "tenantName", "tenantPhone", "tenantId", "plate", "model", "rfidNo", "cardNo", "extraTerms"].some(k => c[k]) && !Object.keys(c.sigs).length;
+const PNG = /^data:image\/png;base64,[\w+/=]+$/, QRIMG = PNG;
+const isBlank = c => !["place", "addr", "lotNo", "monthlyRent", "deposit", "ownerName", "ownerPhone", "ownerId", "tenantName", "tenantPhone", "tenantId", "plate", "model", "rfidNo", "cardNo", "ownerUnit", "ownerAcct", "extraTerms"].some(k => c[k]) && !Object.keys(c.sigs).length;
 
 /* ---------- vector ink ---------- */
 // ink = { h, s: [[x0, y0, dx, dy, ...]] } in a 1000-unit wide box
@@ -1214,10 +1329,11 @@ async function seal(v, id, text) { const iv = crypto.getRandomValues(new Uint8Ar
 async function unseal(v, id, data) { const u = unb64(data); return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: u.slice(0, 12), additionalData: new TextEncoder().encode(id) }, await aes(v), u.slice(12))); }
 const post = o => getJson(S.webhook, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(o) });
 const vaultOn = () => !!S.vault && relayOk(S.webhook);
-const settingsItem = () => ({ ...Object.fromEntries(CO.map(k => [k, S[k]])), email: S.email, stamp: S.stamp, preset: S.preset, linkDays: S.linkDays, linkPhoto: !!S.linkPhoto });
+const settingsItem = () => ({ ...Object.fromEntries(CO.map(k => [k, S[k]])), email: S.email, stamp: S.stamp, coQr: S.coQr, payKey: S.payKey, preset: S.preset, linkDays: S.linkDays, linkPhoto: !!S.linkPhoto });
 const bkHash = o => hash(JSON.stringify(o));
 const realContracts = () => Object.values(S.contracts).filter(c => !isBlank(c));
 const unsaved = () => realContracts().filter(c => S.bk[c.id] !== bkHash(c)).length;
+const noteLog = () => {};
 let bkT = null, bkBusy = false, bkAgain = false;
 function scheduleBackup() { if (signMode || !vaultOn()) return; clearTimeout(bkT); bkT = setTimeout(() => autoBackup(false), 4000); }
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
@@ -1231,6 +1347,8 @@ async function autoBackup(loud) {
       const r = await post({ kind: "vault", op: "put", auth: S.vault.auth, id, data: await seal(S.vault, id, js) }); if (r.ok !== true) throw r;
       S.bk[id] = h; store();
     }
+    for (const id of imgIds()) { if (S.fbk[id]) continue; const u = await IDB.get(id).catch(() => ""); if (!u) continue; const r = await post({ kind: "vault", op: "put", auth: S.vault.auth, id, data: await seal(S.vault, id, JSON.stringify({ kind: "file", data: u })) }); if (r.ok !== true) throw r; S.fbk[id] = 1; store(); }
+    if (S.payLog && S.logQ.length) { const r = await post({ kind: "log", auth: S.vault.auth, rows: S.logQ.slice(0, 100) }); if (r.ok !== true) throw r; S.logQ = S.logQ.slice(100); store(); }
     await pushReminders(); S.bkAt = Date.now(); S.bkErr = "";
   } catch (e) { ok = false; S.bkErr = e?.auth === false ? "auth" : "net"; }
   bkBusy = false; store(); render();
@@ -1269,7 +1387,8 @@ async function restoreVault(pw) {
   for (const { id } of l.items) {
     const r = await post({ kind: "vault", op: "get", auth: v.auth, id }); if (r.ok !== true || !r.data) continue;
     const o = JSON.parse(await unseal(v, id, r.data));
-    if (id === "settings") { const s = x => String(x ?? "").slice(0, 300); CO.forEach(k => S[k] ||= s(o[k])); S.email ||= s(o.email); S.preset ||= cleanInk(o.preset); if (!S.stamp && PNG.test(o.stamp || "")) S.stamp = o.stamp; continue; }
+    if (o.kind === "file") { if (JPG.test(o.data || "")) { await IDB.put(id, o.data); S.fbk[id] = 1; } continue; }
+    if (id === "settings") { const s = x => String(x ?? "").slice(0, 300); if (!S.payKey && o.payKey?.pub && o.payKey?.priv) S.payKey = o.payKey; if (!S.coQr && PNG.test(o.coQr || "")) S.coQr = o.coQr; CO.forEach(k => S[k] ||= s(o[k])); S.email ||= s(o.email); S.preset ||= cleanInk(o.preset); if (!S.stamp && PNG.test(o.stamp || "")) S.stamp = o.stamp; continue; }
     const c = norm(o); if (!c || c.id !== id) continue;
     const have = S.contracts[id]; if (have && !isBlank(have) && S.bk[id] !== bkHash(have)) continue; // local changes not yet backed up stay
     S.contracts[id] = c; S.bk[id] = bkHash(c); n++;
@@ -1278,9 +1397,10 @@ async function restoreVault(pw) {
 }
 
 /* ---------- reminders inside the app ---------- */
-const overdue = c => signed(c) && periods(c).some(p => !c.pays[p.i] && !covered(c, p.i) && addDays(p.due, +c.graceDays || 0) < today());
+const overdue = c => live(c) && periods(c).some(p => !c.pays[p.i] && !covered(c, p.i) && addDays(p.due, +c.graceDays || 0) < today());
 function drawAlerts() {
-  const t = T(), all = realContracts(), rows = [], n = { ending: all.filter(c => status(c) === "ending").length, overdue: all.filter(overdue).length, unsaved: vaultOn() && !S.bkErr ? 0 : unsaved() };
+  const t = T(), all = realContracts(), rows = [], n = { pay: all.reduce((k, c) => k + c.inbox.length, 0), dues: all.filter(c => dueSoon(c).length).length, ending: all.filter(c => status(c) === "ending").length, overdue: all.filter(overdue).length, unsaved: vaultOn() && !S.bkErr ? 0 : unsaved() };
+  if (n.pay) rows.push(["pay", "coin", t.alPay(n.pay)]); if (n.dues) rows.push(["dues", "bank", t.alDue(n.dues)]);
   if (n.ending) rows.push(["ending", "cal", t.alEnding(n.ending)]); if (n.overdue) rows.push(["overdue", "coin", t.alOverdue(n.overdue)]); if (n.unsaved) rows.push(["unsaved", "save", t.alUnsaved(n.unsaved)]);
   const key = today() + JSON.stringify(n);
   $("#alerts").innerHTML = rows.length && S.dis !== key ? `<div class="list">${rows.map(([k, i, x]) => `<button class="row nav" data-al="${k}"><i class="ic" style="background:${ICONS[i][0]}">${svg(ICONS[i][1])}</i><span>${x}</span><span class="val"></span></button>`).join("")}<button class="row act" data-al="hide"><span>${t.alHide}</span></button></div>` : "";
@@ -1289,6 +1409,8 @@ function drawAlerts() {
 function openAlert(k) {
   if (k === "hide") { S.dis = $("#alerts").dataset.key; store(); return drawAlerts(); }
   if (k === "unsaved") return vaultOn() ? autoBackup(true) : exportAll();
+  if (k === "pay") return openInbox();
+  if (k === "dues") return openDues();
   $("#find").value = ""; filter = k; renderRecords(); $("#records").showModal();
 }
 
@@ -1305,13 +1427,14 @@ function labels() {
 const sigState = (c, r) => { const s = c.sigs[r], q = c.reqs[r]; return s && s.fp === fp(c) ? "ok" : q ? (q.fp !== fp(c) ? "warn" : q.exp && q.exp < Date.now() ? "exp" : "wait") : s ? "warn" : ""; };
 const stText = k => T()[{ ok: "stSigned", warn: "stStale", wait: "stWait", exp: "stExpired", "": "stNone" }[k]];
 const signed = c => sigState(c, "owner") === "ok" && sigState(c, "tenant") === "ok";
-const status = c => { const d = today(); return !signed(c) ? "pending" : c.endDate < d ? "ended" : c.endDate <= addDays(d, 30) ? "ending" : "active"; };
+const status = c => { const d = today(); return c.closed ? "closed" : !signed(c) ? "pending" : c.endDate < d ? "ended" : c.endDate <= addDays(d, 30) ? "ending" : "active"; };
 const svg = p => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const ICONS = {
   car: ["#007aff", '<path d="M4 16v-3.500l2-5.500h12l2 5.500V16zM4 12.500h16M6.500 16v2.500M17.500 16v2.500"/>'], cal: ["#ff3b30", '<rect x="4" y="5.500" width="16" height="14.500" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/>'],
   home: ["#34a853", '<path d="M4 11.500 12 5l8 6.500M6.500 10v9.500h11V10"/>'], user: ["#af52de", '<circle cx="12" cy="8.500" r="3.700"/><path d="M5 20c.6-4 3.400-6 7-6s6.400 2 7 6"/>'],
   sliders: ["#8e8e93", '<path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2.500"/><circle cx="9" cy="16" r="2.500"/>'], doc: ["#f08c00", '<path d="M6.500 3.500h7L18 8v12.500H6.500zM9.500 12h5M9.500 16h5"/>'],
   coin: ["#34a853", '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.500 10.300c.4-1.200 4.600-1.200 4.600.4 0 1.800-4.200.9-4.200 2.700 0 1.500 4.200 1.500 4.600.2"/>'], brief: ["#5a4bb8", '<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V5.500h6V8M4 13h16"/>'],
+  bank: ["#0a7f8f", '<path d="M4 9.500 12 5l8 4.500M5.500 10v7M10 10v7M14 10v7M18.500 10v7M4 19h16"/>'],
   note: ["#c99700", '<path d="M5 6h14M5 11h14M5 16h8"/>'], pen: ["#5856d6", '<path d="m5 19 1-4L16 5l3 3L9 18z"/>']
 };
 $$("[data-i]").forEach(e => { const [c, p] = ICONS[e.dataset.i]; e.className = "ic"; e.style.background = c; e.innerHTML = svg(p); });
@@ -1326,6 +1449,9 @@ function render() {
   $$("[data-leg]").forEach(e => e.hidden = !c.terms.some(x => LEGACY.includes(x.id)));
   $$("[data-who]").forEach(e => e.textContent = recipient(c, e.dataset.who) || "");
   $("#sumInitial").textContent = money(c, initialSum(c));
+  const own = c.payTo === "owner"; $$("[data-payto]").forEach(b => b.setAttribute("aria-pressed", String((c.payTo || "company") === b.dataset.payto)));
+  $("#ownerPay").hidden = !own; $("#coPay").hidden = own; $("#coPayVal").textContent = [c.bank, c.acct].filter(Boolean).join(" ") || "—";
+  for (const [id, src] of [["#ownerQrThumb", c.ownerQr], ["#coQrThumb", S.coQr]]) { const im = $(id); im.hidden = !src; if (src) im.src = src; im.nextElementSibling.hidden = !src; }
   $("#stampThumb").hidden = $("#stampDel").hidden = !S.stamp; if (S.stamp) $("#stampThumb").src = S.stamp; $("#stampAdd").style.marginLeft = S.stamp ? "" : "auto";
   $("#zIn").ariaLabel = t.zoomIn; $("#zOut").ariaLabel = t.zoomOut;
   $$("[data-more]").forEach(b => { const box = $("#" + b.dataset.more), full = [...box.querySelectorAll("[data-f]")].some(e => e.dataset.f !== "no" && c[e.dataset.f]), open = full || moreOpen.has(b.dataset.more); b.hidden = full; box.hidden = !open; b.classList.toggle("open", open); b.ariaExpanded = open; });
@@ -1341,12 +1467,15 @@ function render() {
   $("#sigRows").innerHTML = `<div class="sigs2">${ROLES.map(r => { const k = sigState(c, r); return `<button class="sigcard" data-sig="${r}"><b>${t[r]}</b><span class="st ${k === "exp" ? "warn" : k}">${stText(k)}</span><span class="area ${k === "ok" ? "" : "none"}">${k === "ok" ? inkSvg(c.sigs[r].ink) : svg(ICONS.pen[1])}</span></button>`; }).join("")}</div>`;
   $("#replyRows").hidden = !["owner", "tenant"].some(r => ["wait", "exp"].includes(sigState(c, r))); $("#rCheck").hidden = !relayOk(S.webhook);
   $("#qCount").textContent = S.queue.length ? t.qText(S.queue.length) : "";
-  $("#rentCount").textContent = `${Object.keys(c.pays).length + covered(c, 0)}/${c.months || 0}`;
+  { const st = stmt(c); $("#rentCount").textContent = st.owe > 0 && signed(c) ? `${t.balance} ${money(c, unc(st.owe))}` : `${Object.keys(c.pays).length + covered(c, 0)}/${c.months || 0}`; }
+  { const n = realContracts().filter(k => dueSoon(k).length || stmt(k).late.length).length; $("#duesCount").textContent = n || ""; }
+  $("#owners").innerHTML = [...new Set(realContracts().map(k => k.ownerName).filter(Boolean))].map(n => `<option value="${esc(n)}">`).join("");
   $("#rStamp").hidden = c.cur !== "RM";
   $("#pinOn").checked = !!S.pin; $("#rPin").hidden = !S.pin;
   $("#presetThumb").innerHTML = inkSvg(S.preset);
   drawName(); drawAlerts();
   $$("[data-b]").forEach(e => e.checked = !!S[e.dataset.b]);
+  $("#payLogRow").hidden = false;
   $("#gPwState").textContent = S.vault ? t.pwSet : t.pwNot;
   const wait = vaultOn() ? unsaved() + (S.bk.settings !== bkHash(settingsItem())) : 0;
   $("#gState").textContent = !vaultOn() ? t.off : S.bkErr || wait ? t.waiting(Math.max(1, wait)) : S.bkAt ? t.lastBk(fmtDay(S.bkAt)) : "—";
@@ -1355,8 +1484,10 @@ const drawName = () => $("#fileName").textContent = baseName(C(), "OWNER") + ".p
 let filter = "all";
 function renderRecords() {
   const t = T(), q = $("#find").value.trim().toLowerCase();
+  const mt = monthTotals(), mm = v => `${S.contracts[S.id]?.cur || "RM"} ${unc(v).toLocaleString("en", { minimumFractionDigits: 2 })}`;
+  $("#monthBox").innerHTML = mt.due ? `<div class="sum mini" style="margin-bottom:10px"><dl><div><dt>${t.monthDue}</dt><dd>${mm(mt.due)}</dd></div><div><dt>${t.monthGot}</dt><dd>${mm(mt.got)}</dd></div><div><dt>${t.monthLeft}</dt><dd>${mm(mt.left)}</dd></div></dl></div>` : "";
   $("#filters").innerHTML = ["all", "pending", "active", "ending", "overdue", "ended"].map(k => `<button data-filter="${k}" aria-pressed="${k === filter}">${t[k]}</button>`).join("");
-  const all = Object.values(S.contracts).filter(c => !isBlank(c) && (filter === "all" || (filter === "overdue" ? overdue(c) : status(c) === filter)) && [c.lotNo, c.place, c.no, c.ownerName, c.tenantName, c.plate].join(" ").toLowerCase().includes(q)).sort((a, b) => b.at - a.at);
+  const all = Object.values(S.contracts).filter(c => !isBlank(c) && (filter === "all" || (filter === "overdue" ? overdue(c) : filter === "ended" ? ["ended", "closed"].includes(status(c)) : status(c) === filter)) && [c.lotNo, c.place, c.no, c.ownerName, c.tenantName, c.plate].join(" ").toLowerCase().includes(q)).sort((a, b) => b.at - a.at);
   $("#recordList").innerHTML = all.length ? `<div class="list">${all.map(c => { const k = status(c); return `<div class="row rec"><button data-open="${c.id}">${esc(c.lotNo || t.untitled)}<small>${esc([c.ownerName, c.tenantName].filter(Boolean).join(" · "))}</small></button><span class="pill ${k}">${t[k]}</span><button class="dotsBtn" data-rec="${c.id}" aria-label="${t.more}">${svg('<circle cx="5.500" cy="12" r=".9"/><circle cx="12" cy="12" r=".9"/><circle cx="18.500" cy="12" r=".9"/>')}</button></div>`; }).join("")}</div>` : `<div class="empty">—</div>`;
 }
 function menu(items) {
@@ -1370,6 +1501,7 @@ function recordMenu(id) {
     { t: t.open, fn: () => { pick(); $("#records").close(); goto(1); } },
     { t: t.renew, fn: () => { $("#records").close(); renew(c); } },
     { t: t.rentLog, fn: () => { pick(); openRent(); } },
+    { t: t.moveout, fn: () => { pick(); $("#records").close(); openMoveout(); } },
     { t: t.del, del: true, fn: async () => {
       if (!await ask(t.qDel, t.del, true)) return;
       delete S.contracts[id]; delete S.bk[id]; S.queue = S.queue.filter(q => q.id !== id);
@@ -1380,7 +1512,7 @@ function recordMenu(id) {
 }
 function renew(c) {
   const n = norm(structuredClone(c)), b = blank();
-  Object.assign(n, { id: b.id, salt: b.salt, no: b.no, at: Date.now(), sigs: {}, reqs: {}, pays: {}, docLang: "", signDate: b.signDate, ...Object.fromEntries(CO.map(k => [k, S[k] || n[k]])) });
+  Object.assign(n, { id: b.id, salt: b.salt, no: b.no, at: Date.now(), sigs: {}, reqs: {}, pays: {}, initPaid: null, closed: null, inbox: [], payLink: null, docLang: "", signDate: b.signDate, ...Object.fromEntries(CO.map(k => [k, S[k] || n[k]])) });
   n.startDate = isDate(c.endDate) ? addDays(c.endDate, 1) : b.startDate; n.endDate = calcEnd(n.startDate, n.months);
   S.contracts[n.id] = n; S.id = n.id; clearBad(); goto(1); toast(T().tRenewed);
 }
@@ -1415,6 +1547,7 @@ function problems(c) {
   const whole = (f, lo, hi) => { if (c[f] !== "" && !(Number.isInteger(+c[f]) && +c[f] >= lo && +c[f] <= hi)) bad.push(f); };
   whole("payDay", 1, 28); whole("noticeDays", 0, 365); whole("refundDays", 0, 365); whole("cards", 0, 99);
   whole("graceDays", 0, 31);
+  if (c.payTo === "owner" && !c.ownerAcct.trim() && !c.ownerQr) bad.push("ownerAcct");
   if (c.signDate !== "" && !isDate(c.signDate)) bad.push("signDate");
   ["lateFee", "cardFee", "lateFix", "advance", "rfidDep", "cardDep"].forEach(f => { if (c[f] !== "" && !(Number(c[f]) >= 0)) bad.push(f); });
   return bad;
@@ -1453,7 +1586,7 @@ function sendLink(r) {
   const c = C(), t = T(), exp = Date.now() + (+S.linkDays || 7) * 864e5;
   if (!active(c)) c.docLang = S.lang;
   const q = { v: 4, cid: c.id, rid: rid(), role: r, lang: docLang(c), exp, idh: idh(c), ownerId: mask(c.ownerId), tenantId: mask(c.tenantId), terms: onTerms(c).map(x => x.title || x.text ? { id: x.id, title: x.title, text: x.text } : { id: x.id }) };
-  FP_FIELDS.forEach(f => { if (c[f] !== "") q[f] = c[f]; });
+  [...FP_FIELDS, ...NEWF].forEach(f => { if (c[f] !== "") q[f] = c[f]; });
   if (relayOk(S.webhook)) q.hook = S.webhook;
   const prev = c.reqs[r]; if (prev) tellRevoked(prev.rid);
   c.reqs[r] = { rid: q.rid, fp: fp(c), at: Date.now(), exp, ph: !!S.linkPhoto };
@@ -1545,10 +1678,10 @@ function startSigner() {
       <div class="cap"><h2>${t.secLot}</h2></div><div class="list">${row(t.lotNo, q.lotNo)}${row(t.level, q.level)}${row(t.place, q.place)}${row(t.addr, q.addr)}${row(t.no, q.no)}${row(t.signDate, q.signDate && fmtDate(q.signDate))}</div>
       <div class="cap"><h2>${t.secRent}</h2></div><div class="list">${row(t.monthlyRent, money(q, q.monthlyRent))}${row(t.startDate, fmtDate(q.startDate))}${row(t.endDate, fmtDate(q.endDate))}</div>
       ${initial(q).length ? `<div class="cap"><h2>${t.secInitial}</h2></div><div class="list">${initial(q).map(k => row(t[k], money(q, q[k]))).join("")}${initial(q).some(k => k !== "deposit") ? row(t.total, money(q, initialSum(q))) : ""}</div>` : ""}
-      <div class="cap"><h2>${t.owner}</h2></div><div class="list">${row(t.name, q.ownerName)}${row(t.idNo, q.ownerId)}</div>
-      <div class="cap"><h2>${t.tenant}</h2></div><div class="list">${row(t.name, q.tenantName)}${row(t.idNo, q.tenantId)}${row(t.plate, q.plate)}${row(t.model, q.model)}${row(t.rfidNo, q.rfidNo)}${row(t.cardNo, q.cardNo)}</div>
+      <div class="cap"><h2>${t.owner}</h2></div><div class="list">${row(t.name, q.ownerName)}${row(t.idNo, q.ownerId)}${row(t.unitNo, q.ownerUnit)}</div>
+      <div class="cap"><h2>${t.tenant}</h2></div><div class="list">${row(t.name, q.tenantName)}${row(t.idNo, q.tenantId)}${row(t.unitNo, q.tenantUnit)}${row(t.plate, q.plate)}${row(t.model, q.model)}${row(t.rfidNo, q.rfidNo)}${row(t.cardNo, q.cardNo)}</div>
       ${q.coName || q.agentName ? `<div class="cap"><h2>${t.company}</h2></div><div class="list">${row(t.coName, q.coName)}${row(t.coReg, q.coReg)}${row(t.lblAgent, q.agentName)}${row(t.phone, q.coPhone)}${row(t.ren, q.ren)}</div>` : ""}
-      ${q.acct ? `<div class="cap"><h2>${t.setPayee}</h2></div><div class="list">${row(t.payName, q.payName)}${row(t.bank, q.bank)}${row(t.acct, q.acct)}${row(t.remark, q.remark)}</div>` : ""}
+      ${(() => { const p = payee(q); return p.acct ? `<div class="cap"><h2>${p.owner ? t.ownerAcctT : t.setPayee}</h2></div><div class="list">${row(t.payName, p.name)}${row(t.bank, p.bank)}${row(t.acct, p.acct)}${row(t.remark, p.remark)}</div>` : ""; })()}
       <div class="cap"><h2>${t.secTerms}</h2></div><div class="list">${q.terms.map(x => { const [h, p] = termText(q, x); return `<div class="row term"><span>${esc(h)}<small style="white-space:pre-wrap">${esc(p)}</small></span></div>`; }).join("")}${q.extraTerms ? `<div class="row term"><span>${t.extraTerms}<small style="white-space:pre-wrap">${esc(q.extraTerms)}</small></span></div>` : ""}</div>
       <div class="cap"><h2>${t.signHere}</h2></div><div class="list"><button class="row nav" id="sSign"><span>${t[q.role]}</span>${ink ? `<span class="thumb">${inkSvg(ink)}</span>` : `<span class="val">${t.tapSign}</span>`}</button>
       <label class="row"><span>${t.name}</span><input id="sName" maxlength="80" autocomplete="name" placeholder="${t.typeName}" value="${esc(name)}"></label>
@@ -1598,6 +1731,7 @@ const isIos = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform 
 const isAndroid = /Android/.test(navigator.userAgent);
 const inApp = /MicroMessenger|FBAN|FBAV|Instagram|Line\/|; wv\)/.test(navigator.userAgent);
 /* ---------- three copies ---------- */
+const payee = c => c.payTo === "owner" ? { name: c.ownerAcctName || c.ownerName, bank: c.ownerBank, acct: c.ownerAcct, remark: c.remark, qr: c.ownerQr, owner: true } : { name: c.payName, bank: c.bank, acct: c.acct, remark: c.remark, qr: S.coQr, owner: false };
 const PB = "<hr>", ROLE3 = { OWNER: ["owner", "#1f8a4c"], TENANT: ["tenant", "#0a66d6"], COMPANY: ["agent", "#5a4bb8"] };
 function withLang(l, fn) { const was = S.lang; S.lang = l; try { return fn(); } finally { S.lang = was; } }
 const active = c => ROLES.some(r => ["ok", "wait"].includes(sigState(c, r)));
@@ -1623,9 +1757,9 @@ function agreementBlocks(role) { // identical for every copy, apart from the ban
   return [band(c, role), `<h1 class="ct">${t.pTitle}</h1>`, `<div class="cs">${esc([c.place, c.addr].filter(Boolean).join(" · "))}</div>`,
     `<h2>${t.pParties}</h2>`,
     `<div class="two"><div>${ld(t.signDate, c.signDate ? fmtDate(c.signDate) : "")}</div><div>${ld(t.pPeriod, `${fmtDate(c.startDate)} – ${fmtDate(c.endDate)}`)}</div></div>`,
-    `<div class="two"><div><b class="hd">${t.pOwner}</b>${ld(t.name, c.ownerName)}${ld(t.idNo, c.ownerId)}${ld(t.lotNo, c.lotNo)}${ld(t.level, c.level)}</div><div><b class="hd">${t.pTenant}</b>${ld(t.name, c.tenantName)}${ld(t.idNo, c.tenantId)}${ld(t.pVehicle, vehicle(c))}${ld(t.rfidNo, c.rfidNo)}${ld(t.cardNo, c.cardNo)}</div></div>`,
+    `<div class="two"><div><b class="hd">${t.pOwner}</b>${ld(t.name, c.ownerName)}${ld(t.idNo, c.ownerId)}${ld(t.unitNo, c.ownerUnit)}${ld(t.lotNo, c.lotNo)}${ld(t.level, c.level)}</div><div><b class="hd">${t.pTenant}</b>${ld(t.name, c.tenantName)}${ld(t.idNo, c.tenantId)}${ld(t.unitNo, c.tenantUnit)}${ld(t.pVehicle, vehicle(c))}${ld(t.rfidNo, c.rfidNo)}${ld(t.cardNo, c.cardNo)}</div></div>`,
     `<h2>${t.pPay}</h2>`,
-    `<div class="two"><div>${table([t.pItem, t.pAmount], rows, full)}</div><div>${c.acct ? `<b class="hd">${t.pAcct}</b>${ld(t.payName, c.payName)}${ld(t.bank, c.bank)}${ld(t.acct, c.acct)}${ld(t.remark, c.remark)}` : ""}</div></div>`,
+    `<div class="two"><div>${table([t.pItem, t.pAmount], rows, full)}</div><div>${(() => { const p = payee(c); return p.acct ? `<b class="hd">${p.owner ? t.ownerAcctT : t.pAcct}</b>${ld(t.payName, p.name)}${ld(t.bank, p.bank)}${ld(t.acct, p.acct)}${ld(t.remark, p.remark)}` : ""; })()}</div></div>`,
     ...(tl.length ? [`<h2>${t.secTerms}</h2>`] : []),
     ...tl.map((x, i) => { const [h, b] = termText(c, x); return `<div class="cl"><b>${i + 1}. ${esc(h)}</b>&ensp;<span>${esc(b)}</span></div>`; }),
     ...(c.extraTerms.trim() ? [`<h2>${t.extraTerms}</h2>`, ...lines(c.extraTerms.trim())] : []),
@@ -1639,29 +1773,29 @@ const refundText = (c, k) => { const t = T(); return k === "deposit" ? [std(c, "
 function summaryBlocks(role) {
   const t = T(), c = C(), per = periods(c), dep = deposits(c), depSum = dep.reduce((n, k) => n + Math.round(+c[k] * 100), 0) / 100;
   const head = [band(c, role), `<h1>${t["s2" + role]}</h1>`, `<div class="copy">${esc([c.lotNo, c.level, c.place, c.no].filter(Boolean).join(" · "))}</div>`];
-  const held = std(c, "p2") ? c.coName || c.coShort : "", remind = isDate(c.endDate) ? addDays(c.endDate, -30) : "";
+  const held = !std(c, "p2") ? "" : c.payTo === "owner" ? c.ownerName : c.coName || c.coShort, remind = isDate(c.endDate) ? addDays(c.endDate, -30) : "";
   const end = [`<h2>${t.secEnd}</h2>`, ...kvRows([[t.endDate, fmtDate(c.endDate)], [t.remindOn, remind && fmtDate(remind)]])];
   const note = `<div class="nt">${t.s2Note}</div>`, it = items(c);
   const contact = contactRows(c); if (contact.length) contact.unshift(`<h2>${t.secContact}</h2>`);
   if (role === "OWNER") return [...head,
-    `<div class="hi">${t.rentPer}<b>${esc(money(c, c.monthlyRent))}</b></div>`,
+    `<div class="hi">${t.rentPer}<b>${esc(money(c, c.monthlyRent))}</b></div>`, ...(c.payTo === "owner" ? [`<div class="ln">${t.paidToYou}</div>`, ...kvRows([[t.bank, c.ownerBank], [t.acct, c.ownerAcct]])] : []),
     ...kvRows([[t.pPeriod, `${fmtDate(c.startDate)} – ${fmtDate(c.endDate)}`], [t.rentTerm, per.length ? money(c, Math.round(+c.monthlyRent * 100) * per.length / 100) : ""]]),
     `<h2>${t.pTenant}</h2>`, ...kvRows([[t.name, c.tenantName], [t.pVehicle, vehicle(c)], [t.rfidNo, c.rfidNo], [t.cardNo, c.cardNo], ...lateRows(c)]),
     ...(dep.length ? [`<h2>${t.secDep}</h2>`, table([t.pItem, t.pAmount], [...dep.map(k => [t[k], money(c, c[k])]), [t.depTotal, money(c, depSum)]], true), ...kvRows([[t.heldBy, held]]).map(wide)] : []),
     ...contact, ...end, note];
   if (role === "TENANT") return [...head,
     ...(initial(c).length ? [`<div class="hi">${t.firstPay}<b>${esc(money(c, initialSum(c)))}</b></div>`, table([t.pItem, t.pAmount], [...initial(c).map(k => [t[k], money(c, c[k])]), [t.total, money(c, initialSum(c))]], true)] : []),
-    `<h2>${t.secHow}</h2>`, ...kvRows([[t.rentPer, money(c, c.monthlyRent)], ...lateRows(c), [t.nextDue, covered(c, 0) && per[1] ? fmtDate(per[1].due) : ""]]), ...kvRows([[t.payName, c.payName], [t.bank, c.bank], [t.acct, c.acct], [t.remark, c.remark]]),
+    `<h2>${t.secHow}</h2>`, ...kvRows([[t.rentPer, money(c, c.monthlyRent)], ...lateRows(c), [t.nextDue, covered(c, 0) && per[1] ? fmtDate(per[1].due) : ""]]), ...(() => { const p = payee(c), rows = kvRows([[t.payName, p.name], [t.bank, p.bank], [t.acct, p.acct], [t.remark, p.remark]]); return p.qr ? [`<div class="qr"><img src="${p.qr}" alt=""><div><b>${t.scanPay}</b>${rows.join("")}</div></div>`] : rows; })(),
     ...(dep.length ? [`<h2>${t.secDep}</h2>`, table([t.pItem, t.pAmount, t.refundWhen], dep.map(k => [t[k], money(c, c[k]), refundText(c, k)]))] : []),
     ...(it.length ? [`<h2>${t.secItems}</h2>`, table([t.pItem, t.handed, t.returned], it.map(([a]) => [`${t[a]}: ${c[a] || ""}`, "☐", "☐"]))] : []),
     ...contact, `<h2>${t.moveOut}</h2>`, ...[t.mo1, ...(it.length ? [t.mo2] : []), t.mo3].map((x, i) => `<div class="ln">${i + 1}. ${x}</div>`),
     ...end, note];
   return [...head,
-    `<h2>${t.secPeople}</h2>`, ...kvRows([[t.owner, c.ownerName], [t.phone, c.ownerPhone]]), ...kvRows([[t.idNo, c.ownerId], [t.lblEmail, c.ownerEmail]]), ...kvRows([[t.tenant, c.tenantName], [t.phone, c.tenantPhone], [t.idNo, c.tenantId], [t.lblEmail, c.tenantEmail], [t.pVehicle, vehicle(c)]]),
+    `<h2>${t.secPeople}</h2>`, ...kvRows([[t.owner, c.ownerName], [t.phone, c.ownerPhone]]), ...kvRows([[t.idNo, c.ownerId], [t.lblEmail, c.ownerEmail]]), ...kvRows([[t.tenant, c.tenantName], [t.phone, c.tenantPhone], [t.idNo, c.tenantId], [t.unitNo, c.tenantUnit], [t.lblEmail, c.tenantEmail], [t.pVehicle, vehicle(c)]]),
     ...(initial(c).length ? [`<h2>${t.secInitial}</h2>`, table([t.pItem, t.pAmount, t.payDate], [...initial(c).map(k => [t[k], money(c, c[k]), ""]), [t.total, money(c, initialSum(c)), ""]], true)] : []),
     ...(dep.length ? [`<h2>${t.secDep}</h2>`, table([t.pItem, t.pAmount, t.refunded], dep.map(k => [t[k], money(c, c[k]), ""]))] : []),
     ...(it.length ? [`<h2>${t.secItems}</h2>`, table([t.pItem, t.handed, t.returned], it.map(([a]) => [`${t[a]}: ${c[a] || ""}`, "☐", "☐"]))] : []),
-    `<h2>${t.setPayee}</h2>`, ...kvRows([[t.payName, c.payName], [t.bank, c.bank], [t.acct, c.acct], [t.remark, c.remark], ...lateRows(c)]),
+    `<h2>${t.setPayee}</h2>`, ...(() => { const p = payee(c); return kvRows([[t.payTo, p.owner ? t.owner : t.company], [t.payName, p.name], [t.bank, p.bank], [t.acct, p.acct], [t.remark, p.remark], ...lateRows(c)]); })(),
     `<h2>${t.secRentLog}</h2>`, ...tableRows(["#", t.period, t.due, t.pAmount, t.paid], per.map(p => { const x = c.pays[p.i]; return [String(p.i + 1), `${fmtDate(p.a)} – ${fmtDate(p.z)}`, fmtDate(p.due), money(c, x ? x.amt : c.monthlyRent), x ? fmtDate(x.date) : covered(c, p.i) ? t.byAdvance : ""]; })),
     ...end, note];
 }
@@ -1713,6 +1847,16 @@ function exportPdf(role) {
   const c = C(), l = I18N[c.cl?.[role]] ? c.cl[role] : S.lang;
   preview([...withLang(docLang(c), () => agreementBlocks(role)), PB, ...withLang(l, () => summaryBlocks(role))], baseName(c, role), c.no, { role, lang: l, draft: !signed(c) });
 }
+let qrTarget = "owner";
+async function loadQr(file) { // kept sharp and small enough for the device and the backup
+  try {
+    const im = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => createImageBitmap(file)), k = Math.min(1, 520 / Math.max(im.width, im.height)), cv = document.createElement("canvas");
+    cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); const x = cv.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(im, 0, 0, cv.width, cv.height);
+    const url = cv.toDataURL("image/png"); if (url.length > 390000) throw 0;
+    if (qrTarget === "co") S.coQr = url; else { const c = C(); c.ownerQr = url; c.at = Date.now(); $('[data-f="ownerAcct"]')?.closest(".row")?.classList.remove("bad"); }
+    save(); render();
+  } catch { toast(T().tBadFile); }
+}
 async function loadStamp(file) {
   try {
     const im = await createImageBitmap(file), k = Math.min(1, 360 / Math.max(im.width, im.height)), cv = document.createElement("canvas");
@@ -1739,28 +1883,251 @@ function periods(c) {
 }
 // Advance rental covers month 1 when the contract says so and it is a full month
 const covered = (c, i) => +i === 0 && !c.pays[0] && std(c, "p6") && +c.advance > 0 && +c.advance >= +c.monthlyRent;
+const cents = v => Math.round((+v || 0) * 100), unc = n => n / 100;
+// What has fallen due up to a day, what came in, and what is left
+function stmt(c, upto = today()) {
+  if (c.closed && c.closed.date < upto) upto = c.closed.date;
+  const per = periods(c), due = per.filter(p => p.due <= upto && !covered(c, p.i)), init = cents(initialSum(c));
+  const rentDue = due.length * cents(c.monthlyRent), paidRent = Object.values(c.pays).reduce((n, x) => n + cents(x.amt), 0), initPaid = cents(c.initPaid?.amt);
+  return { init, initPaid, rentDue, paidRent, due: init + rentDue, got: initPaid + paidRent, owe: init + rentDue - initPaid - paidRent, late: due.filter(p => !c.pays[p.i] && addDays(p.due, +c.graceDays || 0) < upto), dep: deposits(c).reduce((n, k) => n + cents(c[k]), 0) };
+}
+const nextDue = c => periods(c).find(p => !c.pays[p.i] && !covered(c, p.i));
+const live = c => signed(c) && !c.closed;
+function monthTotals() { // this calendar month, over every signed contract still running
+  const m = today().slice(0, 7); let due = 0, got = 0;
+  realContracts().filter(live).forEach(c => periods(c).forEach(p => { if (p.due.slice(0, 7) !== m || covered(c, p.i)) return; due += cents(c.monthlyRent); if (c.pays[p.i]) got += cents(c.pays[p.i].amt); }));
+  return { due, got, left: Math.max(0, due - got) };
+}
 function openRent() { if (!ready()) return; renderRent(); $("#rent").showModal(); }
 function renderRent() {
-  const t = T(), c = C(), d = today();
-  $("#rentList").innerHTML = `<div class="list">${periods(c).map(p => { const x = c.pays[p.i], cov = covered(c, p.i), late = !x && !cov && p.due < d; return `<button class="row sub nav" data-pay="${p.i}"><span>${fmtDate(p.a)} – ${fmtDate(p.z)}<small>${x ? `${t.paid} ${fmtDate(x.date)}` : cov ? t.byAdvance : `${t.due} ${fmtDate(p.due)}`}</small></span><span class="val ${x || cov ? "ok" : late ? "warn" : ""}">${x ? money(c, x.amt) : cov ? money(c, c.monthlyRent) : late ? t.overdue : t.unpaid}</span></button>`; }).join("")}</div>`;
+  const t = T(), c = C(), d = today(), s = stmt(c), m = v => money(c, unc(v));
+  const sum = `<div class="sum mini"><dl><div><dt>${t.dueSoFar}</dt><dd>${m(s.due)}</dd></div><div><dt>${t.received}</dt><dd>${m(s.got)}</dd></div><div><dt>${s.owe >= 0 ? t.balance : t.credit}</dt><dd>${m(Math.abs(s.owe))}</dd></div><div><dt>${t.depHeld}</dt><dd>${m(s.dep)}</dd></div></dl></div>`;
+  const acts = `<div class="list gap"><button class="row act nav" data-a="payLink"><span>${t.payLinkBtn}</span><span class="val"></span></button><button class="row act nav" data-a="statement"><span>${t.statementBtn}</span><span class="val"></span></button><button class="row act nav" data-a="moveout"><span>${c.closed ? t.moveoutDone : t.moveout}</span><span class="val ${c.closed ? "ok" : ""}">${c.closed ? fmtDate(c.closed.date) : ""}</span></button></div>`;
+  const ini = s.init ? `<button class="row sub nav" data-pay="init"><span>${t.secInitial}<small>${c.initPaid ? `${t.paid} ${fmtDate(c.initPaid.date)}` : `${t.due} ${fmtDate(c.startDate)}`}</small></span><span class="val ${c.initPaid ? "ok" : c.startDate < d ? "warn" : ""}">${c.initPaid ? money(c, c.initPaid.amt) : money(c, unc(s.init))}</span></button>` : "";
+  $("#rentList").innerHTML = sum + acts + `<div class="list gap">${ini}${periods(c).map(p => { const x = c.pays[p.i], cov = covered(c, p.i), late = !x && !cov && p.due < d && !c.closed; return `<button class="row sub nav" data-pay="${p.i}"><span>${fmtDate(p.a)} – ${fmtDate(p.z)}<small>${x ? `${t.paid} ${fmtDate(x.date)}${x.img ? " · 📎" : ""}` : cov ? t.byAdvance : `${t.due} ${fmtDate(p.due)}`}</small></span><span class="val ${x || cov ? "ok" : late ? "warn" : ""}">${x ? money(c, x.amt) : cov ? money(c, c.monthlyRent) : late ? t.overdue : t.unpaid}</span></button>`; }).join("")}</div>`;
 }
+const payOf = (c, i) => i === "init" ? c.initPaid : c.pays[i];
+function setPay(c, i, v) { if (i === "init") c.initPaid = v; else if (v) c.pays[i] = v; else delete c.pays[i]; c.at = Date.now(); }
 function payRow(i) {
-  const t = T(), c = C(), x = c.pays[i];
-  if (x) return menu([{ t: t.receipt, fn: () => receipt(i) }, { t: t.undoPay, del: true, fn: () => { delete c.pays[i]; save(); render(); renderRent(); } }]);
-  $("#payDate").value = today(); $("#payAmt").value = c.monthlyRent; $("#payHow").value = "";
+  const t = T(), c = C(), x = payOf(c, i);
+  if (x) return menu([{ t: t.receipt, fn: () => receipt(i) }, ...(x.img ? [{ t: t.viewSlip, fn: () => viewImg(x.img) }] : []), { t: t.undoPay, del: true, fn: () => { setPay(c, i, null); save(); render(); renderRent(); } }]);
+  $("#payDate").value = today(); $("#payAmt").value = i === "init" ? unc(cents(initialSum(c))) : c.monthlyRent; $("#payHow").value = "";
   $("#payOk").onclick = () => {
     const date = $("#payDate").value, amt = $("#payAmt").value;
     if (!isDate(date) || !(+amt > 0)) return toast(t.tAmount);
-    c.pays[i] = { date, amt: String(+amt), how: $("#payHow").value.trim() }; save(); render(); renderRent(); $("#pay").close();
+    record(c, i, { date, amt: String(+amt), how: $("#payHow").value.trim() }); renderRent(); $("#pay").close();
   };
   $("#pay").showModal();
 }
+// every confirmed payment goes through here, so the Google log sees each one once
+function record(c, i, v) {
+  setPay(c, i, v);
+  if (S.payLog) S.logQ.push({ id: rid(), date: v.date, lot: c.lotNo, place: c.place, tenant: c.tenantName, owner: c.ownerName, item: i === "init" ? "initial" : `rent ${+i + 1}`, amount: v.amt, cur: c.cur, method: v.how, paidTo: c.payTo === "owner" ? "owner" : "company", contract: c.no });
+  save(); render();
+}
+function receiptBlocks(c, i, x) {
+  const t = T(), p = i === "init" ? null : periods(c)[i], n = i === "init" ? "00" : p2(+i + 1), rno = `${c.no || "SF"}-R${n}`;
+  return [rno, n, [`<h1>${t.receiptT}</h1>`, `<div class="copy">${esc(rno)}</div>`, `<div class="big">${esc(money(c, x.amt))}</div>`,
+    `<h2>${t.paid}</h2>`, ...kvRows([[t.payDate, fmtDate(x.date)], [t.method, x.how], [t.from, c.tenantName], [t.to, c.ownerName], [t.collectedBy, c.payTo === "owner" ? "" : c.coName], [t.lotNo, c.lotNo], [t.place, c.place], [t.plate, c.plate], [t.no, c.no]]),
+    ...kvRows([[t.period, p ? `${fmtDate(p.a)} – ${fmtDate(p.z)}` : t.secInitial]]).map(wide)]];
+}
 function receipt(i) {
-  const t = T(), c = C(), x = c.pays[i], p = periods(c)[i], n = p2(+i + 1), rno = `${c.no || "SF"}-R${n}`;
+  const c = C(), [rno, n, blocks] = receiptBlocks(c, i, payOf(c, i));
+  $("#rent").close(); preview(blocks, baseName(c, `RECEIPT-${n}`), rno);
+}
+function statement() {
+  const t = T(), c = C(), s = stmt(c), d = c.closed && c.closed.date < today() ? c.closed.date : today(), m = v => money(c, unc(v));
+  const dueRows = [...(s.init ? [[t.secInitial, fmtDate(c.startDate), m(s.init)]] : []), ...periods(c).filter(p => p.due <= d && !covered(c, p.i)).map(p => [`${t.rentPer} ${fmtDate(p.a)}`, fmtDate(p.due), money(c, c.monthlyRent)])];
+  const gotRows = [...(c.initPaid ? [[fmtDate(c.initPaid.date), t.secInitial, money(c, c.initPaid.amt), c.initPaid.how]] : []), ...Object.entries(c.pays).sort((a, b) => a[0] - b[0]).map(([i, x]) => [fmtDate(x.date), `${t.rentPer} ${fmtDate(periods(c)[i]?.a || "")}`, money(c, x.amt), x.how])];
   $("#rent").close();
-  preview([`<h1>${t.receiptT}</h1>`, `<div class="copy">${esc(rno)}</div>`, `<div class="big">${esc(money(c, x.amt))}</div>`,
-    `<h2>${t.paid}</h2>`, ...kvRows([[t.payDate, fmtDate(x.date)], [t.method, x.how], [t.from, c.tenantName], [t.to, c.ownerName], [t.collectedBy, c.coName], [t.lotNo, c.lotNo], [t.place, c.place], [t.plate, c.plate], [t.no, c.no]]),
-    ...kvRows(p ? [[t.period, `${fmtDate(p.a)} – ${fmtDate(p.z)}`]] : []).map(h => h.replace('class="kv"', 'class="kv" style="grid-template-columns:1fr"'))], baseName(c, `RECEIPT-${n}`), rno);
+  preview([`<h1>${t.statementT}</h1>`, `<div class="copy">${esc([c.lotNo, c.place, c.no].filter(Boolean).join(" · "))} · ${t.asOf} ${fmtDate(d)}</div>`,
+    ...kvRows([[t.tenant, c.tenantName], [t.owner, c.ownerName]]),
+    `<div class="hi">${s.owe >= 0 ? t.balance : t.credit}<b>${esc(m(Math.abs(s.owe)))}</b></div>`,
+    ...kvRows([[t.dueSoFar, m(s.due)], [t.received, m(s.got)], [t.depHeld, m(s.dep)]]),
+    `<h2>${t.dueItems}</h2>`, ...tableRows([t.pItem, t.due, t.pAmount], dueRows),
+    `<h2>${t.received}</h2>`, ...(gotRows.length ? tableRows([t.payDate, t.pItem, t.pAmount, t.method], gotRows) : [`<div class="ln">—</div>`]),
+    ...(s.late.length ? [`<div class="nt">${t.lateNote(s.late.length)}</div>`] : [])], baseName(c, "STATEMENT"), c.no);
+}
+
+/* ---------- moving out ---------- */
+function openMoveout() {
+  const t = T(), c = C(), s = stmt(c), x = c.closed || {}, d = $("#moveout");
+  $("#moDate").value = x.date || today(); $("#moRfid").checked = x.rfid ?? !!c.rfidNo; $("#moCard").checked = x.card ?? !!c.cardNo;
+  $("#moRfidRow").hidden = !c.rfidNo && !(+c.rfidDep > 0); $("#moCardRow").hidden = !c.cardNo && !(+c.cardDep > 0);
+  $("#moDeduct").value = x.deduct || ""; $("#moReason").value = x.reason || ""; $("#moHow").value = x.how || "";
+  const suggest = () => { const k = cents($("#moDeduct").value) + Math.max(0, s.owe) + (!$("#moRfid").checked && !$("#moRfidRow").hidden ? cents(c.rfidDep) : 0) + (!$("#moCard").checked && !$("#moCardRow").hidden ? cents(c.cardDep) : 0); return unc(Math.max(0, s.dep - k)); };
+  $("#moRefund").value = x.refund ?? suggest(); $("#moOwe").textContent = s.owe > 0 ? t.moOwe(money(c, unc(s.owe))) : "";
+  d.oninput = e => { if (e.target.id !== "moRefund" && !x.refund) $("#moRefund").value = suggest(); };
+  $("#moDel").hidden = !c.closed; $("#moDel").onclick = () => { c.closed = null; c.at = Date.now(); save(); render(); d.close(); renderRent(); };
+  $("#moRefundPdf").hidden = !c.closed; $("#moRefundPdf").onclick = () => { d.close(); $("#rent").close(); refundReceipt(); };
+  $("#moOk").onclick = () => {
+    const v = { date: $("#moDate").value, rfid: $("#moRfid").checked, card: $("#moCard").checked, deduct: String(+$("#moDeduct").value || 0), reason: $("#moReason").value.trim().slice(0, 200), refund: String(+$("#moRefund").value || 0), how: $("#moHow").value.trim().slice(0, 60) };
+    if (!isDate(v.date)) return toast(t.tAmount);
+    c.closed = v; c.at = Date.now(); save(); render(); d.close(); renderRent(); toast(t.tClosed);
+  };
+  d.showModal();
+}
+function refundReceipt() {
+  const t = T(), c = C(), x = c.closed, s = stmt(c), rno = `${c.no || "SF"}-RF`;
+  preview([`<h1>${t.refundT}</h1>`, `<div class="copy">${esc(rno)}</div>`, `<div class="big">${esc(money(c, x.refund))}</div>`,
+    ...kvRows([[t.moDate, fmtDate(x.date)], [t.method, x.how], [t.to, c.tenantName], [t.from, c.payTo === "owner" ? c.ownerName : c.coName || c.ownerName], [t.lotNo, c.lotNo], [t.no, c.no]]),
+    `<h2>${t.secDep}</h2>`, table([t.pItem, t.pAmount], [...deposits(c).map(k => [t[k], money(c, c[k])]), [t.depTotal, money(c, unc(s.dep))]], true),
+    ...kvRows([[t.rfidNo, c.rfidNo ? `${c.rfidNo} · ${x.rfid ? t.returned : t.notReturned}` : ""], [t.cardNo, c.cardNo ? `${c.cardNo} · ${x.card ? t.returned : t.notReturned}` : ""], [t.deduct, +x.deduct ? money(c, x.deduct) : ""], [t.reason, x.reason], [t.balance, s.owe > 0 ? money(c, unc(s.owe)) : ""]]),
+    `<div class="sg">${["tenant", "agent"].map(r => `<div><b class="hd">${r === "tenant" ? t.pTenant : t.agent}</b><div class="box"></div>${ld(t.name, r === "tenant" ? c.tenantName : c.agentName || S.agentName)}${ld(t.date, "")}</div>`).join("")}<div></div></div>`], baseName(c, "REFUND"), rno);
+}
+
+/* ---------- images kept out of localStorage ---------- */
+const IDB = (() => {
+  let db = null;
+  const open = () => db || (db = new Promise((ok, no) => { const r = indexedDB.open("signflow-files", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
+  const tx = async (mode, fn) => { const d = await open(); return new Promise((ok, no) => { const q = fn(d.transaction("f", mode).objectStore("f")); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); };
+  return { put: (k, v) => tx("readwrite", s => s.put(v, k)), get: k => tx("readonly", s => s.get(k)), keys: () => tx("readonly", s => s.getAllKeys()) };
+})();
+const JPG = /^data:image\/(jpeg|png);base64,[\w+/=]+$/;
+async function shrink(file, max = 1100) {
+  const im = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => createImageBitmap(file)), k = Math.min(1, max / Math.max(im.width, im.height)), cv = document.createElement("canvas");
+  cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); const x = cv.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(im, 0, 0, cv.width, cv.height);
+  for (const q of [.72, .6, .5]) { const u = cv.toDataURL("image/jpeg", q); if (u.length < 260000) return u; }
+  throw 0;
+}
+async function viewImg(id) { const u = await IDB.get(id).catch(() => ""); if (!u) return toast(T().tNoImg); $("#imgBig").src = u; $("#imgView").showModal(); }
+const imgIds = () => realContracts().flatMap(c => [c.initPaid?.img, ...Object.values(c.pays).map(x => x.img), ...c.inbox.map(x => x.img)]).filter(Boolean);
+
+/* ---------- tenant payment link ---------- */
+async function payKeys() { // made once with the backup password, so it travels with the encrypted settings
+  if (!S.payKey && S.vault && crypto.subtle) {
+    const k = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+    S.payKey = { pub: b64(new Uint8Array(await crypto.subtle.exportKey("raw", k.publicKey))), priv: await crypto.subtle.exportKey("jwk", k.privateKey) }; save();
+  }
+  return S.payKey;
+}
+async function boxKey(myPriv, theirPubRaw, privUsage) {
+  const pub = await crypto.subtle.importKey("raw", theirPubRaw, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const bits = await crypto.subtle.deriveBits({ name: "ECDH", public: pub }, myPriv, 256);
+  return crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", new Uint8Array([...new Uint8Array(bits), ...new TextEncoder().encode("signflow-pay")])), "AES-GCM", false, [privUsage]);
+}
+async function lockFor(pubB64, text) { // the tenant can lock it, only this device can open it
+  const eph = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]), key = await boxKey(eph.privateKey, unb64(pubB64), "encrypt");
+  const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(text))), ep = new Uint8Array(await crypto.subtle.exportKey("raw", eph.publicKey));
+  const all = new Uint8Array(65 + 12 + ct.length); all.set(ep); all.set(iv, 65); all.set(ct, 77); return b64(all);
+}
+async function unlockPay(data) {
+  const u = unb64(data), priv = await crypto.subtle.importKey("jwk", S.payKey.priv, { name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: u.slice(65, 77) }, await boxKey(priv, u.slice(0, 65), "decrypt"), u.slice(77)));
+}
+async function sendPayLink() {
+  const t = T(), c = C(); if (!signed(c)) return toast(t.tSignFirst);
+  c.payLink ||= { pid: rid(), at: Date.now() }; save();
+  const p = payee(c), n = nextDue(c), s = stmt(c), relay = vaultOn(), pk = relay ? (await payKeys())?.pub : "";
+  const q = { v: 1, cid: c.id, pid: c.payLink.pid, lang: S.lang, lot: c.lotNo, place: c.place, tenant: c.tenantName, cur: c.cur, rent: c.monthlyRent, day: c.payDay, owe: String(unc(Math.max(0, s.owe))), asOf: today(), next: n ? n.due : "", pay: { name: p.name, bank: p.bank, acct: p.acct, remark: p.remark }, co: c.coName, coPhone: c.coPhone, em: S.email };
+  if (relay && pk) { q.hook = S.webhook; q.pk = pk; post({ kind: "payreg", auth: S.vault.auth, pid: q.pid, qr: p.qr || "" }).catch(() => {}); }
+  const url = `${pageUrl()}#pay=${enc(q)}`, msg = t.msgPay(c.tenantName, c.lotNo, money(c, c.monthlyRent));
+  $("#rent").close(); openShare(t.payLinkBtn, msg, url, c.tenantPhone, relay && pk ? "" : t.payNoRelay, { to: c.tenantEmail, subject: t.payLinkBtn + ": " + c.lotNo });
+}
+async function checkPayments(loud) {
+  if (!vaultOn() || !S.payKey) return loud && toast(T().tNeedPw);
+  const pids = realContracts().filter(c => c.payLink).map(c => c.payLink.pid); if (!pids.length) return loud && toast(T().tNoReply);
+  let n = 0;
+  try {
+    const r = await post({ kind: "paylist", auth: S.vault.auth, pids }); if (r.ok !== true) throw r;
+    const done = [];
+    for (const it of r.items) {
+      const c = realContracts().find(k => k.payLink?.pid === it.pid); done.push(it.key); if (!c) continue;
+      try { const o = JSON.parse(await unlockPay(it.data)); await addInbox(c, o); n++; } catch {}
+    }
+    if (done.length) await post({ kind: "paydel", auth: S.vault.auth, keys: done });
+  } catch { if (loud) return toast(T().tNet); }
+  save(); render(); if (loud || n) toast(n ? T().tNewPay(n) : T().tNoReply);
+}
+async function addInbox(c, o) {
+  const id = rid(), img = typeof o.img === "string" && JPG.test(o.img) && o.img.length < 400000 ? o.img : "";
+  if (img) await IDB.put(id, img);
+  c.inbox.push({ id, amt: String(Math.max(0, +o.amt || 0)), date: isDate(String(o.date)) ? String(o.date) : today(), ref: String(o.ref ?? "").slice(0, 80), note: String(o.note ?? "").slice(0, 200), name: String(o.name ?? "").slice(0, 80), img: img ? id : "", at: Date.now() });
+}
+function importPayReply(text) {
+  let o = null; try { o = dec((text.match(/#paid=([\w-]+)/) || [])[1]); } catch {}
+  const c = o && realContracts().find(k => k.payLink?.pid === o.pid);
+  if (!c) return toast(T().tBadReply), false;
+  addInbox(c, o).then(() => { save(); render(); toast(T().tNewPay(1)); });
+  return true;
+}
+function openInbox() {
+  const t = T(), items = realContracts().flatMap(c => c.inbox.map(x => [c, x]));
+  $("#inboxList").innerHTML = items.length ? items.map(([c, x]) => {
+    const opts = [...(cents(initialSum(c)) && !c.initPaid ? [["init", t.secInitial]] : []), ...periods(c).filter(p => !c.pays[p.i] && !covered(c, p.i)).map(p => [p.i, `${t.rentPer} ${fmtDate(p.a)}`])];
+    return `<div class="list gap" data-ib="${x.id}" data-c="${c.id}"><div class="row sub"><span>${esc(c.lotNo)} · ${esc(c.tenantName)}<small>${fmtDate(x.date)}${x.ref ? " · " + esc(x.ref) : ""}${x.note ? " · " + esc(x.note) : ""}</small></span><b class="val">${esc(money(c, x.amt))}</b></div>
+      ${x.img ? `<button class="row act nav" data-img="${x.img}"><span>${t.viewSlip}</span><span class="val"></span></button>` : ""}
+      <label class="row"><span>${t.applyTo}</span><select class="val">${opts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select></label>
+      <div class="row"><button class="link" data-ibx="no" style="color:var(--red)">${t.del}</button><button class="link" data-ibx="ok" style="margin-left:auto;font-weight:600">${t.confirmPay}</button></div></div>`;
+  }).join("") : `<div class="empty">—</div>`;
+  if (!$("#inbox").open) $("#inbox").showModal();
+}
+function inboxAct(box, ok) {
+  const c = S.contracts[box.dataset.c], x = c?.inbox.find(k => k.id === box.dataset.ib); if (!x) return;
+  if (ok) { const i = box.querySelector("select")?.value; if (i == null || i === "") return toast(T().tNoSlot); record(c, i === "init" ? "init" : +i, { date: x.date, amt: x.amt, how: [x.ref, x.note].filter(Boolean).join(" · ").slice(0, 80), img: x.img }); }
+  c.inbox = c.inbox.filter(k => k !== x); c.at = Date.now(); save(); render(); openInbox();
+}
+
+/* ---------- reminders to collect rent ---------- */
+const dueSoon = c => live(c) ? periods(c).filter(p => !c.pays[p.i] && !covered(c, p.i) && p.due <= addDays(today(), 3) && addDays(p.due, +c.graceDays || 0) >= addDays(today(), -60)) : [];
+function openDues() {
+  const t = T(), list = realContracts().map(c => [c, dueSoon(c), stmt(c)]).filter(([, d, s]) => d.length || s.late.length);
+  $("#duesList").innerHTML = list.length ? `<div class="list">${list.map(([c, d, s]) => `<button class="row nav" data-dun="${c.id}"><span>${esc(c.lotNo)} · ${esc(c.tenantName)}<small>${d.length ? `${t.due} ${fmtDate(d[0].due)}` : ""}${s.late.length ? ` · ${t.overdue} ${s.late.length}` : ""}</small></span><span class="val">${esc(money(c, unc(Math.max(cents(c.monthlyRent), s.owe))))}</span></button>`).join("")}</div>` : `<div class="empty">—</div>`;
+  $("#dues").showModal();
+}
+function dun(id) {
+  const t = T(), c = S.contracts[id], s = stmt(c), n = nextDue(c), p = payee(c), amt = money(c, unc(Math.max(cents(c.monthlyRent), s.owe)));
+  const lines = [t.msgHi(c.tenantName), t.msgDun(c.lotNo, amt, n ? fmtDate(n.due) : ""), [p.name, p.bank, p.acct].filter(Boolean).join(" · "), p.remark ? `${t.remark}: ${p.remark}` : ""];
+  const phone = c.tenantPhone || "", text = lines.filter(Boolean).join("\n");
+  if (c.payLink) { S.id = id; save(); render(); $("#dues").close(); return sendPayLink(); } // the link shows the amount and the QR
+  open(`https://wa.me/${phone.startsWith("+") ? phone.replace(/\D/g, "") : ""}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+}
+
+/* ---------- the tenant's payment page ---------- */
+let payMode = false;
+function startPayer() {
+  signMode = payMode = true; $("#signer").hidden = false;
+  let q = null, done = null, img = "", reply = "";
+  try {
+    const x = dec(location.hash.slice(5));
+    if (x.v === 1 && HEX.test(x.pid) && HEX.test(x.cid)) {
+      const s = (v, n = 120) => String(v ?? "").slice(0, n);
+      q = { pid: x.pid, cid: x.cid, lot: s(x.lot, 40), place: s(x.place, 80), tenant: s(x.tenant, 80), cur: ["RM", "S$"].includes(x.cur) ? x.cur : "RM", rent: s(x.rent, 12), day: s(x.day, 2), owe: s(x.owe, 12), asOf: s(x.asOf, 10), next: s(x.next, 10), pay: { name: s(x.pay?.name), bank: s(x.pay?.bank), acct: s(x.pay?.acct, 40), remark: s(x.pay?.remark) }, co: s(x.co), coPhone: s(x.coPhone, 30), em: /^[^\s@]+@[^\s@]+$/.test(s(x.em)) ? s(x.em) : "", hook: relayOk(s(x.hook, 300)) ? x.hook : "", pk: /^[A-Za-z0-9+/]{80,100}=*$/.test(s(x.pk, 120)) ? x.pk : "" };
+      if (I18N[x.lang]) S.lang = x.lang;
+    }
+  } catch {}
+  $("#bSubmit").dataset.t = "sendPay"; $("#bSubmit").textContent = T().sendPay;
+  let qr = "";
+  if (q?.hook) getJson(`${q.hook}${q.hook.includes("?") ? "&" : "?"}qr=${q.pid}`).then(j => { if (typeof j.qr === "string" && JPG.test(j.qr)) { qr = j.qr; paint(); } }).catch(() => {});
+  function paint() {
+    labels(); const t = T(), b = $("#signBody"), canUp = !!(q?.hook && q?.pk && crypto.subtle); $("#signFoot").hidden = !q || !!done;
+    if (!q) return b.innerHTML = `<div class="hero"><h1>${t.app}</h1><p>${t.badLink}</p></div>`;
+    if (done) {
+      b.innerHTML = `<div class="hero"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7.500 12.500 3 3 6-6.500"/></svg><h1>${t.thanks}</h1><p>${done === "sent" ? t.paySent : t.payBack}</p></div>${done === "sent" ? "" : `<div class="stack"><button class="btn main" id="sReply">${t.sendReply}</button></div>`}`;
+      const r = $("#sReply"); if (r) r.onclick = () => openShare(t.sendReply, t.msgPaid(q.lot), reply, q.coPhone, "", { to: q.em, subject: t.msgPaid(q.lot) });
+      return;
+    }
+    const row = (l, v) => v === "" || v == null ? "" : `<div class="row"><span>${l}</span><span class="val">${esc(v)}</span></div>`, m = v => money(q, v);
+    b.innerHTML = `<h1>${t.payRent}</h1>
+      <div class="cap"><h2>${esc([q.lot, q.place].filter(Boolean).join(" · "))}</h2></div><div class="list">${row(t.tenant, q.tenant)}${row(t.rentPer, m(q.rent))}${row(t.dueDay, q.day ? t.dayN(q.day) : "")}${+q.owe > 0 ? row(`${t.balance} (${fmtDate(q.asOf)})`, m(q.owe)) : ""}${row(t.nextDue, q.next && fmtDate(q.next))}</div>
+      <div class="cap"><h2>${t.secHow}</h2></div><div class="list">${qr ? `<div class="row" style="justify-content:center"><img src="${qr}" alt="" style="width:200px;height:200px;object-fit:contain;background:#fff;border-radius:8px"></div>` : ""}${row(t.payName, q.pay.name)}${row(t.bank, q.pay.bank)}${row(t.acct, q.pay.acct)}${row(t.remark, q.pay.remark)}</div>
+      <div class="cap"><h2>${t.iPaid}</h2></div><div class="list">
+        <label class="row"><span>${t.amount}</span><span class="amt"><b>${q.cur}</b><input id="pAmt" type="number" min="0" step="any" inputmode="decimal" value="${esc(q.rent)}"></span></label>
+        <label class="row"><span>${t.payDate}</span><input id="pDate" type="date" value="${today()}"></label>
+        <label class="row"><span>${t.payRef}</span><input id="pRef" maxlength="80" autocomplete="off"></label>
+        ${canUp ? `<div class="row"><span>${t.slip}</span>${img ? `<img src="${img}" alt="" class="qrThumb" style="margin-left:auto">` : ""}<button class="link" id="pPick" style="${img ? "" : "margin-left:auto"}">${img ? t.change : t.upload}</button></div>` : ""}
+      </div>${canUp ? "" : `<div class="note">${t.slipByWa}</div>`}`;
+    const pick = $("#pPick"); if (pick) pick.onclick = () => { $("#photoFile").value = ""; $("#photoFile").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { img = await shrink(f); } catch { return toast(t.tBadFile); } const a = $("#pAmt").value, d = $("#pDate").value, r = $("#pRef").value; paint(); $("#pAmt").value = a; $("#pDate").value = d; $("#pRef").value = r; gate(); }; $("#photoFile").click(); };
+    const gate = () => $("#bSubmit").disabled = !(+$("#pAmt").value > 0 && isDate($("#pDate").value));
+    b.oninput = gate; gate();
+  }
+  $("#bSubmit").onclick = async () => {
+    const o = { v: 1, pid: q.pid, amt: String(+$("#pAmt").value), date: $("#pDate").value, ref: $("#pRef").value.trim(), name: q.tenant, at: Date.now() };
+    let sent = false; $("#bSubmit").disabled = true; $("#bSubmit").textContent = T().sending;
+    if (q.hook && q.pk && crypto.subtle) try { const j = await getJson(q.hook, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ kind: "pay", pid: q.pid, data: await lockFor(q.pk, JSON.stringify({ ...o, img })) }) }); sent = j.ok === true; } catch {}
+    reply = `${pageUrl()}#paid=${enc(o)}`; done = sent ? "sent" : "manual"; paint(); scrollTo(0, 0);
+  };
+  startPayer.paint = paint; paint();
 }
 
 /* ---------- whole-device backup ---------- */
@@ -1768,9 +2135,10 @@ function download(text, type, name) {
   const a = document.createElement("a"), u = URL.createObjectURL(new Blob([text], { type }));
   a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 30000);
 }
-function exportAll() {
-  const list = Object.values(S.contracts).filter(c => !isBlank(c));
-  download(JSON.stringify({ app: "signflow", v: 3, contracts: list, ...Object.fromEntries(CO.map(k => [k, S[k]])), stamp: S.stamp, email: S.email, webhook: S.webhook, preset: S.preset }), "application/json", baseName({ lotNo: "ALL", ownerName: "ALL", tenantName: "ALL" }, "BACKUP") + ".json");
+async function exportAll() {
+  const list = Object.values(S.contracts).filter(c => !isBlank(c)), files = {};
+  for (const id of imgIds()) { const u = await IDB.get(id).catch(() => ""); if (u) files[id] = u; }
+  download(JSON.stringify({ app: "signflow", v: 3, contracts: list, files, coQr: S.coQr, ...Object.fromEntries(CO.map(k => [k, S[k]])), stamp: S.stamp, email: S.email, webhook: S.webhook, preset: S.preset }), "application/json", baseName({ lotNo: "ALL", ownerName: "ALL", tenantName: "ALL" }, "BACKUP") + ".json");
   if (!vaultOn()) list.forEach(c => S.bk[c.id] = bkHash(c)); store(); render(); toast(T().tExported);
 }
 async function importAll(file) {
@@ -1778,6 +2146,8 @@ async function importAll(file) {
   try { if (file.size > 3e7) throw 0; x = JSON.parse(await file.text()); if (x.app !== "signflow") throw 0; list = x.contracts.map(norm).filter(Boolean); } catch { return toast(T().tBadFile); }
   if (!await ask(T().qRestore(list.length), T().restore)) return;
   let n = 0; list.forEach(c => { const have = S.contracts[c.id]; if (!have || have.at < c.at) { S.contracts[c.id] = c; n++; } });
+  for (const [id, u] of Object.entries(x.files || {})) if (HEX.test(id) && JPG.test(u)) await IDB.put(id, u).catch(() => {});
+  if (!S.coQr && PNG.test(x.coQr || "")) S.coQr = x.coQr;
   const str = v => String(v ?? "").slice(0, 300);
   CO.forEach(k => S[k] ||= str(x[k])); if (!S.stamp && typeof x.stamp === "string" && x.stamp.length < 1e6 && /^data:image\/png;base64,[\w+/=]+$/.test(x.stamp)) S.stamp = x.stamp;
   S.email ||= str(x.email); if (!S.webhook && relayOk(str(x.webhook))) S.webhook = str(x.webhook); S.preset ||= cleanInk(x.preset);
@@ -1909,6 +2279,10 @@ document.addEventListener("click", async e => {
   if (D.m) { const c = C(); c.months = Math.min(120, Math.max(1, (parseInt(c.months, 10) || 12) + +D.m)); c.endDate = calcEnd(c.startDate, c.months); c.at = Date.now(); save(); return render(); }
   if (D.sig) return signRow(D.sig);
   if (D.al) return openAlert(D.al);
+  if (D.img) return viewImg(D.img);
+  if (D.dun) return dun(D.dun);
+  if (D.ibx) return inboxAct(b.closest("[data-ib]"), D.ibx === "ok");
+  if (D.payto) { const c = C(); c.payTo = D.payto; c.at = Date.now(); b.closest(".list").querySelectorAll(".bad").forEach(x => x.classList.remove("bad")); save(); return render(); }
   if (D.pdf) return exportPdf(D.pdf);
   if (b.id === "zIn" || b.id === "zOut") { zoom = Math.min(3, Math.max(1, zoom + (b.id === "zIn" ? .5 : -.5))); return drawPages(); }
   if (D.open) { S.id = D.open; $("#records").close(); clearBad(); moreOpen.clear(); return goto(signed(C()) ? 3 : 1); }
@@ -1934,7 +2308,14 @@ document.addEventListener("click", async e => {
     case "ics": return ics();
     case "sync": return backup();
     case "rent": return openRent();
+    case "dues": return openDues();
+    case "payLink": return sendPayLink();
+    case "statement": return statement();
+    case "moveout": $("#rent").close(); return openMoveout();
+    case "payCheck": return checkPayments(true);
     case "intro": return Intro.open();
+    case "qrAdd": qrTarget = D.q; $("#qrFile").value = ""; return $("#qrFile").click();
+    case "qrDel": if (D.q === "co") S.coQr = ""; else { C().ownerQr = ""; C().at = Date.now(); } save(); return render();
     case "stampAdd": $("#stampFile").value = ""; return $("#stampFile").click();
     case "stampDel": S.stamp = ""; save(); return render();
     case "addTerm": return openTerm(null);
@@ -1944,7 +2325,7 @@ document.addEventListener("click", async e => {
   }
   if (b.id === "bPrev") goto(S.step - 1);
   else if (b.id === "bNext") { if (S.step === 3) newContract(); else if (ready(S.step)) goto(S.step + 1); }
-  else if (b.id === "pasteOk") { if (importReply($("#pasteText").value)) $("#paste").close(); }
+  else if (b.id === "pasteOk") { const v = $("#pasteText").value; if (/#paid=/.test(v) ? importPayReply(v) : importReply(v)) $("#paste").close(); }
   else if (b.id === "bSample") {
     const s = today();
     Object.assign(C(), { lotNo: "B1-042", cur: "RM", monthlyRent: "180", advance: "180", deposit: "180", rfidDep: "150", cardDep: "150", level: "B1", rfidNo: "0012345678", cardNo: "042", ownerId: "800101-01-1234", tenantId: "900202-14-5678", model: "Myvi", startDate: s, months: 12, endDate: calcEnd(s, 12), ownerName: "Tan Wei Ming", ownerPhone: "+60123456789", tenantName: "Lim Jia Hao", tenantPhone: "+6591234567", place: "Sunrise Residence", plate: "ABC 1234", extraTerms: "" });
@@ -1969,10 +2350,15 @@ document.addEventListener("input", e => {
   else if (c) { k.terms.find(x => x.id === c).on = e.target.checked; k.at = Date.now(); save(); }
 });
 document.addEventListener("change", e => {
-  if (e.target.id === "stampFile") { if (e.target.files[0]) loadStamp(e.target.files[0]); }
+  if (e.target.dataset.f === "ownerName") { // a known owner: bring their details and account across
+    const k = C(), src = realContracts().filter(x => x !== k && x.ownerName === k.ownerName).sort((a, b) => b.at - a.at)[0];
+    if (src && !k.ownerPhone && !k.ownerId) { ["ownerPhone", "ownerEmail", "ownerId", "ownerUnit", "ownerAcctName", "ownerBank", "ownerAcct", "ownerQr"].forEach(f => k[f] = src[f] || ""); if (src.payTo === "owner") k.payTo = "owner"; save(); render(); toast(T().tOwnerFill); }
+  }
+  else if (e.target.id === "qrFile") { if (e.target.files[0]) loadQr(e.target.files[0]); }
+  else if (e.target.id === "stampFile") { if (e.target.files[0]) loadStamp(e.target.files[0]); }
   else if (e.target.dataset.b) {
-    const k = e.target.dataset.b; if (k === "mailRemind" && e.target.checked && !vaultOn()) { e.target.checked = false; return toast(S.vault ? T().tNeedUrl : T().tNeedPw); }
-    S[k] = e.target.checked; save(); render(); if (k === "mailRemind") autoBackup(true);
+    const k = e.target.dataset.b; if ((k === "mailRemind" || k === "payLog") && e.target.checked && !vaultOn()) { e.target.checked = false; return toast(S.vault ? T().tNeedUrl : T().tNeedPw); }
+    S[k] = e.target.checked; save(); render(); if (k === "mailRemind" || k === "payLog") autoBackup(true);
   }
   else if (e.target.id === "pinOn") { if (e.target.checked) Lock.open("set"); else { S.pin = null; save(); render(); toast(T().tPinOff); } }
   else if (e.target.id === "restoreFile") { if (e.target.files[0]) importAll(e.target.files[0]); }
@@ -1991,20 +2377,22 @@ $$(".sheet").forEach(d => d.addEventListener("click", e => { if (e.target !== d 
 document.addEventListener("visibilitychange", () => { if (signMode) return; if (document.hidden) Lock.lock(); else if (S.step === 3 && !Lock.locked()) checkReplies(true); });
 addEventListener("storage", e => { if (signMode || e.key !== KEY) return; const step = S.step, id = S.id; S = load(); if (S.contracts[id]) { S.id = id; S.step = step; } render(); });
 addEventListener("online", () => { if (!signMode) { if (S.queue.length) flush(true); scheduleBackup(); } });
-addEventListener("hashchange", () => { if (/^#(sign|return)=/.test(location.hash)) location.reload(); });
+addEventListener("hashchange", () => { if (/^#(sign|return|pay|paid)=/.test(location.hash)) location.reload(); });
 
 /* ---------- start ---------- */
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 navigator.storage?.persist?.().catch(() => {});
 if (location.hash.startsWith("#sign=")) startSigner();
+else if (location.hash.startsWith("#pay=")) startPayer();
 else {
   $("#app").hidden = false; render(); scheduleBackup();
-  const back = location.hash.startsWith("#return=") ? location.hash : "";
+  const back = /^#(return|paid)=/.test(location.hash) ? location.hash : "";
   if (back) history.replaceState(null, "", pageUrl());
   Lock.lock(); // must come before any reply is shown
-  if (back) { if (Lock.locked()) { const l = $("#lock"); l.addEventListener("close", function f() { if (Lock.locked()) return; l.removeEventListener("close", f); importReply(back); }); } else importReply(back); }
+  if (back) { if (Lock.locked()) { const l = $("#lock"); l.addEventListener("close", function f() { if (Lock.locked()) return; l.removeEventListener("close", f); (/#paid=/.test(back) ? importPayReply : importReply)(back); }); } else (/#paid=/.test(back) ? importPayReply : importReply)(back); }
   else {
     if (S.step === 3 && !Lock.locked()) checkReplies(true);
+    if (vaultOn() && S.payKey) checkPayments(false);
     Intro.first(); // once; when locked it waits for the passcode
     if (Lock.locked()) $("#lock").addEventListener("close", () => setTimeout(() => Intro.first(), 0));
   }
